@@ -631,3 +631,130 @@ model DomainEvent {
 
   @@index([type, processedAt])
 }
+
+// ---- Kalendarz i rezerwacje (E04)
+
+model Resource {
+  id               String   @id @default(cuid())
+  organizationId   String
+  locationId       String?
+  name             String
+  kind             String
+  userId           String? // zasób-trener: osoba, która zarządza swoją dostępnością
+  capacity         Int      @default(1)
+  shareable        Boolean  @default(false)
+  requiresApproval Boolean  @default(false)
+  priceGrosze      Int? // za godzinę
+  minMinutes       Int      @default(30)
+  maxMinutes       Int      @default(120)
+  bufferMinutes    Int      @default(0)
+  allowedRoles     String[] // puste = wszyscy członkowie
+  openDays         Int[]
+  openFrom         String   @default("06:00")
+  openTo           String   @default("22:00")
+  active           Boolean  @default(true)
+
+  @@index([organizationId])
+}
+
+model AvailabilityBlock {
+  id             String   @id @default(cuid())
+  organizationId String?
+  resourceId     String?
+  horseId        String?
+  startsAt       DateTime @db.Timestamptz(3)
+  endsAt         DateTime @db.Timestamptz(3)
+  reason         String? // prywatny powód
+  publicLabel    String   @default("Niedostępne")
+  createdById    String
+
+  @@index([resourceId, startsAt])
+  @@index([horseId, startsAt])
+}
+
+model Booking {
+  id             String               @id @default(cuid())
+  organizationId String
+  title          String
+  type           String
+  status         String // PENDING | CONFIRMED | CANCELLED | REJECTED | COMPLETED | NO_SHOW
+  exclusive      Boolean              @default(false)
+  openForJoin    Boolean              @default(false)
+  startsAt       DateTime             @db.Timestamptz(3)
+  endsAt         DateTime             @db.Timestamptz(3)
+  horseIds       String[]
+  note           String?
+  priceGrosze    Int?
+  seriesId       String?
+  holdExpiresAt  DateTime?            @db.Timestamptz(3) // blokada dla listy oczekujących
+  createdById    String
+  requestKey     String? // ponowienie żądania nie tworzy drugiej rezerwacji
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+  allocations    Allocation[]
+  participants   BookingParticipant[]
+  logs           BookingLog[]
+
+  @@unique([createdById, requestKey])
+  @@index([organizationId, startsAt])
+}
+
+model Allocation {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  key       String // resource:<id> | horse:<id> | user:<id>
+  startsAt  DateTime @db.Timestamptz(3)
+  endsAt    DateTime @db.Timestamptz(3)
+
+  @@index([key, startsAt])
+  @@index([bookingId])
+}
+
+model BookingParticipant {
+  bookingId  String
+  booking    Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  userId     String
+  attendance String  @default("UNKNOWN") // UNKNOWN | PRESENT | ABSENT
+
+  @@id([bookingId, userId])
+  @@index([userId])
+}
+
+model BookingLog {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  userId    String?
+  action    String
+  detail    String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([bookingId])
+}
+
+model BookingWaitlist {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  request        Json // wejście rezerwacji
+  startsAt       DateTime @db.Timestamptz(3)
+  status         String   @default("WAITING") // WAITING | OFFERED | ACCEPTED | EXPIRED | CANCELLED
+  bookingId      String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, status])
+}
+
+model CalendarEvent {
+  id             String   @id @default(cuid())
+  type           String // PERSONAL | HORSE | STABLE | VISIT
+  title          String
+  note           String?
+  startsAt       DateTime @db.Timestamptz(3)
+  endsAt         DateTime @db.Timestamptz(3)
+  createdById    String
+  organizationId String?
+  horseId        String?
+
+  @@index([startsAt])
+}

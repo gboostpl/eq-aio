@@ -1,8 +1,34 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **3/15**
-- Ostatni etap: **E03 / P03 — pensjonat, opieka i komunikacja** (w E03 zostało 0 promptów)
-- Etapy do końca: **12**
+- Etapy ukończone: **4/15**
+- Ostatni etap: **E04 / P04 — kalendarz i rezerwacje** (w E04 zostało 0 promptów)
+- Etapy do końca: **11**
+
+## E04 — co działa
+
+- Jeden silnik zasobów (`apps/api/src/lib/booking.ts`): godziny, dni, pojemność, współdzielenie, bufory, min/max, role, ceny za godzinę, blokady.
+- Rezerwacje: pojedyncze i cotygodniowe, wyłączne/współdzielone/otwarte grupowe, akceptacja ręczna, zmiana terminu, anulowanie (także serii), obecność, nieobecność, historia.
+- Wiele zasobów, koni i osób w jednej transakcji pod blokadami; uwzględnia nieobecności i ograniczenia konia, zadania pokazuje jako ostrzeżenia.
+- Następne wolne terminy, zamienniki, lista oczekujących z ofertą na 2 h (worker zwalnia wygasłe).
+- Kalendarz dzień/tydzień/miesiąc/lista, filtry, wydarzenia, grafik dnia na desktopie, cudze terminy jako „Zajęte”, eksport iCal.
+- Zdarzenia `booking.*` w `DomainEvent` dla przyszłych modułów.
+
+### Kontrole E04 (25.12.2026)
+
+| Komenda | Wynik |
+|---|---|
+| `prisma migrate deploy` na pustej bazie | OK, zgodna ze schematem |
+| `pnpm typecheck`, `pnpm build` | OK |
+| `pnpm smoke` (E01–E04) | 32/32 |
+| Przeglądarka 1280/390 px | zasób → rezerwacja → konflikt → grafik → iCal → anulowanie: OK |
+| `expo export` Android i iOS | bundle JS się budują |
+
+### Ograniczenia E04
+
+- Jedna strefa czasowa: `Europe/Warsaw` (pole `Location.timezone` nie jest jeszcze używane).
+- iCal to pobierany plik, nie stała subskrypcja.
+- Filtry po trenerze i osobie: trener przez filtr zasobu; API ma `userId` i `locationId`, UI ich nie pokazuje.
+- Ekrany niesprawdzone na urządzeniu Android/iOS.
 
 ## E03 — co działa
 

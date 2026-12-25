@@ -1,4 +1,4 @@
-import { horseSchema, requestStaySchema, type HorseDetail } from '@eq/contracts';
+import { blockSchema, horseSchema, requestStaySchema, type HorseDetail } from '@eq/contracts';
 import { t } from '@eq/i18n';
 import { radius } from '@eq/ui';
 import { Image } from 'react-native';
@@ -68,6 +68,26 @@ export function HorseProfile({ horse }: { horse: HorseDetail }) {
                 fields={horseFields({ identity: horse.write.includes('IDENTITY'), notes: horse.isOwner })}
                 submitLabel={t('profile.save')}
                 submit={(v) => api('PUT', `/v1/horses/${horse.id}`, v)}
+                onDone={close}
+              />
+            </Card>
+          )}
+        </Expander>
+      ) : null}
+      {horse.write.includes('CARE') ? (
+        <Expander title={t('horse.restrict')}>
+          {(close) => (
+            <Card>
+              <Form
+                schema={blockSchema}
+                fields={[
+                  { name: 'start', label: t('absences.from'), placeholder: t('common.dateTimeFormat') },
+                  { name: 'end', label: t('booking.end'), placeholder: t('common.dateTimeFormat') },
+                  { name: 'reason', label: t('resources.reason'), hint: t('resources.reasonHint') },
+                ]}
+                submitLabel={t('profile.save')}
+                success={t('profile.saved')}
+                submit={(v) => api('POST', '/v1/blocks', { ...v, horseId: horse.id })}
                 onDone={close}
               />
             </Card>

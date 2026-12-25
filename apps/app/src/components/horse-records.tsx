@@ -6,19 +6,17 @@ import {
   type HorseDetail,
   type TimelineEvent,
 } from '@eq/contracts';
-import { locale, t } from '@eq/i18n';
+import { t } from '@eq/i18n';
 import { useState } from 'react';
 import { api, useApi } from '../lib/api';
 import { hasCamera, openFile } from '../lib/files';
 import { categoryField } from './category-field';
+import { dateTime, localStamp } from './money';
 import { upload } from './horse-profile';
 import { ActionButton, Chips, Empty, Expander, Form, Item, label, Load, options, Row, type FieldSpec } from './kit';
 import { Card, Field, Notice, Text } from './ui';
 
-const now = () => {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16).replace('T', ' ');
-};
+const now = () => localStamp();
 
 /** Kategorie, w których wolno dodawać wpisy, we własnym imieniu lub jako ośrodek. */
 export function writeTargets(horse: HorseDetail) {
@@ -90,7 +88,7 @@ export function Timeline({ horse }: { horse: HorseDetail }) {
                   key={e.id}
                   title={e.title}
                   subtitle={[
-                    new Date(e.occurredAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }),
+                    dateTime(e.occurredAt),
                     e.authorName,
                     e.organizationName,
                   ]

@@ -11,6 +11,8 @@ import { accountRoutes } from './modules/account';
 import { fileRoutes } from './modules/files';
 import multipart from '@fastify/multipart';
 import { uploadMaxBytes } from '@eq/contracts';
+import { bookingRoutes } from './modules/bookings';
+import { calendarRoutes } from './modules/calendar';
 import { careRoutes } from './modules/care';
 import { healthRoutes } from './modules/health';
 import { messageRoutes } from './modules/messages';
@@ -105,6 +107,8 @@ export async function buildApp() {
   healthRoutes(app);
   serviceRoutes(app);
   messageRoutes(app);
+  bookingRoutes(app);
+  calendarRoutes(app);
 
   return app;
 }

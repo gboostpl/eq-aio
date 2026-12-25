@@ -3,6 +3,7 @@ import { emailEnabled, env } from './env';
 import { horsePeople, membersWith, notify } from './lib/notify';
 import { addDays, localDate } from './lib/time';
 import { sendMail } from './mail';
+import { expireHolds } from './modules/bookings';
 import { materialize } from './modules/tasks';
 
 const MAX_ATTEMPTS = 5;
@@ -83,6 +84,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => 
 console.log('Worker EQ-AIO działa');
 while (running) {
   try {
+    await expireHolds();
     await sendEmails();
     if (Date.now() - last > 5 * 60_000) {
       await tasks();
