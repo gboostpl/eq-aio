@@ -14,7 +14,7 @@ const modes: ThemeMode[] = ['system', 'light', 'dark'];
 export default function Settings() {
   const { mode, setMode } = useTheme();
   const queryClient = useQueryClient();
-  const refreshMe = () => queryClient.invalidateQueries({ queryKey: ['me'] });
+  const refreshMe = () => queryClient.invalidateQueries({ queryKey: ['api'] });
 
   const password = useZodForm(
     changePasswordSchema,

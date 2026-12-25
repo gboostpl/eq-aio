@@ -1,8 +1,10 @@
-import { profileSchema } from '@eq/contracts';
+import { contactSchema, profileSchema } from '@eq/contracts';
 import { t } from '@eq/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { FormField, SubmitRow, useZodForm } from '../../components/form';
+import { Form, Load } from '../../components/kit';
 import { Card, Notice, Screen, Text } from '../../components/ui';
+import { api, useMe } from '../../lib/api';
 import { authClient } from '../../lib/auth-client';
 import { call } from '../../lib/errors';
 
@@ -10,7 +12,7 @@ function ProfileForm({ name, email }: { name: string; email: string }) {
   const queryClient = useQueryClient();
   const { form, mutation, submit } = useZodForm(profileSchema, { name }, async (values) => {
     await call(authClient.updateUser(values));
-    await queryClient.invalidateQueries({ queryKey: ['me'] });
+    await queryClient.invalidateQueries({ queryKey: ['api'] });
   });
 
   return (
@@ -32,11 +34,31 @@ function ProfileForm({ name, email }: { name: string; email: string }) {
 
 export default function Profile() {
   const { data: session } = authClient.useSession();
+  const me = useMe();
   if (!session) return null;
   return (
     <Screen>
       <Text variant="title">{t('profile.title')}</Text>
       <ProfileForm key={session.user.id} name={session.user.name} email={session.user.email} />
+      <Card title={t('profile.contact')}>
+        <Text variant="caption" muted>{t('profile.contactHint')}</Text>
+        <Load query={me}>
+          {(data) => (
+            <Form
+              schema={contactSchema}
+              initial={data}
+              fields={[
+                { name: 'phone', label: t('org.phone') },
+                { name: 'emergencyName', label: t('profile.emergencyName') },
+                { name: 'emergencyPhone', label: t('profile.emergencyPhone') },
+              ]}
+              submitLabel={t('profile.save')}
+              success={t('profile.saved')}
+              submit={(v) => api('PUT', '/v1/me/contact', v)}
+            />
+          )}
+        </Load>
+      </Card>
     </Screen>
   );
 }

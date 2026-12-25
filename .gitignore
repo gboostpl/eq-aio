@@ -17,3 +17,4 @@ apps/api/src/generated/
 *.mobileprovision
 google-services.json
 GoogleService-Info.plist
+.data/

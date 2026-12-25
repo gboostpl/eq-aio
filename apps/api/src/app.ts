@@ -1,11 +1,17 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
-import type { Me, PublicConfig } from '@eq/contracts';
+import type { PublicConfig } from '@eq/contracts';
 import { fromNodeHeaders } from 'better-auth/node';
 import Fastify from 'fastify';
 import { auth } from './auth';
 import { db } from './db';
 import { devInboxUrl, emailEnabled, env } from './env';
+import { errorHandler } from './lib/http';
+import { accountRoutes } from './modules/account';
+import { fileRoutes } from './modules/files';
+import { horseRoutes } from './modules/horses';
+import { invitationRoutes } from './modules/invitations';
+import { orgRoutes } from './modules/orgs';
 import { mailAvailable } from './mail';
 
 // Better Auth wysyła w tle i zgłasza sukces nawet przy awarii poczty – sprawdzamy ją przed.
@@ -20,11 +26,13 @@ export async function buildApp() {
       serializers: {
         req: (req) => ({
           method: req.method,
-          url: req.url.split('?')[0]?.replace(/(reset-password)\/[^/]+/, '$1/[ukryte]'),
+          url: req.url.split('?')[0]?.replace(/(reset-password|files)\/[^/]+/, '$1/[ukryte]'),
         }),
       },
     },
     bodyLimit: 64 * 1024,
+    // Podpisane tokeny plików są dłuższe niż domyślny limit parametru.
+    routerOptions: { maxParamLength: 512 },
   });
 
   await app.register(helmet, {
@@ -33,7 +41,7 @@ export async function buildApp() {
   await app.register(cors, {
     origin: env.WEB_ORIGINS,
     credentials: true,
-    methods: ['GET', 'POST', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   });
 
   app.route({
@@ -75,26 +83,12 @@ export async function buildApp() {
 
   app.get('/v1/config', async (): Promise<PublicConfig> => ({ emailEnabled, devInboxUrl }));
 
-  app.get('/v1/me', async (request, reply) => {
-    const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) });
-    if (!session) return reply.status(401).send({ code: 'UNAUTHORIZED' });
-    const { user } = session;
-    const activeSessions = await db.session.count({
-      where: { userId: user.id, expiresAt: { gt: new Date() } },
-    });
-    const body: Me = {
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        emailVerified: user.emailVerified,
-        createdAt: user.createdAt.toISOString(),
-      },
-      activeSessions,
-    };
-    reply.header('cache-control', 'no-store');
-    return body;
-  });
+  app.setErrorHandler(errorHandler);
+  await app.register(fileRoutes);
+  accountRoutes(app);
+  orgRoutes(app);
+  horseRoutes(app);
+  invitationRoutes(app);
 
   return app;
 }

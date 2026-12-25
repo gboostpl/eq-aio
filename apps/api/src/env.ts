@@ -30,6 +30,7 @@ const schema = z
     SMTP_PASSWORD: optional,
     MAIL_FROM: z.string().default('EQ-AIO <no-reply@eqaio.local>'),
     MAIL_DEV_INBOX_URL: optional,
+    FILES_DIR: z.string().default('.data/files'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

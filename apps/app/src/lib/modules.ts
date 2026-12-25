@@ -1,0 +1,28 @@
+import type { Membership } from '@eq/contracts';
+import type { MessageKey } from '@eq/i18n';
+import type { Href } from 'expo-router';
+
+export type NavEntry = { href: Href & string; label: MessageKey };
+
+type Module = NavEntry & {
+  /** Kiedy moduł jest w menu; `null` = kontekst osobisty. */
+  visible: (membership: Membership | null) => boolean;
+};
+
+const can = (m: Membership | null, permission: string) =>
+  Boolean(m?.permissions.includes(permission as never));
+const personal = (m: Membership | null) => m === null;
+
+// Rejestr modułów: kolejne etapy dopisują tu pozycje; pakiety (E12) dołożą warunek entitlement.
+const registry: Module[] = [
+  { href: '/', label: 'nav.home', visible: () => true },
+  { href: '/horses', label: 'nav.horses', visible: (m) => !m || can(m, 'horses.view') },
+  { href: '/orgs', label: 'nav.orgs', visible: personal },
+  { href: '/organization', label: 'nav.organization', visible: (m) => m !== null },
+  { href: '/invitations', label: 'nav.invitations', visible: () => true },
+  { href: '/profile', label: 'nav.profile', visible: () => true },
+  { href: '/settings', label: 'nav.settings', visible: () => true },
+];
+
+export const navFor = (membership: Membership | null): NavEntry[] =>
+  registry.filter((module) => module.visible(membership));

@@ -20,6 +20,10 @@ model User {
   updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
   sessions      Session[]
   accounts      Account[]
+  profile       Profile?
+  memberships   Membership[]
+  relationships HorseRelationship[]
+  grants        SharingGrant[]
 
   @@map("user")
 }
@@ -69,4 +73,207 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// ---- Horse Core i organizacje (E02)
+
+model Profile {
+  userId         String  @id
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  intent         String?
+  phone          String?
+  emergencyName  String?
+  emergencyPhone String?
+}
+
+model Organization {
+  id          String         @id @default(cuid())
+  name        String
+  type        String
+  phone       String?
+  email       String?
+  joinCode    String         @unique
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  locations   Location[]
+  memberships Membership[]
+  stays       Stay[]
+  grants      SharingGrant[]
+}
+
+model Location {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  address        String?
+  timezone       String       @default("Europe/Warsaw")
+
+  @@index([organizationId])
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String
+  permissions    String[]
+  status         String       @default("ACTIVE") // PENDING | ACTIVE | ENDED
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  endedAt        DateTime?    @db.Timestamptz(3)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+// Jeden centralny identyfikator konia dla wszystkich modułów.
+model Horse {
+  id           String              @id @default(cuid())
+  name         String
+  breed        String?
+  sex          String              @default("UNKNOWN")
+  birthDate    String?
+  color        String?
+  heightCm     Int?
+  weightKg     Int?
+  ueln         String?
+  chip         String?
+  passport     String?
+  privateNotes String?
+  photoId      String?
+  createdById  String
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @db.Timestamptz(3)
+  people       HorseRelationship[]
+  grants       SharingGrant[]
+  stays        Stay[]
+  events       HorseEvent[]
+  documents    Document[]
+}
+
+model HorseRelationship {
+  id       String    @id @default(cuid())
+  horseId  String
+  horse    Horse     @relation(fields: [horseId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind     String
+  startsAt DateTime  @default(now()) @db.Timestamptz(3)
+  endsAt   DateTime? @db.Timestamptz(3)
+
+  @@index([horseId])
+  @@index([userId])
+}
+
+model Stay {
+  id             String        @id @default(cuid())
+  horseId        String
+  horse          Horse         @relation(fields: [horseId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  status         String // PENDING | ACTIVE | ENDED | REJECTED
+  requestedById  String
+  requestedRead  String[]
+  requestedWrite String[]
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  startedAt      DateTime?     @db.Timestamptz(3)
+  endedAt        DateTime?     @db.Timestamptz(3)
+  grant          SharingGrant?
+
+  @@index([horseId])
+  @@index([organizationId, status])
+}
+
+// Udostępnienie kategorii danych osobie albo ośrodkowi. Odwołanie = revokedAt.
+model SharingGrant {
+  id             String        @id @default(cuid())
+  horseId        String
+  horse          Horse         @relation(fields: [horseId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stayId         String?       @unique
+  stay           Stay?         @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  read           String[]
+  write          String[]
+  expiresAt      DateTime?     @db.Timestamptz(3)
+  revokedAt      DateTime?     @db.Timestamptz(3)
+  createdById    String
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([horseId])
+  @@index([userId])
+  @@index([organizationId])
+}
+
+// organizationId == null: wpis strony właściciela; inaczej wewnętrzny rekord ośrodka
+// widoczny dla właściciela tylko gdy isPrivate = false.
+model HorseEvent {
+  id             String   @id @default(cuid())
+  horseId        String
+  horse          Horse    @relation(fields: [horseId], references: [id], onDelete: Cascade)
+  organizationId String?
+  authorId       String
+  category       String
+  title          String
+  body           String?
+  isPrivate      Boolean  @default(false)
+  occurredAt     DateTime @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  sourceKey      String?  @unique
+
+  @@index([horseId, occurredAt])
+}
+
+model Document {
+  id             String    @id @default(cuid())
+  horseId        String?
+  horse          Horse?    @relation(fields: [horseId], references: [id], onDelete: Cascade)
+  organizationId String?
+  uploadedById   String
+  category       String
+  title          String
+  isPrivate      Boolean   @default(false)
+  fileName       String
+  mime           String
+  size           Int
+  storageKey     String    @unique
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  deletedAt      DateTime? @db.Timestamptz(3)
+
+  @@index([horseId])
+}
+
+model Invitation {
+  id             String    @id @default(cuid())
+  email          String
+  kind           String
+  organizationId String?
+  horseId        String?
+  role           String?
+  relationship   String?
+  read           String[]
+  write          String[]
+  accessUntil    DateTime? @db.Timestamptz(3)
+  status         String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | REVOKED
+  createdById    String
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt      DateTime  @db.Timestamptz(3)
+
+  @@index([email, status])
+}
+
+model AuditEvent {
+  id             String   @id @default(cuid())
+  actorId        String
+  organizationId String?
+  horseId        String?
+  action         String
+  detail         String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, createdAt])
+  @@index([horseId, createdAt])
 }

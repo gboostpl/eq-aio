@@ -2,7 +2,15 @@ import { isMessageKey, t } from '@eq/i18n';
 
 export type AuthError = { code?: string; status?: number; message?: string };
 
-export class AppError extends Error {}
+export class AppError extends Error {
+  constructor(
+    message: string,
+    readonly code?: string,
+    readonly fields?: Record<string, string>,
+  ) {
+    super(message);
+  }
+}
 
 export function errorMessage(error: AuthError | null | undefined): string {
   if (error?.status === 429) return t('error.rateLimit');

@@ -28,7 +28,7 @@ pnpm dev
 |---|---|
 | `pnpm typecheck` | TypeScript we wszystkich pakietach |
 | `pnpm build` | bundle API (`apps/api/dist`) i eksport web (`apps/app/dist`) |
-| `pnpm smoke` | rejestracja → weryfikacja → login → logout → reset (działające `pnpm dev:api`) |
+| `pnpm smoke` | smoke etapów na działającym `pnpm dev:api` i Mailpit (konta testowe w bazie dev) |
 | `pnpm db:migrate:dev` | nowa migracja po zmianie `prisma/schema.prisma` |
 | `pnpm db:migrate` | zastosowanie migracji |
 | `pnpm infra:down` | zatrzymanie Postgresa i Mailpit (dane zostają) |

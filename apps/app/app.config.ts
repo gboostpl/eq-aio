@@ -17,7 +17,18 @@ const config: ExpoConfig = {
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#2F5D46' },
   },
   web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
-  plugins: ['expo-router', 'expo-secure-store'],
+  plugins: [
+    'expo-router',
+    'expo-secure-store',
+    [
+      'expo-image-picker',
+      {
+        cameraPermission: 'EQ-AIO używa aparatu do zdjęć koni i dokumentów.',
+        photosPermission: 'EQ-AIO potrzebuje dostępu do wybranych zdjęć, aby je załączyć.',
+        microphonePermission: false,
+      },
+    ],
+  ],
 };
 
 export default config;

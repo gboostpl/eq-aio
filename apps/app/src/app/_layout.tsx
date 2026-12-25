@@ -25,7 +25,7 @@ function Navigation() {
   const userId = session?.user.id;
   useEffect(() => {
     // Dane jednego użytkownika nie mogą zostać w cache po wylogowaniu.
-    if (checked && !userId) queryClient.removeQueries({ queryKey: ['me'] });
+    if (checked && !userId) queryClient.removeQueries({ queryKey: ['api'] });
   }, [checked, userId]);
 
   if (!checked) return <Loading />;

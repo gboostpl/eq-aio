@@ -130,7 +130,9 @@ export function Field({
         placeholderTextColor={colors.muted}
         style={{
           ...typography.body,
-          minHeight: touchTarget,
+          minHeight: props.multiline ? touchTarget * 2 : touchTarget,
+          paddingVertical: props.multiline ? spacing.sm : 0,
+          textAlignVertical: props.multiline ? 'top' : 'center',
           color: colors.text,
           backgroundColor: colors.background,
           borderColor: error ? colors.danger : colors.border,
