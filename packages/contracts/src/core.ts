@@ -35,6 +35,7 @@ export const orgPermissions = [
   'stock.manage',
   'staff.manage',
   'facility.manage',
+  'finance.manage',
 ] as const;
 export type OrgPermission = (typeof orgPermissions)[number];
 

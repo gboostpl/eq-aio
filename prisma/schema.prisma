@@ -791,6 +791,7 @@ model Product {
   seasonPct      Int[] // 12 miesięcy, 100 = bez zmian
   supplierId     String?
   priceGrosze    Int? // za jednostkę podstawową
+  sellGrosze     Int? // cena dla klienta za jednostkę (pusta = w cenie pobytu)
   ownerHorseId   String? // prywatny produkt konia klienta, poza magazynem stajni
   active         Boolean  @default(true)
 
@@ -1056,4 +1057,142 @@ model Maintenance {
   createdAt      DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([organizationId, date])
+}
+
+// ---- Finanse (E06). Kwoty w groszach. Należność ≠ wpłata ≠ koszt.
+
+// Abonament pensjonatowy. Warunków się nie edytuje – zmiana to zakończenie i nowy.
+model Subscription {
+  id                 String   @id @default(cuid())
+  organizationId     String
+  clientId           String
+  horseId            String
+  name               String
+  amountGrosze       Int
+  unit               String   @default("MONTH") // MONTH | DAY
+  discountPct        Int      @default(0)
+  absenceDiscountPct Int      @default(0)
+  includedServiceIds String[]
+  startsOn           String
+  endsOn             String?
+  createdById        String
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId])
+}
+
+// Wersjonowany cennik: wpisy tylko dopisywane, obowiązuje najnowszy na dany dzień.
+model PriceRule {
+  id             String   @id @default(cuid())
+  organizationId String
+  serviceTypeId  String
+  clientId       String? // cena indywidualna
+  priceGrosze    Int
+  validFrom      String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, serviceTypeId])
+}
+
+model Charge {
+  id             String   @id @default(cuid())
+  organizationId String
+  clientId       String
+  horseId        String?
+  period         String // RRRR-MM
+  category       String
+  description    String
+  amountGrosze   Int // ujemna = korekta/uznanie
+  status         String   @default("OPEN") // DRAFT (wymaga wyceny) | OPEN | VOID
+  dueOn          String
+  sourceKey      String   @unique // jedno naliczenie na zdarzenie
+  detail         String?
+  createdById    String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, period])
+  @@index([clientId])
+}
+
+// Ręcznie potwierdzone wpływy; ujemna kwota = zwrot.
+model Payment {
+  id             String   @id @default(cuid())
+  organizationId String
+  clientId       String
+  amountGrosze   Int
+  method         String // TRANSFER | CASH | OTHER
+  paidOn         String
+  note           String?
+  requestKey     String?  @unique
+  createdById    String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, clientId])
+}
+
+// Koszty ośrodka wpisywane ręcznie (zakupy, naprawy i praca liczą się z modułów).
+model Expense {
+  id             String   @id @default(cuid())
+  organizationId String
+  category       String
+  description    String
+  amountGrosze   Int
+  date           String
+  horseId        String?
+  monthly        Boolean  @default(false)
+  estimated      Boolean  @default(false)
+  createdById    String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, date])
+}
+
+// Prywatny budżet właściciela – niewidoczny dla stajni.
+model PersonalExpense {
+  id          String   @id @default(cuid())
+  userId      String // kto dodał
+  paidById    String
+  category    String
+  description String
+  amountGrosze Int
+  date        String
+  horseIds    String[]
+  repeat      String   @default("NONE") // NONE | MONTHLY | YEARLY
+  planned     Boolean  @default(false)
+  shares      Json // [{ userId, pct }]
+  memberIds   String[] // wszyscy, którzy widzą wpis
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([memberIds])
+}
+
+model Budget {
+  id            String @id @default(cuid())
+  userId        String
+  category      String @default("ALL")
+  monthlyGrosze Int
+
+  @@unique([userId, category])
+}
+
+model ShareRule {
+  id       String @id @default(cuid())
+  horseId  String
+  category String @default("ALL")
+  shares   Json
+
+  @@unique([horseId, category])
+}
+
+model Settlement {
+  id           String    @id @default(cuid())
+  fromUserId   String
+  toUserId     String
+  amountGrosze Int
+  date         String
+  confirmedAt  DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([fromUserId])
+  @@index([toUserId])
 }

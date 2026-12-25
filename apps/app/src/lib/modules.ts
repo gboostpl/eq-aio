@@ -31,6 +31,8 @@ const registry: Module[] = [
   { href: '/staff', label: 'nav.staff', visible: (m) => m !== null && m.role !== 'CLIENT' },
   { href: '/pastures', label: 'nav.pastures', visible: (m) => m !== null && m.role !== 'CLIENT' },
   { href: '/infrastructure', label: 'nav.assets', visible: (m) => m !== null && m.role !== 'CLIENT' },
+  { href: '/billing', label: 'nav.billing', visible: () => true },
+  { href: '/budget', label: 'nav.budget', visible: personal },
   { href: '/messages', label: 'nav.messages', visible: () => true },
   { href: '/notifications', label: 'nav.notifications', visible: () => true },
   { href: '/moderation', label: 'nav.moderation', visible: (m) => can(m, 'messages.moderate') },

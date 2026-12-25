@@ -7,6 +7,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { db } from '../db';
 import { audit, horseAccess, requireOrg, userNames } from '../lib/access';
+import { ruledPrice } from '../lib/billing';
 import { conflict, forbidden, notFound, route } from '../lib/http';
 import { membersWith, notify } from '../lib/notify';
 import { localDate, toUtc } from '../lib/time';
@@ -89,7 +90,8 @@ export function serviceRoutes(app: FastifyInstance) {
         horseId,
         serviceTypeId,
         name: type.name,
-        priceGrosze: type.priceGrosze,
+        priceGrosze:
+          (await ruledPrice(db, organizationId, type.id, user.id, [...dates].sort()[0]!)) ?? type.priceGrosze,
         dates,
         time,
         note,

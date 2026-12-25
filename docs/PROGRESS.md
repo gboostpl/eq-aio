@@ -1,8 +1,21 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **5/15**
-- Ostatni etap: **E05 / P05 — magazyn, personel, pastwiska, infrastruktura**
-- Etapy do końca: **10**
+- Etapy ukończone: **6/15**
+- Ostatni etap: **E06 / P06 — finanse i rozliczenia**
+- Etapy do końca: **9**
+
+## E06 — co działa
+
+- Należności, wpłaty (dodatnie i zwroty) i koszty osobno; grosze jako liczby całkowite; saldo i statusy z rozliczania najstarszych pozycji.
+- Naliczanie: wykonane usługi (od razu), abonamenty (miesiąc/dzień, proporcja, rabat, nieobecności, usługi w cenie), rezerwacje klientów, wydane produkty z ceną sprzedaży. Jeden `sourceKey` na zdarzenie.
+- Częściowe wykonanie i brak ceny → szkic do wyceny. Cennik wersjonowany, ceny indywidualne działają od nowych zamówień, bez zmian wstecz.
+- Zestawienia PDF i CSV, ręczne wpłaty, przypomnienia, korekty.
+- Koszty z magazynu, serwisu, godzin pracy i wpisów ręcznych; rentowność koni i pakietów, trend, prognoza.
+- Prywatny budżet: wydatki (cykliczne, planowane, paragony), limity, należności stajni bez duplikowania, podział współwłasności, rozliczenia z potwierdzeniem, eksport.
+
+Kontrole (25.12.2026): migracja `finance` OK, `typecheck` i `build` OK, `pnpm smoke` (E01–E06) OK, przeklikane: naliczenie, raport, budżet, opłaty klienta; PDF sprawdzony wzrokowo.
+
+Ograniczenia: brak bramki płatniczej, banku i KSeF (celowo); zestawienia nie są fakturami; abonament nalicza dni do dziś i dopisuje wyrównanie przy kolejnym zamknięciu; koszt „siana i ściółki” to zużycie wg ceny zakupu; rentowność usług pokazuje przychód (koszt pracy nie jest rozbijany na usługi).
 
 ## E05 — co działa
 

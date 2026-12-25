@@ -43,6 +43,9 @@ export async function canReadDocument(userId: string, doc: Doc) {
       })) > 0
     );
   }
+  if (doc.expenseId) {
+    return (await db.personalExpense.count({ where: { id: doc.expenseId, memberIds: { has: userId } } })) > 0;
+  }
   if (!doc.horseId) return false;
   const access = await horseAccess(userId, doc.horseId);
   const horse = await db.horse.findUnique({

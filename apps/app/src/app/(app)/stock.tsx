@@ -25,7 +25,7 @@ import { useAppContext } from '../../lib/context';
 type Product = {
   id: string; name: string; category: string; unit: string; units: { name: string; factor: number }[];
   min: number; target: number; safetyDays: number; leadDays: number; season: string; supplierId: string | null;
-  ownerHorseId: string | null; priceGrosze: number | null; active: boolean; stock: number; reserved: number;
+  ownerHorseId: string | null; priceGrosze: number | null; sellGrosze: number | null; active: boolean; stock: number; reserved: number;
   onOrder: number; stores: { warehouseId: string; qty: number }[]; daily: number; estimatedShare: number;
   dailyPerHorse: number | null; horses: number; daysLeft: number | null; depletion: string | null; low: boolean;
   suggested: number; batches: { id: string; code: string; expiresOn: string | null; status: string }[];
@@ -88,6 +88,7 @@ function Content({ id, tab, manage }: { id: string; tab: string; manage: boolean
     { name: 'season', label: t('stock.season'), hint: t('stock.seasonHint') },
     { name: 'supplierId', label: t('stock.supplier'), type: 'select', options: pick(suppliers.data) },
     { name: 'price', label: t('stock.price'), type: 'number' },
+    { name: 'sellPrice', label: t('stock.sellPrice'), type: 'number', hint: t('stock.sellHint') },
     { name: 'ownerHorseId', label: t('stock.owner'), type: 'select', options: pick(horses.data), hint: t('stock.ownerHint') },
     { name: 'active', label: t('stock.active'), type: 'switch' },
   ];
@@ -95,6 +96,7 @@ function Content({ id, tab, manage }: { id: string; tab: string; manage: boolean
     ...p,
     units: p.units.map((u) => `${u.name}=${u.factor}`).join('; '),
     price: zl(p.priceGrosze),
+    sellPrice: zl(p.sellGrosze),
   });
 
   return (

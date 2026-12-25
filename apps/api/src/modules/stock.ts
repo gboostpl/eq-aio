@@ -82,6 +82,7 @@ export async function stockOverview(organizationId: string) {
       supplierId: p.supplierId,
       ownerHorseId: p.ownerHorseId,
       priceGrosze: p.priceGrosze,
+      sellGrosze: p.sellGrosze,
       active: p.active,
       stock,
       reserved,
@@ -124,13 +125,13 @@ export function stockRoutes(app: FastifyInstance) {
   crud(app, { path: 'suppliers', model: db.supplier, schema: supplierSchema, write: 'stock.manage', orderBy: { name: 'asc' } });
 
   async function productData(body: ReturnType<typeof productSchema.parse>, organizationId: string) {
-    const { units, min, target, season, price, ...data } = body;
+    const { units, min, target, season, price, sellPrice, ...data } = body;
     if (data.supplierId && !(await db.supplier.count({ where: { id: data.supplierId, organizationId } }))) throw notFound();
     if (data.ownerHorseId && !(await db.stay.count({ where: { organizationId, horseId: data.ownerHorseId, status: 'ACTIVE' } }))) {
       throw conflict('HORSE_NOT_BOARDED');
     }
     const seasonPct = (season ?? '').split(/[\s;,]+/).filter(Boolean).map(Number).filter((n) => n >= 0 && n <= 500).slice(0, 12);
-    return { ...data, units: parseUnits(units), minMilli: min, targetMilli: target, priceGrosze: price, seasonPct };
+    return { ...data, units: parseUnits(units), minMilli: min, targetMilli: target, priceGrosze: price, sellGrosze: sellPrice, seasonPct };
   }
   route(app, 'GET', '/v1/orgs/:id/stock', {}, async ({ user, params }) => {
     const my = await requireOrg(user.id, params.id!);

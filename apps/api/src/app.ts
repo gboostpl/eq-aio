@@ -13,6 +13,8 @@ import multipart from '@fastify/multipart';
 import { uploadMaxBytes } from '@eq/contracts';
 import { bookingRoutes } from './modules/bookings';
 import { calendarRoutes } from './modules/calendar';
+import { budgetRoutes } from './modules/budget';
+import { financeRoutes } from './modules/finance';
 import { facilityRoutes } from './modules/facility';
 import { staffRoutes } from './modules/staff';
 import { stockRoutes } from './modules/stock';
@@ -115,6 +117,8 @@ export async function buildApp() {
   stockRoutes(app);
   staffRoutes(app);
   facilityRoutes(app);
+  financeRoutes(app);
+  budgetRoutes(app);
 
   return app;
 }

@@ -15,6 +15,7 @@ import { membersWith, notify } from '../lib/notify';
 import { saveFile } from '../lib/storage';
 import { addDays, localDate, toUtc, weekday } from '../lib/time';
 import { readUpload } from '../lib/upload';
+import { chargeForTask } from '../lib/billing';
 import { assertProduct, consumeForTask } from '../lib/stock';
 
 const HORIZON_DAYS = 14;
@@ -326,6 +327,7 @@ export function taskRoutes(app: FastifyInstance) {
         });
       }
       await consumeForTask(tx, task, user.id, body.status, body.usedQty);
+      await chargeForTask(tx, task.id, body.status);
       await tx.domainEvent.create({
         data: {
           type: 'task.executed',

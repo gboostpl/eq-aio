@@ -45,6 +45,7 @@ export const productSchema = z.object({
   supplierId: zRef,
   ownerHorseId: zRef,
   price: zOptPrice,
+  sellPrice: zOptPrice,
   active: z.boolean().default(true),
 });
 export const moveSchema = z.object({
