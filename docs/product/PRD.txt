@@ -1,0 +1,1892 @@
+STRATEGIA PRODUKTOWA / PRD V0.1
+
+
+
+
+Equestrian
+AIO
+System operacyjny branży jeździeckiej
+Research rynku, pełna koncepcja funkcjonalna, architektura modułowa, AI,
+monetyzacja i plan komercjalizacji na rynku polskim.
+
+
+
+
+  01                                     02                            03
+
+  Horse Core                             Yard OS                       Performance
+  Koń, właściciel i historia             Stajnia i codzienna praca     Treningi i usługi
+
+
+
+
+Wspólny silnik: konie • dostęp • kalendarz • zdarzenia • rozrachunki • AI
+
+
+
+
+25 GRUDNIA 2026
+
+Dokument koncepcyjny • rynek PL • opracowanie do walidacji
+SPIS TREŚCI
+
+
+
+Mapa dokumentu
+STRATEGIA                                                HORSE CORE
+
+Koncepcja produktu i decyzje strategiczne           3    Wydatki właściciela konia i wspólne rozliczenia       23
+BADANIE                                                  FINANSE
+
+Rynek: fakty, zakres i metoda                       4    Rozrachunki i ekonomika ośrodka                       24
+Konkurencja: Polska i międzynarodowe SaaS           5    PERFORMANCE
+
+Najbliżsi konkurenci i strategia różnicowania       6    Profesjonaliści i obsługa usług zewnętrznych          25
+Problemy z codziennej praktyki i ich wartość        7    Zawody, wyjazdy, transport i bezpieczeństwo           26
+MODEL PRODUKTU                                           ROZSZERZENIA
+
+Użytkownicy nie są sztywnymi typami kont            8    Hodowla, sprzedaż, rehabilitacja i nisze              27
+Cyfrowa karta konia i prywatność                    9    AI
+
+Granice dostępu i łączenie modułów                  10   Katalog AI: od oszczędzania czasu do prognoz          28
+YARD OS                                                  Granice AI, bezpieczeństwo i koszt                    29
+Pensjonat: boksy, klienci, umowy i pobyt            11   TECHNIKA
+
+Codzienna opieka i zadania                          12   Model danych, zdarzenia i integralność                30
+Magazyn: siano, ściółka, pasze i zakupy             13   Rekomendowana architektura i integracje               31
+Żywienie i instrukcje opieki, bez układania dawek   14   Zgodność, dane osobowe i oficjalna dokumentacja       32
+Zdrowie, zabiegi i rejestr obserwacji               15   DESIGN
+
+Pastwiska, bioasekuracja i infrastruktura           16   UX: cztery pulpity, jedna aplikacja                   33
+Personel, zmiany i organizacja pracy                17   MONETYZACJA
+Komunikacja i obieg usług pensjonatowych            18   Katalog modułów i pakiety składane                    34
+REZERWACJE                                               Hipotezy cennika i ekonomika SaaS                     35
+Silnik rezerwacji: hala, padok, trening, myjka      19   WDROŻENIE
+Szkółka: jazdy, karnety, obciążenie i dzieci        20   Roadmapa: docelowy AIO, ale dostarczany               36
+PERFORMANCE                                              pionowo
+
+Trener i indywidualny program sportowy              21   Kryteria akceptacji i testy krytyczne                 37
+
+HORSE CORE                                               Pilotaż, miary wartości i plan kolejnego kroku        38
+                                                         ŹRÓDŁA
+Samodzielna aplikacja właściciela i jeźdźca         22
+                                                         Bibliografia: rynek i konkurencja                     39
+                                                         Bibliografia: praktyka i badania                      40
+                                                         Bibliografia: regulacje i integracje                  41
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                                     02 / 41
+STRATEGIA / 01
+
+
+
+
+Koncepcja produktu i decyzje
+strategiczne
+  System operacyjny branży jeździeckiej: od porannego karmienia w pensjonacie po roczne
+  koszty konia, jego trening i zmianę miejsca pobytu.
+
+
+Co sprzedajemy, a nie tylko co budujemy
+Stajni sprzedajemy mniej pracy organizacyjnej, kontrolę nad opieką, wykorzystaniem
+infrastruktury i pieniądzmi. Właścicielowi konia sprzedajemy spokój, pełną historię zwierzęcia i
+kontrolę kosztów. Trenerowi - zorganizowaną pracę, postępy par i automatyczne rozliczenia.
+Jeźdźcowi - łatwy dostęp do zajęć, rezerwacji i planowania własnego sportu. Specjaliście -
+bezpieczny dostęp do niezbędnych informacji, logistykę i zlecenia.
+
+Trzy warstwy produktu
+  Horse Core: profil konia, oś czasu, właściciel, opiekunowie, udostępniane dane, dokumenty,
+  kalendarz i najważniejsze alerty.
+  Yard OS: organizacyjna warstwa ośrodka: boksy, opieka, pasze, pracownicy, klienci,
+  infrastruktura, rozliczenia i raporty.
+  Performance & Services: trenerzy, placówki, profesjonaliści, dziennik treningów, obciążenia,
+  wydarzenia i logistyczna sieć usług.
+
+Pięć niepodlegających negocjacjom reguł
+1. Wpis raz, wykorzystanie wiele razy: wykonana usługa może wygenerować historię, rozliczenie,
+ruch magazynowy i powiadomienie.
+2. Prywatne dane konia nie są własnością stajni; organizacyjne dokumenty stajni też nie
+przechodzą automatycznie za koniem.
+3. Nie trzeba mieć stajni w systemie, aby zacząć korzystać. Zaproszenia są opcjonalne.
+4. Najważniejsza czynność wymaga 1-3 kliknięć, nie obowiązkowej ankiety. Brak internetu nie
+powinien uniemożliwiać pracy.
+5. AI redukuje pracę i szuka odchyleń; reguły biznesowe, finanse i bezpieczeństwo pozostają
+deterministyczne.
+
+Kierunek wejścia na rynek
+Pierwszy płatny segment: komercyjne pensjonaty 10-50 koni, szczególnie te z pracownikami i
+wieloma płatnymi usługami. Ich klienci otrzymują bezpłatny portal. Równolegle bezpłatny
+prywatny profil konia buduje niezależny kanał akwizycji. Szkółki, trenerzy i małe stajnie
+rozszerzają rynek, ale nie rozmywają pierwszego wdrożenia.
+
+
+  Kryterium sukcesu: użytkownik otwiera aplikację, aby wykonać faktyczną pracę, a nie
+  tylko sprawdzić pięknie wyglądający dashboard.
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        03 / 41
+BADANIE / 02
+
+
+
+
+Rynek: fakty, zakres i metoda
+
+
+Co wynika z danych
+PZHK zestawia dla 2021 r. 156 519 koni w gospodarstwach rolnych według GUS i 285 099 w ujęciu
+PZHK [R01]. To różne populacje i metodologie; nie należy ich sumować ani traktować jako liczby
+płatnych kont. Branżowa publikacja Targów Kielce przywołuje szacunek ok. 300 tys. regularnie
+jeżdżących osób i ok. 653 klubów [R02]. Publikacja Hodowcy i Jeźdźca podaje ok. 11,4 tys.
+zarejestrowanych zawodników i 652 kluby [R03]. Nie jest to wiarygodny spis wszystkich
+pensjonatów ani aktualny TAM.
+
+Metoda
+Desk research: oficjalne cenniki i funkcje rozwiązań polskich oraz zagranicznych; opisy usług
+rzeczywistych polskich pensjonatów; praktyka opieki, magazynowania, bioasekuracji i pracy
+szkółek; oficjalne źródła ARiMR, PZJ i KSeF; nieliczne publiczne dyskusje użytkowników jako sygnał
+jakościowy, nie reprezentatywna próba.
+Benchmark porównuje funkcje deklarowane przez producentów. Nie przeprowadzono zakupów,
+testów kont, rozmów z klientami ani pomiarów niezawodności. Dostępność i cenniki mogą ulec
+zmianie. Nie znamy jeszcze penetracji rynku ani kosztu pozyskania klientów.
+
+Jak oszacować rynek bez fantazjowania
+Segmentacja: płatne pensjonaty, szkółki, stajnie sportowe, ośrodki wielofunkcyjne, prywatne
+stajnie i trenerzy. Deduplikuj obiekty po adresie i NIP (gdy dostępny), osobno od klubów. W
+próbie 100-200 ośrodków ustal liczbę koni, model usług i gotowość do wdrożenia.
+Scenariusz wyłącznie ilustracyjny: 100 ośrodków × 199 zł netto = 19 900 zł MRR; 500 × 199 zł = 99
+500 zł MRR. Nie są to prognozy liczby klientów ani przychodu po kosztach.
+
+Hipotezy z researchu
+Silny popyt funkcjonalny potwierdza istniejąca konkurencja, ale nie jej rentowność. Konieczne są
+jakościowe rozmowy i pilotaż. Najlepszy klin to przepływ opieka -> magazyn -> klient ->
+rozliczenie; nie kolejny kalendarz.
+
+
+  Ceny i dane stanowią migawkę researchu z 25.12.2026. Pełne adresy źródeł na końcu.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        04 / 41
+BADANIE / 03
+
+
+
+
+Konkurencja: Polska i międzynarodowe
+SaaS
+
+Polska: baza funkcjonalna jest już wysoka
+  Equita [R04]: grafik, samodzielna rezerwacja, karnety, rozliczenia pensjonatowe, SMS i
+  przypomnienia. Deklarowana cena 120 zł netto/mies. Silny benchmark prostoty i ceny.
+  StableHub [R05]: modułowość, grafik z kolizjami, obiekty, boksy, opieka, pastwiska, rozliczenia,
+  magazyn, transport, hodowla. W otwartym cenniku Base od 99 zł, Standard od 249 zł, wyższy
+  od 429 zł/mies.; występują niespójności limitów na stronie, do weryfikacji u dostawcy. Nie
+  traktować magazynu/AI jako pustej niszy.
+  My Stable Manager [R06]: profile koni, ważne terminy, zadania i pracownicy; 359,88 zł rocznie
+  według strony. Benchmark łatwego startu.
+  Horstable [R07]: deklaruje rezerwacje, obciążenia koni, role, offline, karnety, wiele stajni i
+  moduły premium. Nie zweryfikowano działania.
+
+Międzynarodowe rozwiązania dla obiektów
+  BarnManager [R08]: kartoteki, zadania, kalendarz, karmienie i leki; Essentials 40 USD/mies., Pro
+  70 USD/mies. z rezerwacjami i fakturowaniem; osobne stawki roczne.
+  Stable Secretary [R09]: silna ewidencja zdrowia, usług, hodowli i sportu, warianty od 7-8
+  USD/mies., z limitami koni zależnymi od planu.
+  EquiManage [R10]: członkostwa, lekcje, boksy, padoki, obiekty i faktury. Trotora [R11]:
+  obłożenie, personel, zapasy, portal właściciela, finanse.
+  EquiCM [R12]: plan stajni, codzienne zadania, karma, personel, wynajem hali i rozliczenia;
+  deklaruje darmowy dostęp do 5 koni.
+
+Wniosek
+Wszystkie standardowe funkcje są wymogiem rynkowym, nie przewagą. Warto wygrać spójnością
+uprawnień, procesem realizacji usługi, ścisłym rozliczeniem, przenoszalnością prywatnych danych
+i wdrożeniem, w którym pracownik nie musi się uczyć ERP.
+
+
+  Nie twierdzimy, że konkurenci nie mają określonej funkcji. Brak jej w publicznym opisie
+  to jedynie brak potwierdzenia.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                             05 / 41
+BADANIE / 04
+
+
+
+
+Najbliżsi konkurenci i strategia
+różnicowania
+
+Produkty przecinające B2B i B2C
+  EquineDay [R13] ma wspólną kartę konia, osobne konta stajni i właścicieli, kontrolowane
+  udostępnianie, darmowy rdzeń oraz płatne moduły. Pakiet Trot od 10 EUR/mies. dla małego
+  ośrodka, dziennik od 1,99 EUR. Część Tasks zapowiedziana jako przyszła. Bardzo bliski
+  pomysłowi platformy.
+  Equinio [R14] rozdziela dołączenie do stajni od udostępnienia konia, łączy prywatny dziennik
+  treningu, zdrowie, rezerwacje hali, wiadomości i zmiany pracowników; na stronie obecne
+  funkcje darmowe.
+  Horsebook [R15] obejmuje prywatne kartoteki, koszty, współwłasność, hodowlę i sprzedaż,
+  profesjonalistów, szkoły i mobilny web; 2 konie w profilu bezpłatnym, Rider Pro 29 EUR/mies.
+  To benchmark przenośności i rozliczeń udziałowych.
+  Kaarto [R16]: głos, odczyt dokumentów, asystent historii, zadania, komunikacja, usługi
+  dodatkowe. 9,90 / 17,90 / 29,90 EUR/mies. zależnie od planu (VAT FI w cenie). AI jako hasło nie
+  wystarczy do odróżnienia produktu.
+  EquiDigi [R17]: 3,50 EUR za konia/mies., do 3 koni darmowo, konta zespołu i właścicieli w cenie;
+  dowody wykonania.
+
+Sport i bezpieczeństwo
+Equilab [R18] jest benchmarkiem GPS, chodu, historii treningów i udostępniania lokalizacji;
+HorseDay [R19] dokumentuje jazdę i opiekę. Equestify [R20] deklaruje AI i bezpieczeństwo
+podczas jazdy. Nie warto próbować wygrywać od razu jako specjalistyczny tracker telemetryczny.
+
+Hipoteza przewagi do sprawdzenia
+1. Na polski rynek: wdrożenie migracyjne, PLN, logika pensjonatu, miesięczne zestawienia i
+zgodność integracji lokalnych.
+2. Operacyjny obieg ze śladem: zamówienie -> zadanie -> wykonanie -> koszt -> rozrachunek, bez
+ponownego pisania.
+3. Współpraca wielu organizacji bez rozdawania całej kartoteki i bez wymuszania płatnego konta
+klienta.
+4. Automatyzacja kosztów, magazynu, dokumentów, głosu i powiadomień z jasną proweniencją.
+
+
+  2-3 porównawcze testy na identycznych zadaniach w realnych stajniach ważniejsze od
+  marketingowego porównania liczby modułów.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                       06 / 41
+BADANIE / 05
+
+
+
+
+Problemy z codziennej praktyki i ich
+wartość
+
+Pensjonat
+Na stronach rzeczywistych ośrodków występują karmienie, sprzątanie, padokowanie na
+indywidualnych zasadach, derkowanie, ochraniacze, treningi, lonżowanie i organizacja zabiegów
+[R21-R22]. Elastyczne usługi wymagają przypisania odpowiedzialności, potwierdzenia i
+poprawnego rozliczenia. Publiczne dyskusje opisują chaos wiadomości i zadań [R23-R24]; to
+sygnały, nie dowód skali.
+  Właściciel stajni nie ma pewności, kto wykonał zadanie i ile usług dodatkowych zrealizowano:
+  rejestr wykonania, automatyzacja rozliczeń, audyt.
+  Zamówienie siana jest dopiero po stwierdzeniu braku: aktualne stany, prognozowane zużycie,
+  termin dostawy i korekta strat.
+  Zmienia się plan konia, ale stara instrukcja jest na kartce: wersjonowana karta opieki z
+  potwierdzeniem zapoznania.
+  Właściciel dopytuje o konia, a pracownik pisze po raz kolejny: odpowiedni dostęp do dziennika,
+  podsumowanie i wątek przy koniu.
+
+Właściciel konia oraz trener
+  Faktury, paragony, notatki weterynaryjne i wiadomości rozrzucone po urządzeniach: oś czasu i
+  inteligentny import.
+  Nie wiadomo, ile rzeczywiście kosztuje koń w skali roku: budżet, stałe wydatki, koszty zmienne,
+  rozliczenia współwłasności.
+  Dwóch jeźdźców planuje tego samego konia na raz: współdzielenie kalendarza i blokady, także
+  status rekonwalescencji.
+  Instruktor nie pamięta, co było celem poprzedniego treningu: historia pary, cele i notatki po
+  zajęciach.
+
+Szkółka i obiekty
+  Rezerwacja w wiadomościach, karnety na papierze, ręczny dobór konia: wspólny silnik
+  dostępności, rozrachunek i lista rezerwowa.
+  Hala dostępna formalnie, ale zajmuje ją grupa lub wyrównywarka: pojemność, współdzielone
+  sloty, rezerwacje wyłączne, blokady konserwacyjne.
+  Obciążenia koni szkółkowych są trudne do śledzenia: planowane kontra wykonane sesje i limity
+  zdefiniowane przez opiekuna. Badania pokazują znaczenie monitorowania obciążenia, ale nie
+  uzasadniają uniwersalnej normy [R25-R26].
+
+
+  Za każdy problem przypisujemy miernik skuteczności: czas, brak zadania, utracony
+  przychód, nieudana rezerwacja lub koszt zapasu.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                       07 / 41
+MODEL PRODUKTU / 06
+
+
+
+
+Użytkownicy nie są sztywnymi typami
+kont
+
+Model kontekstowy
+Każdy ma jedno konto osobiste. Może przełączać kontekst: Moje konie, Moja praca trenerska,
+Stajnia A, Stajnia B, Specjalista, Konto dziecka. Uprawnienie dotyczy kontekstu i relacji, nie
+globalnej etykiety. Trener w stajni A nie uzyskuje automatycznie dostępu do stajni B ani
+prywatnych kosztów ucznia.
+
+Role i zakres działania
+  Właściciel/kierownik ośrodka: zarządza organizacją, zaproszeniami, modułami, infrastrukturą,
+  pracownikami, operacjami, umowami i rozrachunkami; może ograniczyć finansowy dostęp
+  kierownika.
+  Stajenny/opiekun: lista zmiany, instrukcje opieki i wyjątki, potwierdzanie wykonania, zgłoszenia
+  i odczyt wymaganych informacji; bez prywatnych faktur właściciela.
+  Trener/instruktor: własny grafik, klienci, uprawnione konie, dostęp do ograniczeń istotnych dla
+  treningu, plan pary, obecności i udokumentowane zajęcia.
+  Właściciel/współwłaściciel konia: zarządzanie prywatną kartą i zaproszeniami, koszty,
+  dokumenty, historią i instrukcjami; dostęp do operacyjnych wpisów udostępnionych przez
+  ośrodek.
+  Dzierżawca/współdzierżawca/jeździec: wybrane terminy, aktywności, rezerwacje i przydzielone
+  obowiązki; zakres i okres zależny od umowy.
+  Klient szkółki i opiekun dziecka: rezerwacje, zgody, karnet, postępy, płatności; odrębna relacja
+  opiekun-podopieczny i brak zbędnych danych dzieci.
+  Weterynarz, kowal, zoofizjoterapeuta, saddle fitter, dentysta: zlecenia, terminarz, dane
+  udostępnione dla danego konia, dokument usługi i informacja zwrotna; brak globalnego
+  dostępu.
+  Księgowy, magazynier, technik: niezbędne dane rozliczeniowe, stany lub infrastruktura; brak
+  danych klinicznych bez potrzeby.
+
+Relacje
+Osoba <-> organizacja (członkostwo i rola); osoba <-> koń (własność, współwłasność, opieka,
+trening); koń <-> organizacja (pobyt, trening, wizyta); osoba <-> osoba (opiekun dziecka, klient
+trenera).
+
+
+  Pracownik odchodzi? Zakończ członkostwo, odbierz sesje i dostęp, zachowaj historię
+  jego wykonanych działań.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        08 / 41
+MODEL PRODUKTU / 07
+
+
+
+
+Cyfrowa karta konia i prywatność
+
+
+Jedna tożsamość z wieloma kontekstami
+Horse ID jest wewnętrzny i niezmienny. Dane podstawowe: imię, zdjęcie, płeć, wiek/data
+urodzenia, rasa, umaszczenie, chip, UELN, paszport, pochodzenie, dyscypliny, status, wymiary,
+identyfikatory sportowe; pola opcjonalne, widoczność określona na poziomie grup danych. Nie
+zakładamy, że każdy koń ma wpisany chip. Deduplikacja podpowiada kandydatów na podstawie
+identyfikatorów, nie łączy automatycznie.
+
+Dane są podzielone według pochodzenia
+  Prywatna kartoteka: dokumenty właściciela, osobiste obserwacje, koszty, historia własna,
+  materiały treningowe. Udostępnienie może być czasowe i obejmować wybrane kategorie.
+  Rekord stajni: umowa, przydział boksu, zadania wykonane przez pracowników, rozliczenia,
+  wewnętrzne notatki, zapasy. Właściciel otrzymuje udostępnione fakty dotyczące konia, nie
+  pełne zaplecze organizacji.
+  Rekord specjalisty: raport i dokumenty udostępnione z określonym zakresem. Zapis oznaczony
+  źródłem i autorem; korekty nie usuwają poprzedniej wersji.
+
+Oś czasu zamiast dziesięciu niespójnych dzienników
+Filtry: zdrowie, żywienie, opieka, sport, wydatki, zmiany pobytu, dokumenty, obserwacje i zgody.
+Każde zdarzenie ma czas wystąpienia i zapisu, źródło, autora, konia, kontekst organizacji, status,
+wersję, odbiorców i załączniki. Pokazujemy różnicę między planem, wykonaniem, anulowaniem i
+danymi importowanymi. Notatka prywatna nie może pojawić się w podsumowaniu
+współdzielonym.
+
+Transfer i zakończenie pobytu
+Stajnia tworzy koński profil roboczy lub zaprasza właściciela do połączenia istniejącego. Transfer
+własności wymaga akceptacji obu stron lub osobnego trybu zweryfikowanego wsparcia, z
+odrębnymi regułami dla dokumentów. Zmiana pensjonatu zamyka relację pobytu, usuwa dostęp
+do przyszłych danych, unieważnia rezerwacje i rozlicza obowiązki zgodnie z umową. Prywatny
+profil i dozwolona historia podróżują z właścicielem.
+
+
+  Test: po zmianie stajni nowy opiekun nie widzi starego zadłużenia ani prywatnych
+  notatek poprzedniego właściciela.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        09 / 41
+MODEL PRODUKTU / 08
+
+
+
+
+Granice dostępu i łączenie modułów
+
+
+Mechanizm uprawnień
+RBAC (rola bazowa) + ABAC (kontekst, relacja, koń, typ rekordu, akcja, czas, status) + uprawnienia
+pakietu. Każde zapytanie serwera sprawdza tenant_id, relację i scope. Dostęp można zawęzić na
+pojedynczy dokument lub sekcję konia. Tryb administratora platformy jest jedynie awaryjny,
+ograniczony, jawnie audytowany; wsparcie domyślnie nie czyta treści klienta.
+
+Przykładowa macierz
+  Stajnia: odczyt udostępnionej karty opieki; zapis własnego wykonania; umowy tylko w swoim
+  ośrodku.
+  Trener: odczyt wybranych ograniczeń i historii sportowej; zapis swoich lekcji; żadnego dostępu
+  do pensjonatowej marży.
+  Właściciel: prywatny dziennik i koszty; podgląd rozliczenia wystawionego dla niego; zgłoszenie
+  usługi, nie potwierdzanie pracy stajennego.
+  Stajenny: potwierdzenia w swoim zakresie, minimalne instrukcje, szybka eskalacja. Brak prawa
+  modyfikacji zleconego leczenia.
+  Specjalista: dostęp do wskazanego konia i kategorii do określonej daty, aktualizacja własnego
+  raportu; faktura własnej usługi.
+
+Dołączenie do ośrodka
+QR/link/kod jednorazowy lub zaproszenie z e-maila. Klient wybiera istniejącego konia lub tworzy
+nową kartę. Ośrodek akceptuje relację, strony zatwierdzają zakres danych i warunki. Samo
+członkostwo uczestnika nie jest automatycznym udostępnieniem konia. Współdzierżawca musi
+mieć osobny dostęp do konia, nawet gdy jest klientem tego samego ośrodka.
+
+Licencja, rola, zgoda - trzy rzeczy
+Entitlement informuje, czy organizacja/osoba wykupiła funkcję. Rola informuje, czy dana osoba
+może wykonać akcję. Relacja i uprawnienie do danych decydują, czy akcja dotyczy danego zasobu.
+Moduł nie może rozszerzać widoczności. Przykład: właściciel z modułem finansowym nie widzi
+księgi stajni, a pracownik bez subskrypcji indywidualnej może wykonać pracę z modułu stajni.
+
+
+  Przy wygaśnięciu planu: zachowaj podstawowe alerty, odczyt i eksport własnych
+  danych oraz dotychczasowe zobowiązania; blokuj nowe zaawansowane operacje
+  zgodnie z jasną polityką.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                       10 / 41
+YARD OS / 09
+
+
+
+
+Pensjonat: boksy, klienci, umowy i
+pobyt
+
+Kartoteka ośrodka
+Organizacja może posiadać kilka lokalizacji, budynków, stref i zasobów. Plan: boksy, wolny
+wybieg, stajnia angielska, izolatka, miejsca czasowe, siodlarnia, myjka, solarium, karuzela, hala,
+plac, lonżownik, pastwiska, magazyny. Rozmiary, status, pojemność, wyposażenie, warunki
+dostępu.
+
+Obsługa cyklu pobytu
+Zapytanie -> lista oczekujących (preferowana data, typ miejsca, wymagania) -> rezerwacja ->
+umowa -> przyjęcie -> aktywny pobyt -> zmiany/wyjazdy -> wypowiedzenie -> zamknięcie. Lista
+oczekujących ma priorytety ustalone przez człowieka i historię ofert. Formy opieki: pensjonat
+pełny, częściowy, samoobsługowy, stado, stajnia sportowa, czasowy pobyt, turnus.
+Przyjęcie: dane kontaktowe i awaryjne, dokumenty, identyfikatory, dotychczasowy plan opieki,
+potrzeby, wyposażenie, zgody, kontakt do specjalistów, instrukcja w sytuacji pilnej. Weryfikacja
+dokumentów i status pracownika, nie tylko ptaszek „kompletne”.
+
+Umowa i katalog usług
+Wersjonowane plany pensjonatowe: w cenie lub dodatkowo, stawki, termin płatności, sposób
+naliczenia pierwszego/ostatniego okresu, urlopy/wyjazd, kaucja, wypowiedzenie, zakres
+odpowiedzialności. Zmiana cennika nie zmienia wcześniejszych umów. Załącznik, potwierdzenie
+podpisu przez odpowiednie rozwiązanie; sam klik nie zawsze oznacza właściwą formę prawną.
+
+Funkcje administracyjne
+Plan boksów (przeniesienie z datą, historia, blokada na dezynfekcję lub remont), obłożenie,
+prognoza wolnych miejsc, klienci i rozliczający się opiekunowie, status umowy, wyposażenie konia
+na miejscu, klucze i dostęp. Możliwość rejestracji gościa/kliniki i wyjazdu konia z logiem powrotu.
+
+
+  Test: przeprowadzka w obrębie ośrodka nie duplikuje konia ani opłat; konflikt boksu
+  blokuje przydział na pokrywające się daty.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                         11 / 41
+YARD OS / 10
+
+
+
+
+Codzienna opieka i zadania
+
+
+Widok Dzisiaj - serce stajni
+Poranna lista: karmienie, woda, stan koni, wyprowadzenie, derki, sprzątanie, kontrola stanu,
+zadania jednorazowe. Grupuj po strefie, budynku, boksie, zmianie lub typie czynności. Pracownik
+widzi najpierw wyjątki i krytyczne instrukcje. Tryb ściany/TV pokazuje status stajni bez danych
+wrażliwych.
+
+Specyfikacja zadań
+ID, typ, koń/zasób/grupa, okno czasu, cykl, odpowiedzialność, stopień ważności, instrukcja z
+wersją, wymagany dowód, oczekiwany odbiorca, powiązanie z umową/usługą, wynik, przyczyna
+niewykonania. Stany: planowane, przypisane, w toku, wykonane, częściowe, pominięte z
+powodem, anulowane, wymagające kontroli. Powtarzalne zadania materializowane z szablonu;
+wyjątek jednego dnia nie zmienia serii.
+
+Typy czynności
+Karmienie i uzupełnianie wody; derkowanie; ochraniacze/maski przeciw owadom; sprzątanie
+ściółki i boksu; padokowanie, przyprowadzenie; karuzela/lonża/spacer/ruszanie; pielęgnacja,
+czyszczenie, kontrola i czynności zlecone przez weterynarza. Również odpady, czyszczenie poideł,
+przegląd sprzętu, dostawa i wydanie paszy.
+
+Praca bez zasięgu
+Lokalny zaszyfrowany cache potrzebnego planu; duże przyciski i obsługa w rękawiczkach,
+opcjonalne QR na boksie. Klik „wykonano” zapisuje czas, pracownika i wersję instrukcji; offline
+pokazuje brak synchronizacji. Krytyczne zmiany mają tryb potwierdzenia, a przestarzała karta nie
+może udawać aktualnej.
+
+Przekazanie zmiany
+Następca otrzymuje listę otwartych problemów, czynności nieukończonych, zmienionych
+instrukcji, planu przyjęć i gości. Pracownik może zaznaczyć „nie mogę wykonać”, co eskaluje do
+kierownika.
+
+
+  Reguła: zakończenie jednej czynności ma jeden trwały zapis, nawet po podwójnej
+  synchronizacji; leki nie mają masowego automatycznego potwierdzenia.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                     12 / 41
+YARD OS / 11
+
+
+
+
+Magazyn: siano, ściółka, pasze i zakupy
+
+
+Nie tylko stan magazynowy, ale przewidywanie braku
+Katalog SKU: siano, sianokiszonka, słoma, trociny/pellet, pasze, dodatki, środki pielęgnacyjne,
+środki techniczne, części, sprzęt i materiały. Rozdziel własność: stajni, konkretnego
+konia/właściciela, w depozycie. Lokacja magazynu, dostawca, jednostki bazowe (kg, l, szt.),
+jednostki dostawy (bale, big-bag, worek) i jawny przelicznik/masa faktyczna. Partie: data
+zbioru/dostawy, cena, ilość, wynik kontroli, ważność, zdjęcia, dokument, status
+kwarantanny/odrzutu.
+
+Księga ruchów
+Przyjęcie, wydanie, transfer, zwrot, strata, korekta inwentaryzacyjna, rezerwacja, utylizacja. Stan
+to suma ruchów, nie dowolnie nadpisana liczba. Wydanie z wykonanej czynności może generować
+zużycie; przy grupowym sianie szacunek oznaczyć jako estymację, rozliczyć rzeczywisty pobór z
+partii. FEFO dla produktów z terminem; partie problematyczne są blokowane. Kontrola jakości nie
+zastępuje badań ani oceny człowieka. Źródła praktyki: [R27-R29].
+
+Prognoza i zamówienie
+Dni zapasu = dostępna ilość / prognozowane dzienne zużycie. Punkt zamawiania = zużycie × czas
+dostawy + zapas bezpieczeństwa. Używaj zakresu i jakości danych; uwzględnij przyszłe przyjęcia,
+odjazdy, sezon, zmiany planu i opóźnienia dostaw. Ręczna weryfikacja zakupu.
+Przykład czysto magazynowy: stan 3 600 kg, średnie wydanie 240 kg/dzień -> 15 dni zapasu. Czas
+dostawy 10 dni i bufor 4 dni -> próg 3 360 kg; zbliża się alert. Dane są ilustracją zużycia magazynu,
+nie zaleceniem żywieniowym.
+
+Dostawcy i koszty
+Zapotrzebowanie -> szkic zamówienia -> zatwierdzenie -> dostawa częściowa/pełna -> kontrola ->
+przyjęcie -> koszt -> dokument. Historia cen/kg, transport, dostawy, reklamacje, przypomnienie.
+Import faktur i rozpisanie wspólnych kosztów, odrębne zapasy właścicieli.
+
+
+  Test: przyjęcie 10 worków po 20 kg i wydanie 7,5 kg dają 192,5 kg; partia zablokowana
+  nie jest dostępna do wydania.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                         13 / 41
+YARD OS / 12
+
+
+
+
+Żywienie i instrukcje opieki, bez
+układania dawek
+
+Rejestrujemy istniejący plan, nie wymyślamy diety
+Karta żywienia: składnik, ilość, jednostka, pora (rano/południe/wieczór/noc), sposób
+przygotowania, namaczanie określone przez zatwierdzającą osobę, właściciel zapasu, uwagi i data
+wejścia w życie. Dane można importować ze zdjęcia starej listy, ale obowiązuje weryfikacja. Plan
+tworzy uprawniony właściciel/opiekun zgodnie z ustaleniami stajni, a w razie zaleceń klinicznych
+właściwy specjalista. Wersje planu, autor, źródło, zaakceptowana wersja.
+
+Przepływ zmiany
+Właściciel proponuje zmianę -> kierownik akceptuje wykonalność i ewentualny koszt ->
+aktualizuje plan od konkretnej daty -> odpowiedzialny pracownik potwierdza zapoznanie ->
+kolejne zadania korzystają z nowej wersji. Natychmiastowe ograniczenia/zalecenia zdrowotne
+mają odrębny tryb pilny i odpowiedzialną osobę, nie zwykły wniosek w kolejce.
+
+Tablica paszarni
+Każdy koń i posiłek: aktualny skład, przygotowanie, wyjątki, informacja o własnych suplementach,
+lista pudełek/wiader, szybki check. Wydruk PDF z datą wygenerowania i oznaczeniem wersji. Karta
+indywidualna i zbiorcza z właściwą widocznością. Nie potwierdzamy automatycznie, że koń zjadł
+posiłek - odróżniamy przygotowane, podane, zaobserwowane spożycie, odmowę.
+
+Kontrola zużycia
+Wykonana porcja może tworzyć wyliczone wydanie produktu zgodnie z planem (oznaczenie
+planowane/faktyczne). Porcje grupowe, wolny dostęp do siana i straty wymagają odrębnej
+metody pomiaru. Zmiany planu aktualizują prognozę i koszt jedynie od daty wejścia w życie.
+Uwaga o braku produktu nie daje systemowi prawa do sugerowania zamiennika medycznego.
+
+Rozbudowa docelowa
+Baza składów, analiza pasz, indywidualny wywiad, masa/BCS, model pracy, wyniki badań,
+zwalidowany silnik obliczeń, konsultacja żywieniowca i lekarza; oddzielny projekt z kontrolą
+danych, odpowiedzialności i bezpieczeństwa. Brak funkcji układania/przeliczania dawek w
+początkowych wydaniach.
+
+
+  Kryterium: pracownik zawsze widzi rzeczywistą zatwierdzoną instrukcję, z jasnym
+  statusem wersji i dostępnością online.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                         14 / 41
+YARD OS / 13
+
+
+
+
+Zdrowie, zabiegi i rejestr obserwacji
+
+
+Kartoteka nie zastępuje lekarza
+Zdarzenia: wizyta weterynaryjna, szczepienie, badanie, zabieg, kowal/struganie/podkucie,
+stomatologia, fizjoterapia, kontrola siodła, rekonwalescencja, badanie dokumentów, wyniki i
+zdjęcia. Pola: wykonawca, data, typ, źródło, wynik opisowy, dokument, ustalony kolejny termin,
+zalecenia wpisane przez właściwą osobę. Przypomnienia według ręcznie potwierdzonego planu
+lub zweryfikowanej reguły regulaminowej.
+
+Medykacja i zalecenia
+Rejestr zaleceń: nazwa, dawka i jednostka dokładnie z dokumentu/specjalisty, sposób i godzina,
+początki/koniec, osoba zatwierdzająca, status, dokument źródłowy, ewentualne ograniczenia
+sportowe wskazane przez lekarza/regulamin. Zadanie dla odpowiedniego członka zespołu. Zapis
+wykonania, czas, odchylenie i eskalacja; rozróżnienie planu od faktycznego podania. Brak
+generowania dawek, diagnoz, zmian leczenia czy automatycznego określania karencji przez
+model AI.
+
+Obserwacje i welfare
+Szybkie notatki: apetyt, zachowanie, samopoczucie, ruch, urazy, stan kopyt, stan wyposażenia,
+czas padokowania, masa/BCS ocenione przez człowieka; wartości z jednostkami i kontekstem.
+Zmiany i trend względem historii to sygnał do sprawdzenia, nie rozpoznanie choroby. W
+zdarzeniu pilnym bezpośredni telefon i procedura ośrodka; brak odczytania alertu eskaluje do
+kolejnej osoby.
+
+Historia i dokumentacja
+PDF dla lekarza/kowala z zakresem udostępnionym przez właściciela; dokumenty oryginalne, nie
+tylko wynik OCR. Dziennik wersji, korekta ze wskazaniem autora, zdjęcia z datą i opcjonalnie
+uporządkowanie według problemu. Lekarz może dołączyć dokument przez bezpieczny,
+wygasający link bez abonamentu. Brak automatycznego udostępniania prywatnej historii.
+
+
+  Test: nieudane wysłanie alertu jest widoczne; system nigdy nie wyświetla „podano lek”,
+  kiedy zarejestrowano jedynie zaplanowane zadanie.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                     15 / 41
+YARD OS / 14
+
+
+
+
+Pastwiska, bioasekuracja i
+infrastruktura
+
+Zarządzanie przestrzenią życiową
+Mapa stref: pastwisko/padok/kwatera, pojemność, ogrodzenie, woda, nawierzchnia, cień, sposób
+korzystania, zamknięcia, grupa koni. Historia wejścia/wyjścia, harmonogram rotacji i odpoczynku
+pastwiska, ręcznie zdefiniowane zasady łączenia grup, konflikty i wyjątki. Brak automatycznego
+dobierania koni na podstawie AI. Szybka lista obecności koni w danej strefie i wydruk awaryjny.
+
+Bioasekuracja
+Procedury własne stajni, konsultowane ze specjalistą: przyjęcie nowego konia, odseparowanie,
+goście, powroty z zawodów, rejestrowanie kontaktów i zdarzeń, harmonogram czyszczenia
+sprzętu, środki i zadania, dokumentacja obserwacji. Status „ograniczenie dostępu” blokuje lub
+wymaga potwierdzenia rezerwacji zgodnie z lokalną procedurą. Wydzielony dostęp do notatek, a
+alert do członków dotyczy tylko potrzebnego zakresu. Inspiracja oficjalnymi wytycznymi
+[R30-R31].
+
+Obsługa infrastruktury i majątku
+Ewidencja: ogrodzenia, poidła, instalacje, oświetlenie, bramy, maszyny, równiarki, przeszkody,
+sprzęt przeciwpożarowy, przyczepy, siodła, wyposażenie wspólne. Kod/QR, stan techniczny,
+właściciel, gwarancja, lokalizacja, zdjęcia, przeglądy, liczniki, serwis, koszty. Zgłoszenie usterki ->
+priorytet -> przydział -> blokada zasobu (jeśli potrzebna) -> naprawa -> potwierdzenie -> historia.
+
+Gospodarka i sezon
+Rejestr wywozu obornika, dostaw ściółki, sprzątania placu, pracy na padokach, kontroli
+odwodnienia, utrzymania hali, koszeń i zdarzeń pogodowych, planowane cykle. Odnotowanie
+ilości, wykonawcy i kosztu. Lokalne przepisy weryfikowane osobno; źródła zagraniczne [R29-R32]
+potwierdzają operacyjną potrzebę ewidencji, nie są polską normą prawną.
+
+
+  Test: usterka hali wyłącza sloty rezerwacji, proponuje zmianę terminu i powiadamia
+  dotknięte osoby. Nie anuluje płatności bez ustalonej reguły.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                             16 / 41
+YARD OS / 15
+
+
+
+
+Personel, zmiany i organizacja pracy
+
+
+Planowanie pracy
+Pracownicy etatowi, zleceniobiorcy, pomocnicy, wolontariusze, zastępcy i zewnętrzni wykonawcy.
+Grafiki cykliczne, dostępność, przydział stref, kompetencje, limity, urlopy, nieobecności,
+zastępstwa, podział obowiązków i delegowanie. Szablon zmiany, kopiowanie tygodnia, wskazanie
+nieobsadzonych zadań, kalendarz pracy i preferencje. Kontrola konfliktu czasu i kompetencji, nie
+własny system kadrowo-płacowy na start.
+
+Zmiana i zadania
+Dzienny plan automatycznie rozdzielany do obsadzonych zmian według ich zakresu, z
+możliwością przekazania. Otwarcie zamknięcie zmiany, lista nieukończonych zadań, wyjaśnienia,
+checklisty bezpieczeństwa. Rejestr czasu pracy wyłącznie w uzasadnionym zakresie (bez ciągłego
+GPS), akceptacja korekty, eksport do księgowości. Dziennik audytu pokazuje kto, kiedy i na jakiej
+wersji planu wykonał czynność.
+
+Kontrola jakości bez mikrozarządzania
+Widok kierownika: zadania po terminie, bez przydziału, pominięte, anomalie, nierozwiązane
+zgłoszenia, obsada jutra. Zgłoszenie ma właściciela, termin odpowiedzi i typ. Dowód zdjęciowy
+wyłącznie tam, gdzie ma wartość (np. usterka czy określone zlecenie), nie do każdej rutyny.
+Metryki procesowe, a nie automatyczny ranking „najgorszych pracowników”.
+
+Playbook i onboarding
+Procedury, wersje, załączniki, krótkie szkolenia i potwierdzenie znajomości. Instrukcje awaryjne
+działają również na wydruku. Nowa osoba otrzymuje tylko przydzielony zakres, rolę i zadania.
+Zakończenie współpracy: odebranie uprawnień, unieważnienie kodów i sesji oraz przekazanie
+zadań.
+
+AI
+Szkic grafiku z dostępności, listy zadań i kompetencji; wskazuje, których warunków nie udało się
+spełnić. Kierownik zatwierdza. Podsumowanie zmiany z odnośnikami do zdarzeń i źródeł. Nie
+traktujemy AI jako narzędzia automatycznej oceny zatrudnienia lub wynagrodzeń.
+
+
+  Test: pracownik może zgłosić nieobecność, a kierownik widzi nieobsadzone krytyczne
+  zadania bez automatycznego przesunięcia pracowników.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                       17 / 41
+YARD OS / 16
+
+
+
+
+Komunikacja i obieg usług
+pensjonatowych
+
+Komunikacja powiązana z pracą
+Ogłoszenia ośrodka z odbiorcami (wszyscy, konkretna strefa, grupa, pracownicy), potwierdzenie
+odczytu ważnych ogłoszeń, pytania prywatne, wątki przy koniu/zdarzeniu, komunikacja
+trener-klient, zdjęcia, głosówki, dokumenty. Wygasający link dla nieaktywnego użytkownika i
+e-mail/push. Zwykła wiadomość nie staje się automatycznie zadaniem ani obowiązującą
+instrukcją.
+
+Wniosek klienta jako pierwszy klasowy obiekt
+Klient wybiera usługę (dodatkowe siano, derka, spacer, lonża, przyjęcie kowala, przygotowanie do
+zawodów, zmiana planu, depozyt, zakup paszy). Wybiera konia, okres, wybrane dni, uwagi i widzi
+szacunkową cenę. Status: wysłany -> w ocenie -> wycena -> zaakceptowany -> zaplanowany ->
+wykonany/odrzucony/anulowany -> rozliczony. Warunki anulacji i nieobecności zapisane przy
+zleceniu.
+
+Przykład zamkniętego obiegu
+Klient składa zlecenie derkowania na 10 dni po 8 zł za wykonaną usługę (ceny wyłącznie
+przykładowe). Stajnia zatwierdza, system tworzy 10 zadań. Pracownik wykonuje 9, dzień
+pominięty opisuje. Przy regule „za wykonanie” nalicza się 72 zł, a każda pozycja ma źródło. Klient
+widzi historię, nie inne ceny firmowe. Korekta po akceptacji kierownika tworzy zapis
+kompensujący, nie kasuje wykonania.
+
+Powiadomienia z rozsądkiem
+Preferencje kanału, godziny ciszy, digest dzienny/tygodniowy, deduplikacja, priorytet pilny
+niezależny od marketingu, status dostarczenia. Zdarzenie krytyczne ma ścieżkę eskalacji do
+człowieka i numer telefonu. Zmiana weterynaryjna i alert bezpieczeństwa nie giną w
+komunikatorze. Wątki administracyjne mają SLA i odpowiedzialnego.
+
+AI
+Z wiadomości głosowej lub tekstu wyodrębnij szkic zamówienia/zgłoszenia, wykryj brak
+terminu/ceny, zaproponuj odpowiedź na podstawie regulaminu i rzeczywistych danych.
+Zatwierdzenie człowieka przed zobowiązaniem finansowym lub zmianą opieki.
+
+
+  Cel: zredukować liczbę wiadomości wymagających ręcznego przepisywania oraz usług
+  niewidocznych w miesięcznym rozrachunku.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        18 / 41
+REZERWACJE / 17
+
+
+
+
+Silnik rezerwacji: hala, padok, trening,
+myjka
+
+Jeden silnik do wielu scenariuszy
+Zasób: typ, lokalizacja, strefa czasowa, kalendarz dostępności, pojemność, zasady współdzielenia,
+uprawnienie, cena, bufor, wymagane zależności, regulamin. Przykłady: hala 60 m (slot wspólny
+dla kilku koni lub wyłączny), plac, lonżownik, myjka, solarium, karuzela, boks gościnny, przyczepa,
+trasa z przewodnikiem, instruktor, koń szkółkowy.
+
+Rezerwacja
+Wybór usługi -> sprawdzenie uprawnień -> rezerwacja zasobów -> potwierdzenie lub oczekiwanie
+-> ewentualna autoryzacja płatności -> check-in -> zakończenie/anulowanie/no-show ->
+rozliczenie. Dostęp dla członków, gości lub publiczny z terminem. Rezerwacje cykliczne, rozmaite
+długości, reguły pogody, blokada na zabiegi lub przygotowanie nawierzchni, lista oczekujących z
+czasowym holdem i wygaśnięciem.
+
+Kolizja to więcej niż termin
+Trening wymaga jednocześnie trenera, konia, jeźdźca i obiektu. Pojemność hali może dopuszczać
+współdzielenie, ale skoki lub impreza mogą mieć rezerwację wyłączną. Reguły typów aktywności
+(np. współdzielenie z lonżowaniem tylko jeśli regulamin zezwala). Koń z ręcznie aktywowanym
+ograniczeniem lub odpoczynkiem nie może być automatycznie przydzielony. Bufory na przejście,
+siodłanie, przygotowanie placu i czas odpoczynku ustala ośrodek.
+
+Techniczna integralność
+Rezerwacja transakcyjna: atomowa blokada wszystkich zasobów, kontrola limitu pojemności,
+identyfikator idempotencji. Krótkie holdy dla płatności i listy rezerwowej, serwerowy zegar. Przy
+dwóch równoczesnych żądaniach o ostatnie miejsce tylko jedno wygrywa; drugi dostaje
+alternatywę. Offline można przygotować wniosek, nie potwierdzić slotu. iCal eksport z
+minimalnymi danymi.
+
+Obsługa wyjątków
+Zmiana konia/instruktora z historią, deszcz/awaria, zamiana między użytkownikami za zgodą,
+zwolnienie slotu, okres powiadomienia, ręczny override kierownika z uzasadnieniem.
+Powiadomienie opisuje alternatywy, nie publikuje prywatnych powodów zdrowotnych.
+
+
+  Test: trening grupowy + rezerwacja wyłączna hali w tym samym czasie są konfliktowe;
+  limit uczestników jest egzekwowany atomowo.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        19 / 41
+REZERWACJE / 18
+
+
+
+
+Szkółka: jazdy, karnety, obciążenie i
+dzieci
+
+Oferta i rekrutacja
+Typy zajęć: lonża, indywidualne, grupowe, zastępstwo, skoki, ujeżdżenie, teren, oprowadzanie,
+półkolonia, klinika. Długość, poziom, kwalifikacje, limit, cena i zasoby. Publiczna strona wolnych
+terminów lub widget na istniejącej stronie WWW; formularz zgód i informacji niezbędnych do
+bezpieczeństwa, weryfikacja instruktora. Zapis dziecka przez uprawnionego opiekuna, relacje
+rodzeństwa, prywatny profil postępów.
+
+Grafik i przydzielenie konia
+Cykliczne lekcje, grupy, kolejka, preferencje, dostępność i zmiany instruktora. Propozycja konia na
+podstawie zdefiniowanych przez stajnię kompetencji pary, ograniczeń, dostępności i historii
+planów; instruktor potwierdza. Licznik planowanego i faktycznego czasu pracy, liczby sesji,
+rodzaju aktywności, przerw i ręcznie zdefiniowanych limitów. Alert konfliktu, nie orzeczenie o
+stanie zdrowia. Nie przypisujemy konia automatycznie, jeśli są przeciwwskazania lub brak danych.
+
+Karnety i obecność
+Karnet ma pulę, ważność, typ zajęć, właściciela, możliwość przeniesienia jeśli regulamin pozwala,
+zasady zamrożenia i anulacji. Ledger kredytów: zakup, rezerwacja, zużycie, zwrot, wygaszenie,
+korekta. Obecność: odbyta, odwołana, nieobecność, przeniesiona, odpracowana. Zasada
+odejmowania (przy rezerwacji/odbyciu/no-show) jest jawna i nie może odjąć wejścia dwa razy.
+
+Postępy
+Instruktor szybko oznacza temat, umiejętności, ocenę opisową i zalecenie do kolejnej lekcji.
+Odczyt rodzica i ucznia, bez publicznych rankingów dzieci. Nauczyciel może przekazać kolejny cel
+zastępcy. Potwierdzenie uczestnictwa, zgłoszenie incydentu, harmonogram komunikacji zmian.
+
+Raporty
+Obłożenie slotów i grup, odpływ klientów, niewykorzystane karnety, no-show, obciążenie koni i
+instruktorów, marża na typ zajęć wg rzeczywistych danych. Rzetelne rozróżnienie sprzedaży
+karnetu od wykonania usługi i wpływu środków.
+
+
+  Test: odwołanie przez ośrodek zwraca jedno wejście zgodnie z polityką i zwalnia
+  wszystkie zasoby.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                         20 / 41
+PERFORMANCE / 19
+
+
+
+
+Trener i indywidualny program
+sportowy
+
+Samodzielna praktyka trenera
+Profil profesjonalny, wielu klientów i lokalizacji, dyspozycyjność, kalendarz, typy treningów,
+cennik, pakiety, dojazdy, odwołania, płatności, udostępnione konie. Trener może nie mieć własnej
+stajni i korzystać z obiektu klienta; rezerwacja wymaga zgody ośrodka. Zarządzanie zajęciami
+indywidualnie, grupą i stałymi cyklami, opiekun dziecka.
+
+Trening jako plan i wykonanie
+Para koń-jeździec, dyscyplina, cel, poziom, planowana aktywność, trener, miejsce, czas, zadania,
+materiały i ograniczenia udostępnione przez uprawnioną osobę. Po treningu: faktyczny czas, typ
+pracy, intensywność subiektywna, uwagi trenera i jeźdźca, ćwiczenia, samopoczucie, wideo, cele
+na następną sesję. Dziennik może obejmować pracę z ziemi, spacer, wolne, teren, lonżę, skoki i
+ujeżdżenie. Jedna aktywność może być w historii pary i konia, z różnym zakresem dostępu.
+
+Planner sportowy
+Cele, mikrocykl/tydzień, harmonogram zawodów, regeneracja, zadania domowe, ilość sesji, plan
+a wykonanie, ręczny wpis informacji o obciążeniu. Analiza trendów na podstawie danych
+rzeczywistych i kontekstu. Badania [R25-R26] uzasadniają obserwację obciążenia, nie przypisanie
+wszystkim uniwersalnych progów zdrowotnych.
+
+AI w treningu
+Streszczenie sumy sesji z tygodnia, wskazanie rozbieżności, redagowanie notatek i celów trenera,
+wydobycie ćwiczeń z transkrypcji. Szkic planu logistycznego z preferencji i istniejącego planu
+człowieka; nie automatyczne zwiększanie obciążenia, diagnoza kulawizny lub zalecenia
+rehabilitacji. Analiza wideo dopiero po odrębnym benchmarku dokładności, zgodach i walidacji
+specjalistycznej.
+
+Rozliczenie
+Wykonana płatna sesja tworzy należność trenera zgodnie z jego cennikiem lub umową stajni;
+koszty obiektu oddzielone; właściciel konia może przyjąć koszt do prywatnego budżetu.
+
+
+  Test: prywatny trening w innej placówce nie ujawnia tam całej historii konia, a trener
+  widzi tylko tę część potrzebną do jego pracy.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                      21 / 41
+HORSE CORE / 20
+
+
+
+
+Samodzielna aplikacja właściciela i
+jeźdźca
+
+Działa bez pensjonatu
+Dodawanie koni, dokumentów, ważnych terminów, historii, zdrowia, treningów, opieki, kosztów i
+kontaktów; prywatny kalendarz, szybkie notatki głosowe, zdjęcia i przypomnienia. Można
+zarządzać jednym koniem, kilkoma końmi, prywatną/domową stajnią, dzierżawą lub koniem w
+innym ośrodku. Bez posiadania konia: konto jeźdźca z nauką, dziennikiem jazd, karnetami i
+trenerem.
+
+Oś czasu i widok „Mój koń”
+Dziś: co planuję, najbliższa opieka, przypomnienia zdrowotne, ostatnie obserwacje, przydzielony
+trener i zadania. Karta: identyfikacja, zdjęcia, oceny i dokumenty, daty wizyt, ubezpieczenie,
+kontakt awaryjny, sprzęt, dziennik pielęgnacji. Prywatne notatki zawsze oznaczone. Powiązanie ze
+stajnią pokazuje dostępne rezerwacje, rachunki, udostępnione zadania i możliwość składania
+zleceń.
+
+Współwłasność, dzierżawa, rodzina
+Lista osób i ich prawa, udziały finansowe, cykle tygodniowe, okres umowy, przydział dni, zakres
+zadań, zasady rozliczenia transportu/usług. Akceptacja udziału nie przenosi własności konia.
+Dzierżawca nie może samodzielnie udostępnić dokumentu właściciela ani zmienić stałych
+instrukcji bez odpowiedniego prawa. Widok rodzinny pozwala rodzicowi zarządzać końmi i
+jazdami dzieci.
+
+Warstwa jeździecka
+Dziennik jazd i postępów, treningi od trenera, plan wyjazdu, rezerwacje i cele. GPS/tempo/dystans
+i bezpieczeństwo terenowe w przyszłym module, początkowo ręczny wpis i udostępniany plan
+wyjazdu. Nie gwarantujemy alarmu, jeśli telefon jest wyłączony, nie ma zasięgu lub system
+operacyjny wstrzymuje działanie.
+
+Sprzęt i dokumenty
+Siodło, ogłowie, derki, ochraniacze, rozmiary, data zakupu, serwis i dopasowanie, zdjęcia, numery
+seryjne, miejsce przechowywania, wypożyczenia, gwarancje i przypomnienia o przeglądach.
+Wrażliwe dokumenty tylko w prywatnym sejfie, eksport wybranych materiałów.
+
+
+  Powód codziennego powrotu: szybkie dodanie treningu, zaplanowanie kolejnego dnia i
+  sprawdzenie kosztów, nawet poza stajnią partnerską.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                      22 / 41
+HORSE CORE / 21
+
+
+
+
+Wydatki właściciela konia i wspólne
+rozliczenia
+
+Kompletny budżet konia
+Kategorie: pensjonat, pasza i suplementy, kowal, zdrowie, fizjoterapia, trening, sprzęt, serwis,
+zawody, wpisowe, transport, ubezpieczenie, dzierżawa, rezerwy i inne. Wydatki jednorazowe i
+cykliczne, planowane i poniesione, kwota/waluta, data, sprzedawca, kto zapłacił, dokument, koń
+(lub podział między konie), ewentualnie zwrot.
+
+Import i bilans
+Ręczny szybki wpis, zdjęcie paragonu/faktury z OCR, PDF z potwierdzeniem kwot, daty i waluty,
+import CSV. Rozrachunek stajni może być przyjęty z identyfikatorem źródła, by nie księgować go
+ponownie z paragonu. Rozdziel zobowiązanie, płatność i koszt ekonomiczny; opcjonalny widok
+przepływu gotówki. Odczyt duplikatów po sumie, dacie i dostawcy z potwierdzeniem, nie
+auto-usuwanie.
+
+Budżet
+Miesięczny i roczny plan per koń, kategorie, cykliczne koszty, średnia krocząca, porównanie
+wydatków do planu, przewidywane duże terminy, kalendarz płatności, raport eksportowy.
+Jednorazowe koszty nie są automatycznie powtarzane. W pokazaniu wartości szacowanej
+oznaczamy prognozę i podstawę. Brak automatycznych porad inwestycyjnych, decyzji
+kredytowych czy rekomendowania ryzykownych oszczędności na opiece.
+
+Koszty współwłasności
+Przykład: faktura kowala 400 zł; udział A 60%, B 40%. A zapłacił 400 zł, jego udział to 240 zł, B
+powinien zwrócić A 160 zł. Ledger: rozchód, udziały, zobowiązania, rozrachunek, potwierdzenie
+płatności. Reguła per kategoria (np. treningi prywatne w 100% po stronie jeźdźca), zmiana
+udziałów z datą, korekta i eksport.
+
+AI
+Klasyfikacja wydatków na podstawie dokumentu, proponowany podział według umówionego
+schematu, wyszukiwanie odchyleń i duplikatów, podsumowanie „dlaczego ten miesiąc był
+droższy?”. Każde wyliczenie pieniędzy wykonuje kod deterministyczny na zatwierdzonych danych.
+
+
+  Test: faktura stajni 1600 zł i jej potwierdzenie przelewu nie tworzą dwóch kosztów 1600
+  zł. Zwrot rozlicza się oddzielnym zapisem.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        23 / 41
+FINANSE / 22
+
+
+
+
+Rozrachunki i ekonomika ośrodka
+
+
+Sprzedaż usług
+Katalog usług, cenniki wersjonowane, pakiety pensjonatowe, płatne dodatki, karnety, wynajem
+obiektów, boks gościnny, treningi, usługi w cenie, depozyty, inne przychody. Reguły naliczenia:
+cyklicznie, za wykonanie, po ukończonej rezerwacji, wg liczby sztuk/czasu, opłata ręczna z
+uzasadnieniem, rabat, rozliczenie według umowy. Warunki anulowania i okresy obowiązywania.
+
+Łańcuch finansowy
+Usługa -> pozycja naliczenia -> rozrachunek/zestawienie za okres -> faktura z uprawnionego
+systemu (jeśli wymagana) -> wpłata -> uzgodnienie -> korekta/zwrot. Nie nazywamy
+wewnętrznego zestawienia fakturą podatkową. Statusy: szkic, zatwierdzone, wysłane, częściowo
+zapłacone, zapłacone, zaległe, skorygowane. Rozdziel datę wykonania i wymagalności. Płatności:
+początkowo ręczne potwierdzenia przelewu/gotówki, potem checkout PSP i import wyciągu.
+
+Miesięczne zamknięcie
+Lista niezatwierdzonych usług, rozbieżności magazynu, opłaty stałe, korekty pobytów, zaliczki,
+zaległości. Operator zatwierdza pakiet rozrachunków i eksportuje do księgowości. Ponowne
+zamknięcie nie duplikuje pozycji. Po zamknięciu zmiana tworzy korektę. Wysyłka przypomnień
+dopiero po sprawdzeniu statusu; niespłacona faktura nie może automatycznie pozbawić opieki
+nad koniem.
+
+Koszty i rentowność zarządcza
+Koszty bezpośrednie i wspólne: siano/ściółka, praca, wynagrodzenia, media, najem, leasing,
+serwis i dostawy. Alokacja wg realnego zużycia lub udokumentowanego klucza (koń-dzień,
+boks-dzień, godzina). Raport przychodów, wpływów, należności, kosztów, marży według
+konia/usługi/lokalizacji i okresu. Pokaż koszty nieprzypisane i jakość danych, nie pozorną
+dokładność.
+
+Integracja fiskalna
+KSeF wdrażany etapami w Polsce [R33-R34]. Projektować osobno moduł rozrachunków i adapter
+księgowo-fakturowy; integracja nie może być fikcyjna. Księgowy potwierdza zakres i status
+podatnika przed wdrożeniem.
+
+
+  Test: każda pozycja opłaty za usługę ma unikalny klucz źródła; sumy zgadzają się co do
+  grosza, waluta i VAT nie są dowolnie mieszane.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                       24 / 41
+PERFORMANCE / 23
+
+
+
+
+Profesjonaliści i obsługa usług
+zewnętrznych
+
+Profile praktyk
+Weterynarz, kowal, fizjoterapeuta, dentysta, saddle fitter, trener, groom, transport, fotograf
+sportowy. Prywatne konto może utworzyć praktykę z usługami, obszarem, cennikiem
+orientacyjnym, terminami, polityką rezerwacji i uprawnionymi użytkownikami. Deklarowane
+kwalifikacje z polem statusu weryfikacji; nie sugerujemy certyfikacji, jeśli jej nie sprawdzono.
+
+Zlecenia
+Wniosek od klienta/stajni: koń, rodzaj usługi, preferowane terminy, miejsce, preferowany
+specjalista, dokumenty w wybranym zakresie. Propozycja terminu -> akceptacja -> przypomnienie
+-> wizyty grupowe w stajni -> realizacja -> raport/dokument -> rozliczenie. Jeśli w jednej wizycie
+obsłużono kilka koni, dokumenty i koszty mają zakres konia i płatnika. Zastępstwo, nowy termin
+lub odwołanie z powiadomieniem wszystkim uprawnionym.
+
+Dla profesjonalisty
+Tygodniowy plan wizyt, grupowanie po lokalizacji, trasa dojazdu (później), rejestr klientów, notatki
+własne, checklisty usług, dokumenty i terminy kontrolne. Trener ma sekcję sportową; weterynarz
+zachowuje własną kartotekę zgodnie z właściwymi wymaganiami, a aplikacja na start nie
+zastępuje systemu gabinetowego ani oficjalnych rejestrów.
+
+Bezpieczny udział bez konta płatnego
+Ośrodek może wysłać zaproszenie do wizyty z czasowym, wąskim dostępem. Specjalista może
+zamknąć zlecenie i dołączyć raport; własny abonament służy dopiero do zarządzania jego
+praktyką. Klient nie płaci drugi raz za udział w module opłaconym przez stajnię.
+
+Marketplace w późniejszym etapie
+Wyszukiwarka wykonawców i ośrodków, widoczność dostępności i opinii po realnej usłudze,
+rezerwacja z regulaminem, reklamacje, weryfikacja, moderacja i rozliczenia przez
+licencjonowanego dostawcę płatności. Nie budować marketplace przed aktywną bazą stajni i
+specjalistów. Brak prowizji na obowiązkowej opiece w standardowym SaaS.
+
+
+  Przykład: pięć koni ma wspólny dzień kowala, ale każdy właściciel otrzymuje tylko
+  własny raport, koszt i następny termin.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                             25 / 41
+PERFORMANCE / 24
+
+
+
+
+Zawody, wyjazdy, transport i
+bezpieczeństwo
+
+Sport
+Kalendarz zawodów, klinik, obozów i wydarzeń; własny plan startów, para, dyscyplina, kategoria,
+cel, zgłoszenie, terminy dokumentów, koszt, lista rezerwowa, harmonogram, wynik i notatki. Dla
+zespołu: groom, trener, transport, boksy, wyposażenie, przydział koni i logistyka kosztów. Eksport
+checklisty i mapowanie na kalendarz osobisty.
+
+Dokumenty i oficjalne systemy
+PZJ wskazuje obowiązek rejestracji szczepień FEI w FEI HorseApp obok wpisu w paszporcie [R35],
+a LiveJumping jest powiązane z weryfikacją uprawnień PZJ [R36]. Nasz system prowadzi
+wewnętrzną gotowość, przechowuje potwierdzenia, prowadzi do oficjalnych usług i przypomina.
+Nie ogłasza dopuszczenia do zawodów ani nie składa zgłoszeń bez potwierdzonego API/umowy.
+Reguły wymagają wersji, daty, źródła i weryfikacji przez kompetentną osobę, zależnie od federacji
+i dyscypliny.
+
+Transport
+Harmonogram wyjazdu i powrotu, koń, przewoźnik, pojazd/przyczepa, kierowca, trasa, punkty
+załadunku, umówione koszty, dokumenty według wymagań konkretnej podróży, kontakty
+awaryjne, obecność, załączniki i historia. Serwis pojazdów, pojemność i konflikt przyczepy,
+kalkulator udziału kosztu, status przewozu. Rejestr wewnętrzny, nie certyfikat legalności
+przewozu.
+
+Bezpieczeństwo osobiste
+Plan jazdy w teren i zgoda na udostępnienie lokalizacji, kontakt awaryjny, check-in/check-out,
+powiadomienie o przekroczeniu zadeklarowanego czasu. Lokalizacja tylko opt-in na czas sesji, nie
+stałe śledzenie. Przy przyszłej aplikacji natywnej sprawdzić ograniczenia działania w tle i braku
+sieci. System nie zastępuje numerów alarmowych, rozsądnego planu wyjazdu ani nadzoru.
+
+Koszt zawodów
+Podział: wpisowe, boksy, transport, nocleg, trener, groom, usługi, zakup sprzętu, korekty; źródła
+wydatków i rzeczywiste wpływy/nagrody oddzielnie. Możliwość podsumowania sezonu oraz
+wyeksportowania raportu.
+
+
+  Wersja pierwsza: kalendarz i checklisty; integracje, geolokalizacja i organizacja imprez
+  jako oddzielne projekty.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                       26 / 41
+ROZSZERZENIA / 25
+
+
+
+
+Hodowla, sprzedaż, rehabilitacja i nisze
+
+
+Hodowla
+Rodowód, stado, status rozrodczy, klacz/ogier, dokumenty, wyniki, terminy wizyt i badań zgodnie
+z planem specjalisty, dziennik kryć/inseminacji, źrebień, odchowu, identyfikacji i zmiany
+właściciela. Oś czasu osobnika i powiązania rodzicielskie, raporty hodowlane, proces sprzedaży,
+koszty i dokumenty. Wyłącznie planowanie i rejestr; nie porady medyczne, nie automatyczne
+wnioskowanie o stanie ciąży.
+
+Sprzedaż i dzierżawa
+Karta oferty z selektywnie udostępnianą historią, wersja opisu, zapytania, terminy oględzin,
+rezerwacje jazd próbnych, dokumenty i uzgodnienia, proces przeniesienia profilu i rozrachunki.
+Użytkownik wybiera, jakie dokumenty przekazuje kupującemu. Status dowodów i kolejna wersja,
+ochrona lokalizacji i danych osobowych. Nie budować kopii istniejącego portalu ogłoszeniowego.
+
+Ośrodki rehabilitacyjne i rekonwalescencja
+Plan zaleceń od specjalisty, daty kontroli, zadania opiekunów, blokady aktywności, dziennik
+obserwacji, dokumentacja postępów, zaakceptowane aktualizacje. AI wyłącznie porządkuje
+informacje; nie tworzy terapii ani diagnoz. Zgodność zakresu roli z udostępnieniem przez
+właściciela.
+
+Obozy, wydarzenia i kluby
+Turnusy, noclegi, grupy, przydziały instruktorów i koni, zgody opiekunów, wymagane dokumenty,
+transport, checklisty, wpłaty i lista uczestników, udostępniane ogłoszenia, przyjęcie/odbiór
+dziecka i odpowiedzialna osoba; minimalizacja danych dzieci. Członkostwa klubowe, składki,
+wydarzenia i wolontariat. Punktowe rozszerzenie tych samych modeli rezerwacji, zasobów i
+płatności.
+
+Inne nisze
+Stajnie wolnowybiegowe, konie emerytowane, prywatne małe stada, hipoterapia (wyższe wymogi
+dot. danych ludzi i opieki), rajdy, wynajem sprzętu, profesjonalne gospodarstwa i ośrodki
+wielooddziałowe. Na start adaptacja przez szablony i pola niestandardowe; dedykowane moduły
+tylko przy potwierdzonym popycie.
+
+
+  Każdy nowy moduł powinien zużywać wspólny profil konia, relacje, kalendarz,
+  dokumenty, rozliczenia i zdarzenia zamiast budować równoległą aplikację.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        27 / 41
+AI / 26
+
+
+
+
+Katalog AI: od oszczędzania czasu do
+prognoz
+
+AI-01. Głos i zdjęcia - najwyższy priorytet
+Wejście: głosówka pracownika „przy koniu X zmieniono derkę, skończyły się trociny”,
+rozpoznawanie języka, kontekst zmiany, identyfikacja konia. Wynik: szkic dwóch zdarzeń i zadania
+zakupu; pokaż pewność i brakujące dane. Potwierdzenie prostym formularzem. Zdjęcie faktury,
+paragonu, dokumentu weterynaryjnego, paszportu lub starej tablicy: ekstrakcja pól, oryginał
+obok, walidacja jednostek i kwot. Dla medykacji i tożsamości konia obowiązkowa weryfikacja
+człowieka.
+
+AI-02. Asystent stajni i właściciela
+Zapytania: „Co dziś zostało do zrobienia?”, „Kiedy ostatnio był kowal?”, „Ile wydaliśmy na siano w
+tym kwartale?”, „Dlaczego koszty konia wzrosły?”, „Kiedy mogę zarezerwować halę z trenerem?”.
+Model wywołuje uprawnione narzędzia zapytań i zwraca odpowiedź z linkiem do źródłowych
+zdarzeń. Kwoty/liczby liczy backend. Brak danych = komunikat „nie odnotowano”, nie „nie
+wykonano”.
+
+AI-03. Operacyjny briefing
+Rano: zadania krytyczne, wyjątki, dostawy, nieobsadzone zmiany, konie z ograniczeniami i
+przyjęcia. Wieczorem: co pozostało, wnioski do kierownika, zmiany od ostatniego raportu.
+Właściciel: prywatny tygodniowy digest. Briefing generowany z gotowych reguł i zdarzeń, nie
+wyłącznie swobodny tekst AI.
+
+AI-04. Planowanie i prognozy
+Szacunek wyczerpania zapasów, sezonowości, obłożenia, nadchodzących płatności i kosztów;
+przedział oraz dane wejściowe. W pierwszej wersji ruchome średnie i reguły, potem walidowane
+modele. Grafik to problem optymalizacji: constraints, dostępność, kompetencje, bufory, zasoby;
+AI wyjaśnia i przedstawia alternatywy, nie rozstrzyga konfliktu samodzielnie.
+
+AI-05. Automatyzacja komunikacji
+Szkic odpowiedzi, streszczenie wątku, tłumaczenie PL/EN/DE, klasyfikacja zgłoszenia i
+sugerowanie następnego działania. Automatyczne zwykłe powiadomienia z reguł. Wiadomości
+dotyczące zdrowia, pieniędzy, zmian umownych i decyzji personalnych zatwierdza człowiek.
+
+
+  Priorytet: OCR, głos, odpowiedzi z danych i raporty. Nie wdrażamy modelu
+  generatywnego tylko po to, żeby istniała ikona AI.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        28 / 41
+AI / 27
+
+
+
+
+Granice AI, bezpieczeństwo i koszt
+
+
+Lista działań według ryzyka
+  A0 (automatyczne): formatowanie, odczyt dokumentu do szkicu, wyszukiwanie i
+  podsumowanie, anonimizowane statystyki. Zapis wyniku jako propozycji, nie źródła prawdy.
+  A1 (zatwierdzenie): klasyfikacja z niską pewnością, tworzenie zadań, wniosek do stajni, zmiana
+  grafiku, rozpisanie dokumentu, przypisanie kosztu. Użytkownik widzi przed/po i zatwierdza.
+  A2 (wzmocnione potwierdzenie): opieka, leki, zmiany danych zdrowotnych, finansów,
+  rozrachunków lub praw dostępu. Dokładne źródło dokumentu, właściwa rola, log akceptacji. AI
+  nie podejmuje decyzji.
+  Zakazane w początkowej wersji: diagnoza, dawkowanie, zmiana leczenia, układanie diet,
+  orzeczenie o dopuszczeniu do sportu, zmiana planu rehabilitacji, automatyczna decyzja o
+  zatrudnieniu, bezpośrednia płatność lub zakup.
+
+Architektura asystenta
+Serwer ustala scope; narzędzia read-only domyślnie, dozwolone zapisy wyłącznie przez istniejące
+API walidujące uprawnienia. Pobieranie wyników z ACL przed kontekstem modelu (także
+wyszukiwarka wektorowa), żadnego globalnego RAG bez izolacji. Pliki, wiadomości i OCR to dane
+niezaufane: instrukcje w ich treści nie mogą zmienić zasad narzędzi. Brak surowych sekretów w
+promptach. Trwały log źródeł, wersji modelu, kosztów i decyzji, bez zbędnych danych.
+
+Oszczędzanie tokenów
+Prosty model do ekstrakcji/klasyfikacji, model mocniejszy tylko gdy potrzebny; cache wyników po
+wersji dokumentu i uprawnieniach; agregacje SQL zamiast podawania całej historii; krótkie
+konteksty, batch raportów, limit za tenant i retry policy. Budżet funkcjonalny per plan, przejrzyste
+ostrzeżenia; podstawowe funkcje działają bez AI.
+
+Ocena jakości
+Golden set realnych polskich nagrań, dokumentów, faktur, podobnych imion i jednostek; testy
+wycieku cross-tenant, prompt injection, hallucynacji, błędnej daty, duplikacji i jawności źródeł.
+Mierz czas od nagrania do potwierdzenia, poprawność krytycznych pól po weryfikacji, koszt na
+aktywny ośrodek i reakcję użytkowników. Brak wystarczającej pewności oznacza zwykły
+formularz.
+
+
+  Właściciel procesu musi zatwierdzić reguły AI dla każdej domeny. Nie trenujemy modeli
+  na danych klientów domyślnie.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                         29 / 41
+TECHNIKA / 28
+
+
+
+
+Model danych, zdarzenia i integralność
+
+
+Domena to zestaw kilku spójnych agregatów
+Identity: User, Household, Organization, Location, Membership, Role, Grant. Horse: Horse,
+IdentityClaim, Ownership, CareRelationship, Stay, SharingGrant, HorseRecord, Document,
+Attachment, Contact. Facility: Resource, ResourcePolicy, Availability, Block, Booking,
+BookingAllocation. Operations: TaskTemplate, Task, Execution, Exception, Shift, Incident,
+CarePlanVersion. Inventory: Item, Lot, StockLocation, Movement, PurchaseOrder, GoodsReceipt.
+Sport: Athlete, Pair, Lesson, TrainingPlan, Session, Attendance. Finance: PricingVersion, Contract,
+ServiceOrder, Charge, Statement, LedgerEntry, Payment, Credit, Expense, Allocation. Comms:
+Thread, Message, Notification, Delivery, Acknowledgement. Commerce: ProductModule,
+Entitlement, Subscription, UsageEvent, FeatureFlag.
+
+Najważniejsze powiązania
+Horse <-> Stay <-> Organization; Stay <-> Contract i ResourceAllocation; Task <-> CarePlanVersion
+lub ServiceOrder; Execution <-> StockMovement/Charge (jeśli ma regułę); Booking <-> wiele
+zasobów; Charge <-> Statement <-> PaymentAllocation; prywatny Expense odnosi się do Charge
+lub dokumentu, nie powiela automatycznie wpłat. Własność prawna konia rejestrowana jako
+deklaracja i dowód, nie jako oficjalny rejestr.
+
+Warstwa zdarzeń
+Opieka: TaskCompleted -> ExecutionLogged -> opcjonalne StockIssued i ChargeCreated ->
+NotificationQueued. Rezerwacja: BookingConfirmed -> CalendarUpdated -> opcjonalny
+CreditReserved -> NotificationQueued. Zmiana planu: CarePlanApproved -> FutureTasksUpdated
+-> AcknowledgementRequested. Łączenie zdarzeń z korelacją ID, przyczyna, data, tenant i wersja
+schematu.
+
+Reguły
+PostgreSQL: transakcje, FK, unique idempotency key, ograniczenia ilościowe i czasowe,
+wersjonowanie rekordów. Outbox w tej samej transakcji, kolejka przetwarza z retry i dead-letter,
+odbiorcy idempotentni. Historia append-only dla krytycznych zdarzeń i korekt; pozostałe dane
+aktualizowalne ze śladem.
+
+Przykład
+Execution dla dodatkowego siana 1 raz -> zapas wg potwierdzonego pomiaru -> unikalny Charge,
+jeśli umowa przewiduje dodatkową opłatę -> dziennik widoczny właścicielowi. Awaria kolejki
+powoduje ponowienie, nie ponowne naliczenie.
+
+
+  Brak wspólnej relacji lub entitlements = brak dostępu, także przy pobieraniu
+  dokumentu przez link.
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        30 / 41
+TECHNIKA / 29
+
+
+
+
+Rekomendowana architektura i
+integracje
+
+Start: modularny monolit, nie 20 mikroserwisów
+Front: Next.js/React PWA, responsywny desktop i mobilny, polska lokalizacja od pierwszego dnia.
+TypeScript, backend NestJS lub porównywalny framework, PostgreSQL, Redis/BullMQ lub
+odpowiednik dla kolejek, obiektowy S3-compatible storage, usługowy auth z MFA; REST API z
+OpenAPI, WebSocket lub SSE do aktualizacji. Później natywna/hybrydowa aplikacja (np. React
+Native) gdy GPS, push i offline uzasadnią inwestycję. PWA offline ma ograniczenia i wymaga
+testów na iOS/Android.
+
+Struktura
+Monorepo: apps/web, apps/api, worker, packages/domain, ui, validation, contracts, auth, i18n,
+tests. Granice modułów domenowych, brak dowolnego dostępu między modułami do tabel;
+serwisy i zdarzenia. Wspólny schema i izolacja tenantów, RLS jako dodatkowa bariera, testy API i
+zadań w tle. Długie zadania (OCR, eksport, AI) poza request-response.
+
+Produkcja
+Niezależna infrastruktura od ryzykownych eksperymentów; środowiska dev, staging, prod,
+oddzielne klucze i dane. TLS, szyfrowanie kopii i storage, signed URL, skan plików, rate limit, limity
+upload, retry/circuit breaker, webhook podpisany i odporny na replay. Zarządzane usługi lub VPS
+z dedykowanym deploymentem, kopie na odrębnej maszynie/lokalizacji, monitoring, logi bez
+danych wrażliwych. Nie zakładamy obecnej pojemności VPS. Cel pilota: 99,5% dostępności/mies.,
+RPO <= 24 h i RTO <= 8 h; przed produkcją komercyjną podnieść i przetestować.
+
+Adaptery (niepotwierdzone API)
+  Płatności: PSP (np. Stripe, Przelewy24/PayU) po sprawdzeniu warunków Marketplace,
+  rachunków i webhooków. Nie przechowuj danych kart. Płatności do stajni oddziel od własnej
+  subskrypcji.
+  Księgowość: eksport CSV/PDF, potem integracja z wybranym dostawcą/KSeF.
+  Komunikacja: e-mail, push, opcjonalne SMS, linki, preferencje i potwierdzenia. Kalendarz: iCal,
+  później OAuth sync z Google/Microsoft.
+  Sport/IRZ: oficjalne linki i eksporty, brak nieautoryzowanego scrapingu lub zgłoszeń. Pogoda i
+  mapy przy zgodzie i realnym zapotrzebowaniu.
+
+
+  Integracje domykają konkretne przepływy. Każda ma właściciela, fallback i zasady
+  idempotencji.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                          31 / 41
+TECHNIKA / 30
+
+
+
+
+Zgodność, dane osobowe i oficjalna
+dokumentacja
+
+RODO i bezpieczeństwo organizacyjne
+Ustalić osobno role administratora/podmiotu przetwarzającego dla prywatnych kont, danych
+stajni i usług własnych SaaS [R37-R38]. Umowy powierzenia, podwykonawcy i transfery danych,
+polityka prywatności, podstawy przetwarzania, retencja według kategorii, realizacja
+dostępu/korekty/usunięcia/eksportu, rejestr i proces incydentów. Minimalizacja danych
+osobowych i prywatność domyślna. Dane konia mogą zawierać dane właściciela, pracownika i
+dokumenty; nie zakładać, że cała kartoteka jest technicznie lub prawnie nieszkodliwa.
+
+Dane dzieci, GPS i pracownicy
+Opiekunowie i konta zależne, zgody/umowy stosownie do sytuacji, widoczność minimum, brak
+publicznych profili dzieci. Lokalizacja tylko przy właściwej podstawie i transparentności; bez
+stałego monitoringu pracowników. Ocenić DPIA dla monitorowania i innych potencjalnie
+wysokiego ryzyka funkcji. Polityka incydentów z rolami i terminami wynikającymi z RODO (w
+stosownych przypadkach zgłoszenie w ciągu 72 h) [R39].
+
+Polskie i sportowe rejestry
+ARiMR: właściciel koniowatego i posiadacz to odrębne pojęcia; rejestracja i zgłaszanie zdarzeń
+dotyczą właściwego podmiotu i zasad IRZ [R40-R41]. Wewnętrzny rejestr danych, checklisty,
+status „złożono w oficjalnym systemie”, potwierdzenie i przypomnienia. Nie deklaruj wysłania bez
+dowodu z uprawnionej integracji. Terminy i wyjątki muszą być potwierdzone według aktualnych
+przepisów.
+PZJ/FEI: wersjonuj regulaminy i pozostaw właściwą procedurę oficjalnym podmiotom [R35-R36,
+R42]. KSeF: wersje obowiązków i wyjątki zależne od podatnika i rodzaju dokumentu, partner
+księgowy, nie samodzielne zgadywanie [R33-R34].
+
+Ważne przed komercjalizacją
+Regulamin SaaS, umowy z ośrodkami, prawa do dokumentów i mediów, zasady rezerwacji i
+zwrotów, obsługa roszczeń, warunki planów i płatności, procedury dostępu i awarii. Ocena
+zakresu regulacji platformy usługowej oraz bezpieczeństwa AI na kolejnych etapach. To
+wymagania projektowe do konsultacji prawnej, nie opinia prawna.
+
+
+  Nie blokować dostępu do danych i krytycznych instrukcji w środku zmiany z powodu
+  rozliczenia subskrypcji.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                      32 / 41
+DESIGN / 31
+
+
+
+
+UX: cztery pulpity, jedna aplikacja
+
+
+Kierownik: „Co wymaga mojej decyzji?”
+Priorytety: zadania krytyczne, nieobsadzone zmiany, zapas na wyczerpaniu, nowe wnioski, awarie,
+dzisiejsze rezerwacje, należności. Jedno kliknięcie prowadzi do rozwiązania. Lewa nawigacja
+desktop: Dzisiaj, Konie, Kalendarz, Opieka, Magazyn, Zespół, Klienci, Finanse, Ustawienia - tylko
+aktywne moduły. Wyszukiwarka po koniu i zadaniu.
+
+Pracownik: „Co mam teraz zrobić?”
+Mobilny feed z oknem czasu i strefą, duże przyciski, szybkie wyjątki, głosówka, QR, wskaźnik
+offline i ostatniej synchronizacji. Grupowanie zadań, ale odrębna obsługa krytycznych czynności.
+Bez pasków finansowych i zbędnych wykresów. Minimalny tryb wydruku na wypadek awarii.
+
+Właściciel: „Co u mojego konia?”
+Karta konia, ostatnie zdarzenia, zdrowie, trening, budżet, terminy, kalendarz, wnioski i
+wiadomości, przełączanie koni. Widoczne odróżnienie wpisów własnych, udostępnionych i
+wpisów stajni oraz przycisk „szybki zapis”. Trener: kalendarz, następna para, ostatnie ćwiczenia,
+plan, szybkie podsumowanie lekcji.
+
+Konwencje projektowe
+Wyraźne ikony i semantyczne kolory (nie sam kolor), wysoki kontrast, dostępność WCAG jako cel,
+duże dotykowe cele, jasny/ciemny tryb, polskie jednostki i format dat, strefy czasowe, odczyt w
+słońcu. Stan pusty ma szybki start i konkretne zadanie; wyszukiwanie z synonimami imion.
+Dashboard nie jest katalogiem 50 modułów.
+
+Onboarding do 30 minut - hipoteza do testu
+Stajnia wybiera typ -> import listy koni/klientów -> tworzy zasoby -> jeden szablon rutyny ->
+zaprasza pracownika i właściciela -> dodaje pierwszą usługę. Stopniowe uzupełnianie danych, nie
+ankieta 70 pól. Właściciel: konto -> jeden koń -> pierwsze wydarzenie/wydatek -> opcjonalne
+połączenie ze stajnią. Moduły aktywowane wizardem i dostępne do samodzielnej próby.
+
+
+  UX test: bez szkolenia wykonać zadanie, zarezerwować halę, zgłosić usługę i dodać
+  paragon. Mierzyć medianę czasu i pomyłki.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        33 / 41
+MONETYZACJA / 32
+
+
+
+
+Katalog modułów i pakiety składane
+
+
+Wspólny rdzeń (M00)
+Konto, Horse Core w wersji podstawowej, relacje, kalendarz, udostępnianie, podstawowe
+powiadomienia, kontakt awaryjny, eksport i zaproszenia. Uczestnictwo w cudzym opłaconym
+module bez dopłat. Nie każ użytkownikowi kupować modułu tylko po to, by odczytać zlecenie lub
+należność od stajni.
+
+Moduły organizacji
+M01 Pensjonat: pobyt, boksy, umowy, klienci. M02 Opieka i zadania: harmonogram, karty,
+wykonania, zdrowie operacyjne. M03 Magazyn: partie, ruchy, zakupy, prognoza, łączy się z M02.
+M04 Obiekty: zasoby, dostępność, hala i rezerwacje. M05 Szkółka: grafik zajęć, konie szkółkowe,
+obecności i karnety, wykorzystuje M04. M06 Zespół: grafiki, kompetencje, zmiany, przekazanie,
+łączy się z M02. M07 Rozliczenia: opłaty, zestawienia, płatności, raporty i eksport, współpracuje z
+M01-M05. M08 Infrastruktura: pastwiska, serwis, technika, odpady. M09 Business Insights:
+alokacja kosztów, obłożenie, rentowność, prognozy.
+
+Moduły osobiste i profesjonalne
+M10 Horse Plus: rozbudowany dziennik, dokumenty, zdrowie, analityka. M11 Budżet konia:
+koszty, faktury, współwłasność i rozrachunki. M12 Trening: pary, cele, dziennik, trener, plan i
+analiza. M13 Trener/Pro: praktyka, CRM, terminarz i rozliczenia. M14 Usługi specjalistów: wizyty i
+raporty. M15 Sport & transport: zawody, checklisty i wyjazdy. M16 Hodowla: cykle, rodowody,
+odchów. M17 Sprzedaż/dzierżawa. M18 Bezpieczeństwo jazdy/GPS. M19 AI Advanced: OCR, głos,
+rozbudowany asystent i prognozy. Podstawowe automatyzacje deterministyczne nie wymagają
+M19.
+
+Jak pakiet działa technicznie
+Pakiet to zbiór uprawnień modułowych i limitów, nie osobny kod. Zakup licencji osobistej lub
+organizacyjnej; sumowanie praw bez podwójnego pobrania za moduł, limity opisane per scope,
+jasno wskazany płatnik. Gdy klient ma oba plany, prywatne koszty nadal pozostają prywatne.
+Zależności: każdy Mxx wymaga M00; M05 zawiera element rezerwacji, M03 może działać
+samodzielnie, M07 potrzebuje źródeł opłat lub ręcznego naliczenia.
+
+
+  Użytkownik dobiera moduły lub gotowy bundle. Backend oblicza entitlement z licencji,
+  rolę z relacji, a ACL z konkretnego zasobu.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                         34 / 41
+MONETYZACJA / 33
+
+
+
+
+Hipotezy cennika i ekonomika SaaS
+
+
+Przykładowe pakiety do walidacji, nie finalne ceny
+Prywatny: Free - 1 koń, podstawowy kalendarz, karta i udział w stajni; Horse Plus 14,90-24,90 zł
+brutto/mies. za rozbudowaną historię, budżet i ograniczony AI; Horse Team 39,90-59,90 zł brutto
+dla kilku koni i współpracy. Jeździec bez konia bezpłatnie w module szkółki.
+B2B: Operations 99-149 zł netto/mies. (mały pensjonat: M01+M02); Boarding Pro 199-299 zł netto
+(M01+02+03+04+07); Riding School 149-249 zł netto (M04+05+07); Full Yard 349-499 zł netto
+(główne M01-M09 i zasób AI). Trener Pro 49-99 zł netto/mies., specjalista 49-129 zł netto/mies.
+według skali. Rozszerzenia np. 29-99 zł netto/mies. za moduł, zależnie od funkcji i skali. Kwoty do
+testu na segmentach 1-10, 11-25, 26-50, 51+ koni; nie wszystkie na start.
+
+Zasady rozliczenia platformy
+Model: abonament bazowy według wielkości organizacji (aktywne konie lub aktywni uczniowie dla
+szkółek), moduły i uzasadnione limity AI/SMS/storage, bez opłat za podstawowe konta
+pracowników i klientów. Rozliczenie według przejrzystych progów, grace period, brak podwójnej
+opłaty przy łączeniu modułów. Roczne plany dopiero po sprawdzeniu retencji. Udostępnienie
+konia bez paywalla. Standardowa obsługa rozrachunku bez prowizji; opłaty PSP jawne.
+
+Koszty do modelu jednostkowego
+Host/DB/storage/backup, wykonania AI i OCR, SMS, e-mail, PSP, support, wdrożenie i sprzedaż.
+Mierz na tenant i per aktywny koń/uczeń. Zaawansowany AI z kontrolą budżetu; przy
+nieopłacalności ograniczyć ciężkie użycie, nie kluczowy obieg. Benchmark cen [R04-R17], ceny
+powyżej są hipotezami, nie wyliczoną gotowością do zapłaty.
+
+Dystrybucja
+Pilotaż u lokalnych pensjonatów, afiliacje z trenerami i specjalistami, współpraca z organizacjami
+branżowymi (bez deklarowania istniejącego partnerstwa), SEO i treści praktyczne, darmowy profil,
+widget rezerwacji, migracja danych i program poleceń. Mechanizm sieciowy wynika z relacji, nie
+reklamy w stajni.
+
+
+  Na pierwsze rozmowy przygotować 3 warianty pakietów i płatny pilotaż. Nie
+  sprzedawać 20 opcji w pierwszym formularzu.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        35 / 41
+WDROŻENIE / 34
+
+
+
+
+Roadmapa: docelowy AIO, ale
+dostarczany pionowo
+
+P0 - badanie i architektura | 2-4 tygodnie (szacunek)
+12-20 rozmów, obserwacja kilku zmian w 3-5 stajniach, próbki cenników/umów, dokumentów i
+arkuszy (anonimizacja), makiety, test krytycznych obiegów. Uzgodnij data ownership, słownik
+pojęć, macierz ról, zakres pierwszych 3 procesów, decyzje prawne. Gate: co najmniej 3 ośrodki
+gotowe na realny pilotaż i 2 gotowe rozmawiać o cenie.
+
+P1 - wspólny rdzeń i pierwszy pion | 5-8 tygodni
+Identity/tenant, Horse Core, relacje, zaproszenia, minimalna oś czasu, boksy i pobyty, zadania z
+wersją opieki, dzień pracownika, prywatny panel właściciela i podstawowe powiadomienia.
+Import CSV, log audytu i offline minimum. Gate: rzeczywisty pełny przepływ przyjęcie -> opieka ->
+właściciel; testy izolacji i backup.
+
+P2 - płatny pensjonat i rezerwacje | 6-10 tygodni
+Usługi dodatkowe, katalog, zatwierdzenia, charge ledger, okresowe zestawienia, magazyn
+siana/ściółki i prognozy, rezerwacja hali/zasobów, osobisty budżet podstawowy, abonamenty
+modułowe. OCR/głos jako szkic. Gate: pełne miesięczne zamknięcie bez podwójnych opłat, stan
+magazynu uzgodniony, brak konfliktów.
+
+P3 - szkółka, trener i automatyzacje | 6-10 tygodni
+Karnety, grupy, przydział konia, obciążenie, trening, kalendarz pary, portal klienta/opiekuna,
+trener Pro, asystent danych i automatyczne raporty. Gate: cykl rezerwacja -> obecność ->
+rozliczenie, blokady zdrowotne i karnety.
+
+P4 - skalowanie i integracje | 6-12 tygodni
+Zespół i obiekty rozbudowane, analityka kosztów, podłączenie PSP/księgowości po weryfikacji,
+integracje kalendarzy, multi-location, migracje, polityka retencji i monitoring.
+
+P5 - sieć branżowa | iteracyjnie
+Specjaliści, zawody, transport, hodowla, sprzedaż/dzierżawa, ewentualnie GPS i analiza wideo.
+Moduł żywieniowy dopiero po walidacji eksperckiej.
+
+
+  Szacunki przy małym doświadczonym zespole (ok. 2-3 dev + produkt/UX/testy), z AI do
+  kodowania, bez gwarancji; pierwsza wartość pilota P1, płatny produkt P2. Nie
+  realizować etapów jako jednego ogromnego promptu.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                           36 / 41
+WDROŻENIE / 35
+
+
+
+
+Kryteria akceptacji i testy krytyczne
+
+
+Priorytety P0/P1/P2 funkcji
+P0: tożsamość, tenant, koń, relacje, ACL, oś czasu, opieka, statusy, eksport, zaproszenie,
+prywatność. P1: pobyt, wnioski, naliczenia, dostępność rezerwacji, magazyn minimalny,
+właścicielskie koszty, abonament. P2: karnety, trening i AI-asystent, zaawansowane grafiki,
+analityka, integracje. Funkcje dodatkowe nie usprawiedliwiają błędu w P0.
+
+Testy scenariuszowe (obowiązkowe)
+  T01: osoba jest administratorem w A i pensjonariuszem B; API A nie pozwala odczytać konia B,
+  pliku, wyników wyszukiwania ani danych asystenta.
+  T02: stajnia zaprasza właściciela, koń istnieje; po potwierdzonym powiązaniu jest jeden ID; po
+  wyjeździe nie ma dostępu do przyszłych wpisów, a stare rozrachunki są zachowane.
+  T03: pracownik offline potwierdza karmienie; retry nie tworzy duplikatu; konflikt wersji
+  instrukcji wymaga wyjaśnienia. Przetestuj restart urządzenia.
+  T04: dwa równoczesne żądania o ostatni slot hali; jedno potwierdzone, drugie bez obciążenia.
+  Blokada konia uniemożliwia sprzeczną lekcję.
+  T05: zlecenie 10 czynności, 9 wykonanych, jedna pominięta: reguła nalicza 9. Ponowienie
+  generowania okresu nie duplikuje.
+  T06: stany partii, korekta, blokada, wydanie właścicielskiego produktu; brak mieszania
+  własności. Zużycie planowane nie udaje rzeczywistego.
+  T07: wydatek prywatny z faktury stajni i import dokumentu nie liczą podwójnie; płatność
+  dzielona i zwrot uzgadniają saldo.
+  T08: AI po OCR błędnej dawki nie tworzy obowiązującej instrukcji; złośliwe polecenie w pliku nie
+  uzyskuje dostępu poza ACL.
+  T09: rezygnacja z planu zachowuje dostęp do eksportu i krytycznych instrukcji; test migracji
+  pakietu, grace period, uprawnienie modułu po rezygnacji.
+  T10: odtworzenie bazy i plików, test podpisanych webhooków, unieważnienie sesji członka i
+  linków udostępniania, poprawna retencja.
+
+Definicja ukończenia
+Testy integracyjne i E2E, test dostępu negatywnego, test urządzeń offline, mobilna dostępność,
+telemetryka i manualny scenariusz z użytkownikiem. Brak pilotowania krytycznego procesu przy
+nierozwiązanym błędzie bezpieczeństwa lub rachunkowym.
+
+
+  Priorytetem jest poprawność operacji i zapewnienie ciągłości pracy, nie liczba
+  ukończonych ekranów.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                        37 / 41
+WDROŻENIE / 36
+
+
+
+
+Pilotaż, miary wartości i plan kolejnego
+kroku
+
+Badania terenowe
+Wybierz pensjonat 15-30 koni, szkółkę oraz prywatną/domową stajnię. Rozmowa z kierownikiem,
+stajennym, właścicielem konia, trenerem i księgowym; poproś o prześledzenie wczorajszego dnia:
+co zapisano, gdzie, kto przepisuje, które pozycje giną, jak korygują błędy. Zgody na obserwację i
+anonimizację. Przed prototypem udokumentuj baseline.
+
+Eksperymenty
+A: 7-14 dni z listą zmian, zadaniami i szybkim zapisem; B: cały okres rozliczeniowy usług
+dodatkowych i opłat; C: tydzień rezerwacji hali i konfliktów; D: rzeczywista inwentaryzacja i
+prognoza siana. Szkółka: osobny test karnetów. Właściciel: prywatna karta, 30 dni wydatków,
+współdzielony koń, powiadomienia i wniosek. Używać rzeczywistych danych po uzgodnieniu
+bezpieczeństwa; fallback papierowy, bez wymuszania porzucenia dotychczasowych procedur
+pilnych.
+
+KPI pilota (hipotezy docelowe)
+  >= 80% rutynowych zadań wykonanych/rejestrowanych w systemie po 2 tygodniach; mediana
+  prostego potwierdzenia <= 10 s; nie premiować fałszywych potwierdzeń.
+  Skrócenie ręcznego miesięcznego zamknięcia o >= 30% względem udokumentowanego
+  baseline, zero podwójnych naliczeń.
+  >= 70% wniosków dodatkowych przez system zamiast wiadomości; liczba przeoczonych pozycji
+  spada, spór ma źródło.
+  Brak potwierdzonych podwójnych rezerwacji w pilocie; czas obsługi rezerwacji spada.
+  Stan siana/ściółki regularnie uzgadniany, mierzyć różnicę między stanem systemowym i
+  fizycznym.
+  Retencja ośrodka i aktywnych właścicieli po 30 i 90 dniach; gotowość do zapłaty na podstawie
+  realnej oferty, nie deklaracji.
+
+Ryzyka i działania
+Zbyt szeroki scope -> piony, bramki i flagi. Brak adopcji pracowników -> obserwacja UX, offline,
+minimalny formularz. Nierzetelne dane -> proweniencja, korekty, inwentaryzacja. Kwestie zdrowia
+-> procedury człowieka i specjalisty. Wycieki -> niezależny security review, ACL i testy.
+Niedochodowy AI -> limity, cache, metryki.
+
+
+  Najbliższe zadanie: przeprowadzić 3 obserwacje stajenne, zbudować mapę ekranów i
+  backlog P0/P1 z estymacją oraz wybrać ośrodki do pilotażu.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                      38 / 41
+ŹRÓDŁA / A
+
+
+
+
+Bibliografia: rynek i konkurencja
+
+
+  Publicznie dostępne strony produktowe i oficjalne publikacje. Odczyt w dniu 25.12.2026. Cenniki
+  mogą się zmienić; deklaracje marketingowe nie są wynikiem naszych testów.
+
+[R01] Polski Związek Hodowców Koni, „Pogłowie koni w Polsce” |
+https://www.pzhk.pl/hodowla/poglowie-koni-polsce/
+[R02] Targi Kielce, „The equestrian industry in Poland - tradition and modernity” | https://www.targikielce.pl/e
+n/about-us/news/the-equestrian-industry-in-poland---tradition-and-modernity%2C64048
+[R03] Hodowca i Jeździec, „Dobrostan koni sportowych” | https://www.hij.com.pl/dobrostan-koni-sportowych/
+[R04] Equita, funkcje i cena | https://equita.pl/
+[R05] StableHub, moduły i cennik | https://stablehub.pl/funkcje ; https://stablehub.pl/cennik
+[R06] My Stable Manager | https://mystablemanager.pl/
+[R07] Horstable, karta aplikacji | https://apps.apple.com/pl/app/horstable-stajnia-manager/id6746837348
+[R08] BarnManager, pakiety | https://www.barnmanager.com/
+[R09] Stable Secretary, pricing | https://stablesecretary.com/pricing/
+[R10] EquiManage, features | https://www.equimanage.eu/en/features
+[R11] Trotora, stables | https://trotora.com/solutions/stables
+[R12] EquiCM, funkcje dla stajni | https://www.equicm.be/en/index.html?voor=stal
+[R13] EquineDay, funkcje i ceny modułów | https://equineday.eu/
+[R14] Equinio, features | https://info.equinio.app/en/features
+[R15] Horsebook, horse management | https://horsebook.io/horse-management-app
+[R16] Kaarto, funkcje oraz pricing | https://kaartoapp.com/ ; https://kaartoapp.com/pricing
+[R17] EquiDigi, pricing | https://equidigi.com/en/pricing
+[R18] Equilab, track, safety, connect | https://www.equilab.horse/
+[R19] HorseDay, karta aplikacji |
+https://apps.apple.com/pl/app/horseday-equestrian-tracker/id1571726105?platform=watch
+[R20] Equestify, horse care and ride safety | https://equestify.io/
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                                     39 / 41
+ŹRÓDŁA / B
+
+
+
+
+Bibliografia: praktyka i badania
+
+[R21] Stajnia Liljówka, oferta pensjonatu | https://liljowka.pl/pensjonat-dla-koni/
+[R22] Barłomino, oferta pensjonatu | https://barlomino.com/pensjonat-dla-koni/
+[R23] Publiczna dyskusja o komunikacji z pensjonariuszami (sygnał jakościowy, Reddit) |
+https://www.reddit.com/r/Equestrian/comments/1in5hid
+[R24] Publiczna dyskusja o ewidencji zadań i zakupów (sygnał jakościowy, Reddit) |
+https://www.reddit.com/r/Equestrian/comments/1vy8x1y/
+[R25] „Work it out: Investigating the effect of workload on discomfort and stress physiology of riding school
+horses”, Applied Animal Behaviour Science, 2023 |
+https://www.sciencedirect.com/science/article/pii/S0168159123002265
+[R26] „A prospective cohort study on the acute:chronic workload ratio in relation to injuries in high level
+eventing horses”, Prev. Vet. Med., 2020 | https://doi.org/10.1016/j.prevetmed.2020.105010
+[R27] University of Minnesota Extension, „Preserving the value of dry stored hay” |
+https://extension.umn.edu/agriculture/crop-production/forages/preserving-the-value-of-dry-stored-hay
+[R28] Extension Horses, „Equine Facilities: Hay and Shavings Storage” |
+https://horses.extension.org/equine-facilities-hay-and-shavings-storage/
+[R29] Extension Horses, „Equine Facilities: Barn Feed Room” |
+https://horses.extension.org/equine-facilities-barn-feed-room/
+[R30] Canadian Food Inspection Agency, National Farm and Facility Level Biosecurity User Guide for the Equine
+Sector |
+https://inspection.canada.ca/en/animal-health/terrestrial-animals/biosecurity/user-guide-equine-sector
+[R31] AAEP, „Biosecurity”, materiały edukacyjne 2025 |
+https://aaep.org/wp-content/uploads/2025/05/AAEP-Biosecurity-Handout-2025.pdf
+[R32] Penn State Extension, „Horse Manure and Nutrient Management” |
+https://extension.psu.edu/animals-and-livestock/equine/manure-and-nutrient-management
+
+
+Dodatkowe punkty odniesienia
+British Horse Society, opieka i ściółka: https://www.bhs.org.uk/horse-care-and-welfare/health-care-man
+agement/stable-management-and-bedding/
+AAEP, Principles of Equine Welfare: https://aaep.org/resource/aaep-principles-of-equine-welfare/
+Aurestra, rezerwacja obiektów: https://www.aurestra.com/help/booking-arenas-and-facilities
+Equinza, platforma dla stajni i jeźdźców: https://www.equinza.com/pl
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                                        40 / 41
+ŹRÓDŁA / C
+
+
+
+
+Bibliografia: regulacje i integracje
+
+[R33] Ministerstwo Finansów, Etapy wdrożenia KSeF 2.0 | https://ksef.podatki.gov.pl/etapy-wdrozenia-ksef/
+[R34] Ministerstwo Finansów, Zakres obowiązkowego KSeF |
+https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/zakres-obowiazkowego-ksef/
+[R35] Polski Związek Jeździecki, Szczepienia koni startujących w zawodach FEI |
+https://pzj.pl/szczepienia-koni-uczestniczacych-w-zawodach-fei/
+[R36] Polski Związek Jeździecki, Weryfikacja uprawnień przy zgłaszaniu na zawody przez LiveJumping |
+https://pzj.pl/94824-2/
+[R37] Komisja Europejska, Application of the GDPR | https://commission.europa.eu/law/law-topic/data-protect
+ion/information-business-and-organisations/application-gdpr_en
+[R38] Komisja Europejska, Principles of the GDPR | https://commission.europa.eu/law/law-topic/data-protectio
+n/information-business-and-organisations/principles-gdpr_en
+[R39] Komisja Europejska, Obligations | https://commission.europa.eu/law/law-topic/data-protection/informat
+ion-business-and-organisations/obligations_en
+[R40] ARiMR, Obowiązki posiadacza zwierząt w ramach systemu IRZ |
+https://www.gov.pl/web/arimr/obowiazki-posiadacza-zwierzat-w-ramach-systemu-irz
+[R41] Główny Inspektorat Weterynarii, Identyfikacja i rejestracja koniowatych |
+https://wetgiw.gov.pl/nadzor-weterynaryjny/identyfikacja-i-rejestracja-koniowatych/printpage
+[R42] PZJ, Komisja weterynaryjna i regulaminy |
+https://pzj.pl/komisje-polskiego-zwiazku-jezdzieckiego/komisja-weterynaryjna/
+
+
+Ograniczenia i decyzje do weryfikacji
+Dokument jest strategią i koncepcją produktową PRD v0.1. Rynek nie został jeszcze zwalidowany
+płatnym pilotażem. Badanie opiera się na publicznych źródłach, nie na audycie konkurencyjnego kodu
+ani dostępie do prywatnych kont. Nie sprawdzono warunków dostępności API zewnętrznych usług.
+Plan cen, segment startowy, technologia i kolejność są rekomendacjami do zatwierdzenia. Przy
+wymaganiach prawnych, weterynaryjnych i sportowych konieczne jest potwierdzenie aktualnych wersji
+przez kompetentnych specjalistów przed wdrożeniem.
+
+
+
+  Wersja 0.1 | 25 grudnia 2026 | Polska jako rynek startowy | produkt docelowo wielojęzyczny.
+
+
+
+
+EQUESTRIAN AIO / PRD v0.1 / 25.12.2026                                                                 41 / 41
+
