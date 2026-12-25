@@ -15,6 +15,7 @@ import { membersWith, notify } from '../lib/notify';
 import { saveFile } from '../lib/storage';
 import { addDays, localDate, toUtc, weekday } from '../lib/time';
 import { readUpload } from '../lib/upload';
+import { assertProduct, consumeForTask } from '../lib/stock';
 
 const HORIZON_DAYS = 14;
 
@@ -66,6 +67,8 @@ export async function materialize(organizationId: string, date: string) {
           dueAt,
           assigneeId: item.assigneeId,
           priority: item.priority,
+          productId: item.productId,
+          qtyMilli: item.qtyMilli,
           key: `care:${plan.stayId}:${item.itemKey}:${date}:${time}`,
         });
       }
@@ -87,6 +90,8 @@ export async function materialize(organizationId: string, date: string) {
           dueAt: toUtc(`${date} ${time}`),
           assigneeId: template.assigneeId,
           priority: template.priority,
+          productId: template.productId,
+          qtyMilli: template.qtyMilli,
           key: `tpl:${template.id}:${horseId ?? '-'}:${date}:${time}`,
         });
       }
@@ -199,7 +204,9 @@ export function taskRoutes(app: FastifyInstance) {
       });
       if (stays !== new Set(body.horseIds).size) throw conflict('HORSE_NOT_BOARDED');
     }
-    const { repeatDays, endDate, date, times, horseIds, ...common } = body;
+    const { repeatDays, endDate, date, times, horseIds, qty, ...rest } = body;
+    await assertProduct(organizationId, rest.productId);
+    const common = { ...rest, qtyMilli: qty };
     if (repeatDays.length) {
       await db.taskTemplate.create({
         data: {
@@ -318,6 +325,7 @@ export function taskRoutes(app: FastifyInstance) {
           },
         });
       }
+      await consumeForTask(tx, task, user.id, body.status, body.usedQty);
       await tx.domainEvent.create({
         data: {
           type: 'task.executed',

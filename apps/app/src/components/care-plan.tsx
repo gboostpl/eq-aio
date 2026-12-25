@@ -34,6 +34,7 @@ export function CareItems({ plan }: { plan: CarePlanInfo }) {
 export function CarePlans({ stayId, organizationId, edit }: { stayId: string; organizationId: string; edit: boolean }) {
   const plans = useApi<CarePlanInfo[]>(`/v1/stays/${stayId}/plans`);
   const members = useApi<Member[]>(edit ? `/v1/orgs/${organizationId}/members` : null);
+  const stock = useApi<{ id: string; name: string; unit: string }[]>(edit ? `/v1/orgs/${organizationId}/stock` : null);
   const workers = members.data?.filter((m) => m.permissions.includes('tasks.execute')) ?? [];
   const fields: FieldSpec[] = [
     { name: 'type', label: t('care.type'), type: 'select', options: options('enum.care', careTypes) },
@@ -46,6 +47,8 @@ export function CarePlans({ stayId, organizationId, edit }: { stayId: string; or
     { name: 'endDate', label: t('care.endDate'), placeholder: t('common.dateFormat') },
     { name: 'assigneeId', label: t('tasks.assignee'), type: 'select', options: workers.map((m) => ({ value: m.userId, label: m.name })) },
     { name: 'priority', label: t('tasks.priority'), type: 'select', options: options('enum.priority', priorities) },
+    { name: 'productId', label: t('stock.consumes'), type: 'select', options: stock.data?.map((p) => ({ value: p.id, label: `${p.name} (${p.unit})` })) ?? [] },
+    { name: 'qty', label: t('stock.perExecution'), type: 'number' },
   ];
 
   return (
@@ -82,11 +85,13 @@ export function CarePlans({ stayId, organizationId, edit }: { stayId: string; or
                             times: i.times.join(', '),
                             excludedDates: i.excludedDates.join(', '),
                             daysOfWeek: i.daysOfWeek.map(String),
+                            qty: i.qty ?? '',
                             assigneeId: workers.find((m) => m.name === i.assigneeName)?.userId ?? '',
                           }}
                           fields={fields}
                           submitLabel={t('profile.save')}
-                          submit={(v) => api('PUT', `/v1/plans/${draft.id}/items/${i.id}`, toInput(v))}
+                          raw
+                          submit={(v) => api('PUT', `/v1/plans/${draft.id}/items/${i.id}`, v)}
                           onDone={close}
                         />
                       )}
@@ -101,7 +106,8 @@ export function CarePlans({ stayId, organizationId, edit }: { stayId: string; or
                       initial={{ type: 'FEED', priority: 'NORMAL' }}
                       fields={fields}
                       submitLabel={t('care.addItem')}
-                      submit={(v) => api('POST', `/v1/plans/${draft.id}/items`, toInput(v))}
+                      raw
+                      submit={(v) => api('POST', `/v1/plans/${draft.id}/items`, v)}
                       onDone={close}
                     />
                   )}
@@ -115,9 +121,4 @@ export function CarePlans({ stayId, organizationId, edit }: { stayId: string; or
       }}
     </Load>
   );
-}
-
-/** Schemat zamienia napisy na listy; serwer waliduje ten sam kształt wejścia co formularz. */
-function toInput(v: { times: string[]; excludedDates: string[]; daysOfWeek: number[] }) {
-  return { ...v, times: v.times.join(','), excludedDates: v.excludedDates.join(','), daysOfWeek: v.daysOfWeek.map(String) };
 }

@@ -219,6 +219,7 @@ export function Form<T>({
   submitLabel,
   onDone,
   success,
+  raw,
 }: {
   schema: z.ZodType<T>;
   fields: FieldSpec[];
@@ -227,6 +228,8 @@ export function Form<T>({
   submitLabel: string;
   onDone?: (result: unknown) => void;
   success?: string;
+  /** Wyślij wartości z pól bez przekształceń schematu (serwer przekształci je sam). */
+  raw?: boolean;
 }) {
   const { colors } = useTheme();
   const blank = (): Values =>
@@ -263,7 +266,7 @@ export function Form<T>({
       return;
     }
     setErrors({});
-    mutation.mutate(parsed.data, {
+    mutation.mutate((raw ? input : parsed.data) as T, {
       onSuccess: (result) => {
         if (!initial) setValues(blank());
         onDone?.(result);

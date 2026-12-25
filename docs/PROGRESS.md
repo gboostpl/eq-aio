@@ -1,8 +1,22 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **4/15**
-- Ostatni etap: **E04 / P04 — kalendarz i rezerwacje** (w E04 zostało 0 promptów)
-- Etapy do końca: **11**
+- Etapy ukończone: **5/15**
+- Ostatni etap: **E05 / P05 — magazyn, personel, pastwiska, infrastruktura**
+- Etapy do końca: **10**
+
+## E05 — co działa
+
+- Magazyn: produkty z przelicznikami, magazyny, partie i terminy, ruchy (stan = suma ruchów), spis, rezerwacje, prywatne produkty koni.
+- Zużycie z zadań i planów opieki: raz na zadanie; bez pomiaru oznaczone jako szacunek.
+- Prognoza z ruchów z 30 dni (sezonowość, czas dostawy, zapas bezpieczeństwa), powiadomienia z workera, dostawcy, oferty, zamówienia z kontrolą i przyjęciem.
+- Personel: kartoteki, grafik i szablony, nieobecności z zastępstwem, godziny (migawka stawki), przekazanie zmiany, braki i zaległości.
+- Pastwiska: pojemność, odpoczynek, grupy zatwierdzane przez człowieka, wypuszczanie, historia.
+- Infrastruktura: obiekty, serwis z kosztami, dokumenty, usterki; wyłączenie blokuje zasób i powiadamia rezerwujących.
+- Prace gospodarcze: nowe typy zadań we wspólnym silniku.
+
+Kontrole (25.12.2026): migracja `operations` OK, `pnpm typecheck` i `build` OK, `pnpm smoke` (E01–E05) OK, przeklikane: magazyn, usterka, padok, grafik.
+
+Ograniczenia: zamówienie w UI ma do 3 pozycji, przyjęcie przyjmuje zamówione ilości do pierwszego magazynu (API pozwala podać inne); zużycie z zadania może zejść poniżej zera do czasu spisu; harmonogram padoków to zadania cykliczne, bez osobnego planera.
 
 ## E04 — co działa
 

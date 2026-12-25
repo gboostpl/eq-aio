@@ -23,6 +23,7 @@ function OrgTasks({ id, manage }: { id: string; manage: boolean }) {
   const members = useApi<Member[]>(`/v1/orgs/${id}/members`);
   const horses = useApi<HorseSummary[]>(manage ? `/v1/horses?organizationId=${id}` : null);
   const templates = useApi<TemplateInfo[]>(manage ? `/v1/orgs/${id}/templates` : null);
+  const stock = useApi<{ id: string; name: string; unit: string }[]>(manage ? `/v1/orgs/${id}/stock` : null);
   const workers = members.data?.filter((m) => m.permissions.includes('tasks.execute')) ?? [];
   const create = useAction((values: unknown) => api('POST', `/v1/orgs/${id}/tasks`, values));
 
@@ -52,9 +53,12 @@ function OrgTasks({ id, manage }: { id: string; manage: boolean }) {
                   { name: 'endDate', label: t('care.endDate'), placeholder: t('common.dateFormat') },
                   { name: 'assigneeId', label: t('tasks.assignee'), type: 'select', options: workers.map((m) => ({ value: m.userId, label: m.name })) },
                   { name: 'priority', label: t('tasks.priority'), type: 'select', options: options('enum.priority', priorities) },
+                  { name: 'productId', label: t('stock.consumes'), type: 'select', options: stock.data?.map((p) => ({ value: p.id, label: `${p.name} (${p.unit})` })) ?? [] },
+                  { name: 'qty', label: t('stock.perExecution'), type: 'number' },
                 ]}
                 submitLabel={t('tasks.add')}
-                submit={(v) => create.mutateAsync({ ...v, times: v.times.join(',') })}
+                raw
+                submit={(v) => create.mutateAsync(v)}
                 onDone={close}
               />
             </Card>

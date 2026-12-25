@@ -12,6 +12,13 @@ export const careTypes = [
   'GROOMING',
   'EXERCISE',
   'MEDICATION',
+  'MANURE',
+  'CLEANING',
+  'ARENA',
+  'MOWING',
+  'FENCE',
+  'DISINFECTION',
+  'TECHNICAL',
   'OTHER',
 ] as const;
 export const priorities = ['LOW', 'NORMAL', 'HIGH', 'CRITICAL'] as const;
@@ -89,7 +96,17 @@ export const contractSchema = z.object({
   validFrom: zDate,
 });
 
+const consumption = {
+  productId: z.string().nullish().transform((v) => v || null),
+  qty: z
+    .union([z.string(), z.number()])
+    .nullish()
+    .transform((v) => (v === '' || v == null ? null : Math.round(Number(String(v).replace(',', '.')) * 1000)))
+    .pipe(z.number('validation.number').int().positive('validation.number').max(2_000_000_000).nullable()),
+};
+
 export const careItemSchema = z.object({
+  ...consumption,
   type: z.enum(careTypes),
   title: zText(120),
   instructions: zOptText(2000),
@@ -103,6 +120,7 @@ export const careItemSchema = z.object({
 });
 
 export const taskSchema = z.object({
+  ...consumption,
   type: z.enum(careTypes).default('OTHER'),
   title: zText(120),
   instructions: zOptText(2000),
@@ -122,6 +140,8 @@ export const executeTaskSchema = z
     note: zOptText(2000),
     reason: zOptText(500),
     planVersion: z.number().int().nullish(),
+    /** Faktycznie zmierzone zużycie; bez niego zapisujemy wartość planowaną jako szacunek. */
+    usedQty: consumption.qty,
   })
   .refine((v) => v.status === 'DONE' || v.reason, { path: ['reason'], message: 'validation.required' });
 export const problemSchema = z.object({ note: zText(2000) });
@@ -230,6 +250,8 @@ export type CareItemInfo = {
   endDate: string | null;
   assigneeName: string | null;
   priority: (typeof priorities)[number];
+  productId: string | null;
+  qty: number | null;
 };
 
 export type CarePlanInfo = {

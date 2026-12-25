@@ -20,7 +20,7 @@
     "dev:native": "pnpm --filter @eq/app start",
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm db:generate && pnpm --filter @eq/api build && pnpm --filter @eq/app build:web",
-    "smoke": "node scripts/smoke.mjs && node scripts/smoke-e02.mjs && node scripts/smoke-e03.mjs && node scripts/smoke-e04.mjs"
+    "smoke": "node scripts/smoke.mjs && node scripts/smoke-e02.mjs && node scripts/smoke-e03.mjs && node scripts/smoke-e04.mjs && node scripts/smoke-e05.mjs"
   },
   "devDependencies": {
     "prisma": "7.10.1",

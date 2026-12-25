@@ -5,6 +5,7 @@ import { audit, requireOrg, userNames } from '../lib/access';
 import { conflict, forbidden, notFound, route } from '../lib/http';
 import { horsePeople, membersWith, notify } from '../lib/notify';
 import { localDate } from '../lib/time';
+import { assertProduct } from '../lib/stock';
 import { manageStay, ownerContacts, requireStay } from './stable';
 import { assertAssignee, materialize } from './tasks';
 
@@ -36,6 +37,8 @@ async function toPlans(
         endDate: i.endDate,
         assigneeName: i.assigneeId ? name(i.assigneeId) : null,
         priority: i.priority as CareItemInfo['priority'],
+        productId: i.productId,
+        qty: i.qtyMilli === null ? null : i.qtyMilli / 1000,
       })),
   }));
 }
@@ -90,13 +93,20 @@ export function careRoutes(app: FastifyInstance) {
   route(app, 'POST', '/v1/plans/:id/items', { body: careItemSchema }, async ({ user, params, body }) => {
     const { plan } = await draftPlan(user.id, params.id!);
     await assertAssignee(plan.organizationId, body.assigneeId);
-    await db.careItem.create({ data: { ...body, planId: plan.id, itemKey: crypto.randomUUID() } });
+    const { qty, ...item } = body;
+    await assertProduct(plan.organizationId, item.productId);
+    await db.careItem.create({ data: { ...item, qtyMilli: qty, planId: plan.id, itemKey: crypto.randomUUID() } });
   });
 
   route(app, 'PUT', '/v1/plans/:id/items/:itemId', { body: careItemSchema }, async ({ user, params, body }) => {
     const { plan } = await draftPlan(user.id, params.id!);
     await assertAssignee(plan.organizationId, body.assigneeId);
-    const { count } = await db.careItem.updateMany({ where: { id: params.itemId, planId: plan.id }, data: body });
+    const { qty, ...item } = body;
+    await assertProduct(plan.organizationId, item.productId);
+    const { count } = await db.careItem.updateMany({
+      where: { id: params.itemId, planId: plan.id },
+      data: { ...item, qtyMilli: qty },
+    });
     if (!count) throw notFound();
   });
 

@@ -76,9 +76,11 @@ export function TaskCard({
                     options: options('enum.taskStatus', ['DONE', 'PARTIAL', 'SKIPPED']),
                   },
                   { name: 'reason', label: t('tasks.reason') },
+                  { name: 'usedQty', label: t('stock.used'), type: 'number' },
                   { name: 'note', label: t('tasks.note'), type: 'multiline' },
                 ]}
                 submitLabel={t('profile.save')}
+                raw
                 submit={(v) => execute(v)}
               />
             ) : null}
