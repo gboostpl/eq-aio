@@ -40,4 +40,4 @@
 
 ## Commit
 
-Kod E01: `__SHA__`
+Kod E01: `50d32b7`
