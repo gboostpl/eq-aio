@@ -1,8 +1,35 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **2/15**
-- Ostatni etap: **E02 / P02 — Horse Core, organizacje i uprawnienia** (w E02 zostało 0 promptów)
-- Etapy do końca: **13**
+- Etapy ukończone: **3/15**
+- Ostatni etap: **E03 / P03 — pensjonat, opieka i komunikacja** (w E03 zostało 0 promptów)
+- Etapy do końca: **12**
+
+## E03 — co działa
+
+- Pensjonat: boksy (budynek, strefa, pojemność, blokada), przydział bez przekroczenia pojemności, historia zmian, lista oczekujących, pakiety, wersjonowane warunki pobytu, nieobecności, dane awaryjne i kontakty właściciela.
+- Instrukcje opieki w wersjach (szkic → zatwierdzenie), godziny, dni, wyjątki, osoba odpowiedzialna, potwierdzenie zapoznania.
+- Zadania: z planów, ręczne, grupowe i cykliczne; wykonane / częściowo / pominięte z powodem, problemy, zdjęcia; jedno wykonanie na zadanie; zapis w historii konia i `DomainEvent`.
+- Zdrowie: wpisy, korekty bez nadpisywania, załączniki, potwierdzanie zaleceń, przypomnienia. Bez diagnoz i dawek.
+- Usługi: katalog → zamówienie → akceptacja → zadania → wykonanie.
+- Komunikacja: prywatne, grupy, ogłoszenia z potwierdzeniem, wątki konia i zamówienia, załączniki, zgłoszenia i moderacja, blokady, skrzynka powiadomień.
+- Worker (`apps/api/src/worker.ts`): e-maile z ponawianiem, zadania dnia, eskalacja zaległych, przypomnienia zdrowotne.
+- Przyjęcie konia dodaje właściciela do ośrodka jako klienta bez uprawnień.
+
+### Kontrole E03 (25.12.2026)
+
+| Komenda | Wynik |
+|---|---|
+| `prisma migrate deploy` (`stable_care`) | OK |
+| `pnpm typecheck`, `pnpm build` | OK |
+| `node scripts/smoke-e03.mjs` | 7/7 (przyjęcie → instrukcja → zadanie → wykonanie → właściciel; uprawnienia; równoległy boks i potrójne potwierdzenie) |
+| Przeglądarka 1280/390 px | boks → instrukcja → zadanie → „Dzisiaj” → zdrowie → wiadomość → powiadomienia: OK |
+| Worker + Mailpit | wysyła e-maile |
+
+### Ograniczenia E03
+
+- Brak push (później). Wątek zadania ma API, bez przycisku w UI.
+- Boks przypisuje się z karty konia; nie ma graficznego planu boksów.
+- Ekrany niesprawdzone na urządzeniu Android/iOS.
 
 ## E02 — co działa
 

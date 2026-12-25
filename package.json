@@ -13,13 +13,14 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
-    "dev": "pnpm --parallel --filter @eq/api --filter @eq/app dev",
+    "dev": "pnpm --parallel --filter @eq/api --filter @eq/app run \"/^dev(:worker)?$/\"",
     "dev:api": "pnpm --filter @eq/api dev",
+    "dev:worker": "pnpm --filter @eq/api dev:worker",
     "dev:web": "pnpm --filter @eq/app web",
     "dev:native": "pnpm --filter @eq/app start",
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm db:generate && pnpm --filter @eq/api build && pnpm --filter @eq/app build:web",
-    "smoke": "node scripts/smoke.mjs && node scripts/smoke-e02.mjs"
+    "smoke": "node scripts/smoke.mjs && node scripts/smoke-e02.mjs && node scripts/smoke-e03.mjs"
   },
   "devDependencies": {
     "prisma": "7.10.1",

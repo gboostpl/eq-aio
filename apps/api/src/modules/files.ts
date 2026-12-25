@@ -1,10 +1,8 @@
 import {
   documentMetaSchema,
-  uploadMaxBytes,
   type DocumentInfo,
   type HorseCategory,
 } from '@eq/contracts';
-import multipart from '@fastify/multipart';
 import type { FastifyInstance } from 'fastify';
 import { db } from '../db';
 import {
@@ -19,12 +17,26 @@ import { notFound, route } from '../lib/http';
 import { loadFile, saveFile, signToken, verifyToken } from '../lib/storage';
 import { readUpload } from '../lib/upload';
 import { writeContext } from './horses';
+import { threadParticipant } from './messages';
 
 type Doc = NonNullable<Awaited<ReturnType<typeof db.document.findUnique>>>;
 
 /** Zdjęcie profilowe należy do BASIC; reszta wg reguł rekordów. */
 export async function canReadDocument(userId: string, doc: Doc) {
-  if (doc.deletedAt || !doc.horseId) return false;
+  if (doc.deletedAt) return false;
+  if (doc.threadId) return Boolean(await threadParticipant(userId, doc.threadId));
+  if (doc.taskId && doc.organizationId) {
+    const staff = await db.membership.count({
+      where: {
+        userId,
+        organizationId: doc.organizationId,
+        status: 'ACTIVE',
+        permissions: { hasSome: ['tasks.execute', 'tasks.manage'] },
+      },
+    });
+    if (staff) return true;
+  }
+  if (!doc.horseId) return false;
   const access = await horseAccess(userId, doc.horseId);
   const horse = await db.horse.findUnique({
     where: { id: doc.horseId },
@@ -59,8 +71,7 @@ export async function visibleDocuments(userId: string, horseId: string): Promise
   }));
 }
 
-export async function fileRoutes(app: FastifyInstance) {
-  await app.register(multipart, { limits: { fileSize: uploadMaxBytes, files: 1, fields: 10 } });
+export function fileRoutes(app: FastifyInstance) {
 
   route(app, 'GET', '/v1/horses/:id/documents', {}, async ({ user, params }) =>
     visibleDocuments(user.id, params.id!),

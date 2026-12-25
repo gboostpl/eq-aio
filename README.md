@@ -28,6 +28,7 @@ pnpm dev
 |---|---|
 | `pnpm typecheck` | TypeScript we wszystkich pakietach |
 | `pnpm build` | bundle API (`apps/api/dist`) i eksport web (`apps/app/dist`) |
+| `pnpm dev:worker` | worker: e-maile, zadania dnia, eskalacje, przypomnienia (`pnpm dev` uruchamia go razem z API) |
 | `pnpm smoke` | smoke etapów na działającym `pnpm dev:api` i Mailpit (konta testowe w bazie dev) |
 | `pnpm db:migrate:dev` | nowa migracja po zmianie `prisma/schema.prisma` |
 | `pnpm db:migrate` | zastosowanie migracji |

@@ -16,7 +16,17 @@ const personal = (m: Membership | null) => m === null;
 // Rejestr modułów: kolejne etapy dopisują tu pozycje; pakiety (E12) dołożą warunek entitlement.
 const registry: Module[] = [
   { href: '/', label: 'nav.home', visible: () => true },
+  {
+    href: '/tasks',
+    label: 'nav.tasks',
+    visible: (m) => can(m, 'tasks.execute') || can(m, 'tasks.manage'),
+  },
   { href: '/horses', label: 'nav.horses', visible: (m) => !m || can(m, 'horses.view') },
+  { href: '/stable', label: 'nav.stable', visible: (m) => can(m, 'horses.view') },
+  { href: '/services', label: 'nav.services', visible: (m) => !m || can(m, 'stable.manage') },
+  { href: '/messages', label: 'nav.messages', visible: () => true },
+  { href: '/notifications', label: 'nav.notifications', visible: () => true },
+  { href: '/moderation', label: 'nav.moderation', visible: (m) => can(m, 'messages.moderate') },
   { href: '/orgs', label: 'nav.orgs', visible: personal },
   { href: '/organization', label: 'nav.organization', visible: (m) => m !== null },
   { href: '/invitations', label: 'nav.invitations', visible: () => true },

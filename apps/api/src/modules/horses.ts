@@ -501,8 +501,23 @@ export function horseRoutes(app: FastifyInstance) {
 
 export async function endStay(stayId: string) {
   const now = new Date();
+  const stay = await db.stay.findUniqueOrThrow({ where: { id: stayId } });
   await db.$transaction([
     db.stay.update({ where: { id: stayId }, data: { status: 'ENDED', endedAt: now } }),
     db.sharingGrant.updateMany({ where: { stayId, revokedAt: null }, data: { revokedAt: now } }),
+    db.boxAssignment.updateMany({ where: { stayId, endsAt: null }, data: { endsAt: now } }),
+    db.carePlan.updateMany({ where: { stayId, status: 'APPROVED' }, data: { status: 'SUPERSEDED' } }),
+    db.serviceOrder.updateMany({
+      where: {
+        horseId: stay.horseId,
+        organizationId: stay.organizationId,
+        status: { in: ['SUBMITTED', 'ACCEPTED'] },
+      },
+      data: { status: 'CANCELLED' },
+    }),
+    db.task.updateMany({
+      where: { organizationId: stay.organizationId, horseId: stay.horseId, status: 'OPEN' },
+      data: { status: 'CANCELLED' },
+    }),
   ]);
 }

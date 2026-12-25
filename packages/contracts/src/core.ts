@@ -26,13 +26,18 @@ export const orgPermissions = [
   'members.manage',
   'horses.view',
   'horses.manage',
+  'stable.manage',
+  'tasks.manage',
+  'tasks.execute',
+  'messages.announce',
+  'messages.moderate',
 ] as const;
 export type OrgPermission = (typeof orgPermissions)[number];
 
 export const rolePermissions: Record<OrgRole, readonly OrgPermission[]> = {
   OWNER: orgPermissions,
   MANAGER: orgPermissions,
-  STAFF: ['horses.view'],
+  STAFF: ['horses.view', 'tasks.execute'],
   TRAINER: [],
   SPECIALIST: [],
   CLIENT: [],

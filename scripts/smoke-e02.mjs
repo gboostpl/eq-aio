@@ -109,7 +109,7 @@ assert.equal((await other.call('POST', `/v1/orgs/${org}/invitations`, { email: '
 const members = await stable.ok('GET', `/v1/orgs/${org}/members`);
 await stable.ok('DELETE', `/v1/orgs/${org}/members/${members.find((m) => m.email === other.email).id}`);
 assert.equal((await other.call('GET', `/v1/horses/${work}`)).status, 404);
-assert.equal((await stable.call('DELETE', `/v1/orgs/${org}/members/${members[0].id}`)).status, 409);
+assert.equal((await stable.call('DELETE', `/v1/orgs/${org}/members/${members.find((m) => m.role === 'OWNER').id}`)).status, 409);
 step('rola w ośrodku i jej odebranie; ostatni właściciel chroniony');
 
 const evil = await fetch(`${API}/v1/horses`, {

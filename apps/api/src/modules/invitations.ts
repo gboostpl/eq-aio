@@ -298,5 +298,19 @@ export async function startStay(
   await tx.sharingGrant.create({
     data: { horseId, organizationId, stayId: stay.id, read, write, createdById: userId },
   });
+  // Właściciele stają się klientami ośrodka (bez uprawnień), żeby móc pisać i dostawać ogłoszenia.
+  const owners = await tx.horseRelationship.findMany({
+    where: { horseId, kind: { in: ['OWNER', 'CO_OWNER', 'LESSEE'] } },
+    select: { userId: true },
+  });
+  const ids = owners.map((o) => o.userId);
+  await tx.membership.createMany({
+    data: ids.map((id) => ({ organizationId, userId: id, role: 'CLIENT', status: 'ACTIVE' })),
+    skipDuplicates: true,
+  });
+  await tx.membership.updateMany({
+    where: { organizationId, userId: { in: ids }, status: { not: 'ACTIVE' } },
+    data: { role: 'CLIENT', permissions: [], status: 'ACTIVE' },
+  });
   return stay;
 }

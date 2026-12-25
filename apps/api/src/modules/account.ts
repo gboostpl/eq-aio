@@ -35,6 +35,7 @@ export function accountRoutes(app: FastifyInstance) {
       emergencyPhone: profile?.emergencyPhone ?? null,
       memberships: memberships.map(toMembership),
       invitations,
+      notifications: await db.notification.count({ where: { userId: user.id, readAt: null } }),
     };
   });
 

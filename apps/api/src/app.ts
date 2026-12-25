@@ -9,6 +9,14 @@ import { devInboxUrl, emailEnabled, env } from './env';
 import { errorHandler } from './lib/http';
 import { accountRoutes } from './modules/account';
 import { fileRoutes } from './modules/files';
+import multipart from '@fastify/multipart';
+import { uploadMaxBytes } from '@eq/contracts';
+import { careRoutes } from './modules/care';
+import { healthRoutes } from './modules/health';
+import { messageRoutes } from './modules/messages';
+import { serviceRoutes } from './modules/services';
+import { stableRoutes } from './modules/stable';
+import { taskRoutes } from './modules/tasks';
 import { horseRoutes } from './modules/horses';
 import { invitationRoutes } from './modules/invitations';
 import { orgRoutes } from './modules/orgs';
@@ -84,11 +92,19 @@ export async function buildApp() {
   app.get('/v1/config', async (): Promise<PublicConfig> => ({ emailEnabled, devInboxUrl }));
 
   app.setErrorHandler(errorHandler);
-  await app.register(fileRoutes);
+  // Rejestracja w korzeniu, aby załączniki działały we wszystkich modułach.
+  await app.register(multipart, { limits: { fileSize: uploadMaxBytes, files: 1, fields: 10 } });
+  fileRoutes(app);
   accountRoutes(app);
   orgRoutes(app);
   horseRoutes(app);
   invitationRoutes(app);
+  stableRoutes(app);
+  careRoutes(app);
+  taskRoutes(app);
+  healthRoutes(app);
+  serviceRoutes(app);
+  messageRoutes(app);
 
   return app;
 }

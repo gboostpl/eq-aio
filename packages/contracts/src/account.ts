@@ -45,6 +45,7 @@ export const meSchema = z.object({
   emergencyName: z.string().nullable(),
   emergencyPhone: z.string().nullable(),
   memberships: z.array(z.custom<Membership>()),
+  notifications: z.number(),
   invitations: z.number().int(),
 });
 export type Me = z.infer<typeof meSchema>;

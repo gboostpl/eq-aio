@@ -179,7 +179,15 @@ model Stay {
   createdAt      DateTime      @default(now()) @db.Timestamptz(3)
   startedAt      DateTime?     @db.Timestamptz(3)
   endedAt        DateTime?     @db.Timestamptz(3)
+  emergencyInfo  String?
+  vetContact     String?
+  farrierContact String?
+  equipment      String?
   grant          SharingGrant?
+  boxes          BoxAssignment[]
+  contracts      Contract[]
+  absences       Absence[]
+  plans          CarePlan[]
 
   @@index([horseId])
   @@index([organizationId, status])
@@ -242,6 +250,9 @@ model Document {
   storageKey     String    @unique
   createdAt      DateTime  @default(now()) @db.Timestamptz(3)
   deletedAt      DateTime? @db.Timestamptz(3)
+  healthRecordId String?
+  taskId         String?
+  threadId       String?
 
   @@index([horseId])
 }
@@ -276,4 +287,347 @@ model AuditEvent {
 
   @@index([organizationId, createdAt])
   @@index([horseId, createdAt])
+}
+
+// ---- Pensjonat, opieka, zdrowie, usługi, komunikacja (E03)
+
+model Box {
+  id             String          @id @default(cuid())
+  organizationId String
+  locationId     String
+  name           String
+  building       String?
+  zone           String?
+  capacity       Int             @default(1)
+  blocked        Boolean         @default(false)
+  note           String?
+  assignments    BoxAssignment[]
+
+  @@unique([organizationId, locationId, name])
+}
+
+model BoxAssignment {
+  id       String    @id @default(cuid())
+  stayId   String
+  stay     Stay      @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  boxId    String
+  box      Box       @relation(fields: [boxId], references: [id], onDelete: Cascade)
+  startsAt DateTime  @default(now()) @db.Timestamptz(3)
+  endsAt   DateTime? @db.Timestamptz(3)
+
+  @@index([boxId, endsAt])
+  @@index([stayId])
+}
+
+model Absence {
+  id             String    @id @default(cuid())
+  stayId         String
+  stay           Stay      @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  startsAt       DateTime  @db.Timestamptz(3)
+  expectedReturn DateTime? @db.Timestamptz(3)
+  returnedAt     DateTime? @db.Timestamptz(3)
+  reason         String
+
+  @@index([stayId])
+}
+
+model WaitlistEntry {
+  id             String   @id @default(cuid())
+  organizationId String
+  contactName    String
+  contact        String
+  horseName      String
+  preferredDate  String?
+  note           String?
+  priority       Int      @default(3)
+  status         String   @default("WAITING")
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId])
+}
+
+model BoardingPackage {
+  id             String  @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  priceGrosze    Int?
+  active         Boolean @default(true)
+
+  @@index([organizationId])
+}
+
+// Warunki pobytu są wersjonowane i nigdy nie nadpisywane.
+model Contract {
+  id          String   @id @default(cuid())
+  stayId      String
+  stay        Stay     @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  version     Int
+  packageName String
+  terms       String?
+  priceGrosze Int?
+  validFrom   String
+  createdById String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([stayId, version])
+}
+
+model CarePlan {
+  id             String     @id @default(cuid())
+  stayId         String
+  stay           Stay       @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  organizationId String
+  horseId        String
+  version        Int
+  status         String     @default("DRAFT") // DRAFT | APPROVED | SUPERSEDED
+  createdById    String
+  approvedById   String?
+  approvedAt     DateTime?  @db.Timestamptz(3)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  items          CareItem[]
+  acks           CarePlanAck[]
+
+  @@unique([stayId, version])
+  @@index([organizationId, status])
+}
+
+model CareItem {
+  id            String   @id @default(cuid())
+  planId        String
+  plan          CarePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  itemKey       String // stały między wersjami – klucz zadań
+  type          String
+  title         String
+  instructions  String?
+  times         String[]
+  daysOfWeek    Int[]
+  excludedDates String[]
+  startDate     String?
+  endDate       String?
+  assigneeId    String?
+  priority      String   @default("NORMAL")
+
+  @@index([planId])
+}
+
+model CarePlanAck {
+  planId String
+  plan   CarePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  userId String
+  at     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([planId, userId])
+}
+
+model TaskTemplate {
+  id             String   @id @default(cuid())
+  organizationId String
+  type           String
+  title          String
+  instructions   String?
+  horseIds       String[]
+  times          String[]
+  daysOfWeek     Int[]
+  startDate      String
+  endDate        String?
+  assigneeId     String?
+  priority       String   @default("NORMAL")
+  active         Boolean  @default(true)
+  createdById    String
+
+  @@index([organizationId])
+}
+
+model Task {
+  id             String         @id @default(cuid())
+  organizationId String
+  horseId        String?
+  stayId         String?
+  planVersion    Int?
+  templateId     String?
+  serviceOrderId String?
+  type           String
+  title          String
+  instructions   String?
+  date           String
+  time           String
+  dueAt          DateTime       @db.Timestamptz(3)
+  assigneeId     String?
+  priority       String         @default("NORMAL")
+  status         String         @default("OPEN") // OPEN | DONE | PARTIAL | SKIPPED | CANCELLED
+  problem        String?
+  escalatedAt    DateTime?      @db.Timestamptz(3)
+  key            String         @unique // powtórne generowanie nie duplikuje
+  execution      TaskExecution?
+
+  @@index([organizationId, date])
+  @@index([horseId])
+  @@index([status, dueAt])
+}
+
+model TaskExecution {
+  id          String   @id @default(cuid())
+  taskId      String   @unique // jedno wykonanie na zadanie
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId      String
+  status      String
+  note        String?
+  reason      String?
+  performedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model HealthRecord {
+  id             String              @id @default(cuid())
+  horseId        String
+  organizationId String?
+  authorId       String
+  kind           String
+  title          String
+  date           String
+  provider       String?
+  description    String?
+  nextDueDate    String?
+  isPrivate      Boolean             @default(false)
+  correctsId     String?
+  supersededAt   DateTime?           @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  logs           RecommendationLog[]
+
+  @@index([horseId, date])
+}
+
+model RecommendationLog {
+  id          String       @id @default(cuid())
+  recordId    String
+  record      HealthRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  userId      String
+  note        String?
+  performedAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([recordId])
+}
+
+model ServiceType {
+  id             String  @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  priceGrosze    Int?
+  active         Boolean @default(true)
+
+  @@index([organizationId])
+}
+
+model ServiceOrder {
+  id             String   @id @default(cuid())
+  organizationId String
+  horseId        String
+  serviceTypeId  String
+  name           String // migawka z katalogu
+  priceGrosze    Int?
+  dates          String[]
+  time           String
+  note           String?
+  reply          String?
+  status         String   @default("SUBMITTED") // SUBMITTED | ACCEPTED | REJECTED | CANCELLED | DONE
+  requestedById  String
+  decidedById    String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, status])
+  @@index([horseId])
+}
+
+model Thread {
+  id             String              @id @default(cuid())
+  organizationId String
+  kind           String // DIRECT | GROUP | ANNOUNCEMENT | HORSE | TASK | ORDER
+  title          String
+  horseId        String?
+  taskId         String?
+  orderId        String?
+  requiresAck    Boolean             @default(false)
+  createdById    String
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @default(now()) @db.Timestamptz(3)
+  participants   ThreadParticipant[]
+  messages       Message[]
+}
+
+model ThreadParticipant {
+  threadId   String
+  thread     Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId     String
+  lastReadAt DateTime? @db.Timestamptz(3)
+  ackAt      DateTime? @db.Timestamptz(3)
+
+  @@id([threadId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id         String    @id @default(cuid())
+  threadId   String
+  thread     Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId   String
+  body       String
+  documentId String?
+  hiddenAt   DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([threadId, createdAt])
+}
+
+model AbuseReport {
+  id             String   @id @default(cuid())
+  organizationId String
+  messageId      String
+  reporterId     String
+  reason         String
+  status         String   @default("OPEN") // OPEN | HIDDEN | DISMISSED
+  resolvedById   String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([messageId, reporterId])
+  @@index([organizationId, status])
+}
+
+model UserBlock {
+  blockerId String
+  blockedId String
+
+  @@id([blockerId, blockedId])
+}
+
+// Skrzynka w aplikacji i jednocześnie trwała kolejka e-maili dla workera.
+model Notification {
+  id            String    @id @default(cuid())
+  userId        String
+  title         String
+  body          String
+  link          String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  readAt        DateTime? @db.Timestamptz(3)
+  emailStatus   String // PENDING | SENT | SKIPPED | FAILED
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @db.Timestamptz(3)
+  dedupeKey     String    @unique
+
+  @@index([userId, createdAt])
+  @@index([emailStatus, nextAttemptAt])
+}
+
+// Trwałe zdarzenia dla przyszłych modułów (rozliczenia, magazyn, karnety).
+model DomainEvent {
+  id             String   @id @default(cuid())
+  type           String
+  organizationId String?
+  horseId        String?
+  sourceKey      String   @unique
+  payload        Json
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  processedAt    DateTime? @db.Timestamptz(3)
+
+  @@index([type, processedAt])
 }
