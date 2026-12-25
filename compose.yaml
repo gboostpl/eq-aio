@@ -1,0 +1,23 @@
+# Wyłącznie środowisko deweloperskie. Porty tylko na localhost.
+name: eq-aio-dev
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: eqaio
+      POSTGRES_PASSWORD: eqaio-dev-only
+      POSTGRES_DB: eqaio
+    ports: ['127.0.0.1:5433:5432']
+    volumes: ['db-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U eqaio -d eqaio']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  mail:
+    image: axllent/mailpit
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+volumes:
+  db-data:

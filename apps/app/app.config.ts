@@ -1,0 +1,23 @@
+import type { ExpoConfig } from 'expo/config';
+
+// Roboczy identyfikator – potwierdź przed rejestracją w sklepach (po publikacji nie można go zmienić).
+const APP_ID = 'com.gboost.eqaio';
+
+const config: ExpoConfig = {
+  name: 'EQ-AIO',
+  slug: 'eq-aio',
+  version: '0.1.0',
+  scheme: 'eqaio',
+  orientation: 'default',
+  userInterfaceStyle: 'automatic',
+  icon: './assets/icon.png',
+  ios: { bundleIdentifier: APP_ID, supportsTablet: true },
+  android: {
+    package: APP_ID,
+    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#2F5D46' },
+  },
+  web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
+  plugins: ['expo-router', 'expo-secure-store'],
+};
+
+export default config;
