@@ -48,6 +48,7 @@ function Navigation() {
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
         <Stack.Screen name="reset-password" />
+        <Stack.Screen name="book/[code]" />
         <Stack.Screen name="+not-found" />
       </Stack>
     </>

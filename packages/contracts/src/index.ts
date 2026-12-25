@@ -5,3 +5,4 @@ export * from './stable';
 export * from './booking';
 export * from './ops';
 export * from './finance';
+export * from './school';

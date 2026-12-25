@@ -91,7 +91,7 @@ const event = (tx: Tx, type: string, booking: { id: string; organizationId: stri
     update: {},
   });
 
-const log = (tx: Tx, bookingId: string, userId: string | null, action: string, detail?: string) =>
+export const log = (tx: Tx, bookingId: string, userId: string | null, action: string, detail?: string) =>
   tx.bookingLog.create({ data: { bookingId, userId, action, detail } });
 
 type Details = {
@@ -244,7 +244,7 @@ export async function offerWaitlist(organizationId: string) {
   }
 }
 
-async function release(bookingId: string, status: string, userId: string | null, detail?: string) {
+export async function release(bookingId: string, status: string, userId: string | null, detail?: string) {
   const booking = await db.$transaction(async (tx) => {
     const { count } = await tx.booking.updateMany({
       where: { id: bookingId, status: { in: ['PENDING', 'CONFIRMED'] } },

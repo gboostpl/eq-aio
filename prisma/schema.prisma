@@ -1196,3 +1196,173 @@ model Settlement {
   @@index([fromUserId])
   @@index([toUserId])
 }
+
+// ---- Szkółka (E07). Zajęcia to rezerwacje wspólnego silnika + lista uczestników.
+
+model SchoolSettings {
+  organizationId String  @id
+  publicBooking  Boolean @default(false)
+  autoApprove    Boolean @default(true)
+}
+
+model LessonType {
+  id              String  @id @default(cuid())
+  organizationId  String
+  name            String
+  kind            String
+  priceGrosze     Int
+  minutes         Int     @default(60)
+  level           Int     @default(1) // wymagany poziom jeźdźca 1–5
+  capacity        Int     @default(1)
+  needsHorse      Boolean @default(true)
+  resourceId      String? // domyślna hala / plac
+  cancelHours     Int     @default(24)
+  lateUsesEntry   Boolean @default(true)
+  noShowUsesEntry Boolean @default(true)
+  active          Boolean @default(true)
+
+  @@index([organizationId])
+}
+
+model Rider {
+  id                    String   @id @default(cuid())
+  organizationId        String
+  guardianId            String // konto zarządzające (sam jeździec albo opiekun)
+  name                  String
+  birthYear             Int?
+  level                 Int      @default(1)
+  emergencyContact      String?
+  consents              String?
+  goals                 String?
+  preferences           String?
+  preferredInstructorId String?
+  createdAt             DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId])
+  @@index([guardianId])
+}
+
+model RiderGroup {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  lessonTypeId   String
+  instructorId   String
+  weekday        Int
+  time           String
+  riderIds       String[]
+
+  @@index([organizationId])
+}
+
+model SchoolHorse {
+  id                    String   @id @default(cuid())
+  organizationId        String
+  horseId               String
+  lessonTypeIds         String[] // puste = wszystkie
+  maxLevel              Int      @default(5)
+  maxLessonsDay         Int      @default(3) // limit ustala człowiek
+  maxMinutesDay         Int      @default(180)
+  restDays              Int[]
+  preferredInstructorId String?
+  note                  String?
+
+  @@unique([organizationId, horseId])
+}
+
+model Lesson {
+  id             String       @id @default(cuid())
+  organizationId String
+  lessonTypeId   String
+  bookingId      String       @unique
+  instructorId   String
+  groupId        String?
+  capacity       Int
+  startsAt       DateTime     @db.Timestamptz(3)
+  endsAt         DateTime     @db.Timestamptz(3)
+  status         String       @default("PLANNED") // PLANNED | CANCELLED
+  enrollments    Enrollment[]
+
+  @@index([organizationId, startsAt])
+  @@index([instructorId])
+}
+
+model Enrollment {
+  id             String   @id @default(cuid())
+  lessonId       String
+  lesson         Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  riderId        String
+  horseId        String?
+  horseConfirmed Boolean  @default(false)
+  passId         String?
+  status         String // PENDING | ENROLLED | WAITLIST | PRESENT | ABSENT | CANCELLED | LATE_CANCEL
+  topic          String?
+  exercises      String?
+  skills         String?
+  remarks        String?
+  nextGoal       String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([lessonId, riderId])
+  @@index([riderId])
+}
+
+model PassType {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  entries        Int
+  validDays      Int
+  priceGrosze    Int
+  lessonTypeIds  String[] // puste = wszystkie
+  transferable   Boolean  @default(false)
+  active         Boolean  @default(true)
+
+  @@index([organizationId])
+}
+
+model Pass {
+  id             String   @id @default(cuid())
+  organizationId String
+  passTypeId     String
+  riderId        String
+  name           String
+  lessonTypeIds  String[]
+  transferable   Boolean  @default(false)
+  priceGrosze    Int
+  validFrom      String
+  validTo        String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  ops            PassOp[]
+
+  @@index([riderId])
+  @@index([organizationId])
+}
+
+// Historia karnetu; dostępne wejścia = suma `entries`.
+model PassOp {
+  id        String   @id @default(cuid())
+  passId    String
+  pass      Pass     @relation(fields: [passId], references: [id], onDelete: Cascade)
+  type      String // PURCHASE | RESERVE | USE | RELEASE | ADJUST | TRANSFER | EXTEND | EXPIRE
+  entries   Int
+  note      String?
+  sourceKey String?  @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([passId])
+}
+
+model LessonRequest {
+  id             String   @id @default(cuid())
+  organizationId String
+  lessonId       String?
+  name           String
+  contact        String
+  riderName      String?
+  message        String?
+  handled        Boolean  @default(false)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([organizationId, handled])
+}

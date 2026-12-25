@@ -1,8 +1,21 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **6/15**
-- Ostatni etap: **E06 / P06 — finanse i rozliczenia**
-- Etapy do końca: **9**
+- Etapy ukończone: **7/15**
+- Ostatni etap: **E07 / P07 — szkółka jeździecka**
+- Etapy do końca: **8**
+
+## E07 — co działa
+
+- Oferta (rodzaje zajęć z ceną, limitem, poziomem, zasadami anulowania) i karnety.
+- Zajęcia to rezerwacje wspólnego silnika (instruktor, plac); cykle, stałe grupy, zmiana terminu i instruktora, odwołanie.
+- Zapisy z listą rezerwową i akceptacją automatyczną lub ręczną; rodzic zarządza podopiecznymi.
+- Konie szkółkowe z limitami pracy i dniami odpoczynku; propozycja konia, zatwierdza instruktor; ten sam koń nie trafi na dwie jazdy.
+- Karnety: rezerwacja, wykorzystanie, zwrot, korekta, przedłużenie, zamrożenie, przeniesienie, wygaśnięcie; jedno wejście na udział.
+- Obecność, notatki po treningu, historia jeźdźca i konia, analityka, publiczny formularz `/book/<kod>`.
+
+Kontrole (25.12.2026): migracje na pustej bazie OK i zgodne ze schematem, `typecheck` i `build` OK, `pnpm smoke` (E01–E07) 51/51, `expo export` Android/iOS OK, przeklikane: oferta, grafik, zapis rodzica, formularz publiczny.
+
+Ograniczenia: publiczny formularz tworzy zgłoszenie (personel zapisuje ręcznie), limit zgłoszeń w pamięci jednego procesu; zakładanie karnetu nie pobiera płatności; instruktor widzi listę wszystkich jeźdźców ośrodka z kontaktem alarmowym.
 
 ## E06 — co działa
 

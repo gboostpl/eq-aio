@@ -4,6 +4,7 @@ import { horsePeople, membersWith, notify } from './lib/notify';
 import { addDays, localDate } from './lib/time';
 import { sendMail } from './mail';
 import { expireHolds } from './modules/bookings';
+import { expirePasses } from './lib/school';
 import { stockAlerts } from './modules/stock';
 import { materialize } from './modules/tasks';
 
@@ -90,6 +91,7 @@ while (running) {
     if (Date.now() - last > 5 * 60_000) {
       await tasks();
       await healthReminders();
+      await expirePasses();
       for (const { id } of await db.organization.findMany({ select: { id: true } })) await stockAlerts(id);
       last = Date.now();
     }
