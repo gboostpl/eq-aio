@@ -1,8 +1,30 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **8/15**
-- Ostatni etap: **E08 / P08 — trenerzy, treningi i specjaliści**
-- Etapy do końca: **7**
+- Etapy ukończone: **9/15** (E01–E08, E10)
+- Ostatni etap: **E10 / P10 — GPS i bezpieczeństwo jeźdźca**
+- **E09 nie został jeszcze zrobiony**
+- Etapy do końca: **6** (E09, E11–E15)
+
+## E10 — co działa
+
+- Nagrywanie jazdy w trybie pierwszoplanowym (włączony ekran): czas, dystans, prędkość, postoje, przewyższenie jako szacunek; filtr błędnych odczytów; pauza.
+- Punkty najpierw na urządzeniu, potem na serwer paczkami bez duplikatów.
+- Zapis do istniejącego dziennika (także jako wykonanie planu), para, notatki, intensywność, zdjęcia; trasa dla trenera tylko za zgodą.
+- Historia, porównanie, ulubione trasy, GPX, retencja punktów, usuwanie jazdy.
+- Plany wyjazdu w kalendarzu, kontakty alarmowe, potwierdzenie powrotu, przypomnienie, powiadomienie po terminie (worker), SMS/telefon alarmowy z urządzenia.
+- Udostępnianie pozycji linkiem z wygaśnięciem i cofaniem (`/live/<token>`).
+
+### Mapy
+
+MapLibre (web i native). Podkład ustawia `EXPO_PUBLIC_MAP_STYLE_URL`; bez niego trasa jest rysowana na pustym tle. Stadia Maps i MapTiler wymagają do użytku komercyjnego płatnego planu i klucza (orientacyjnie od ok. 20–25 USD/mies., sprawdzić przed zakupem). Kafle `tile.openstreetmap.org` nie nadają się do produkcji.
+
+### Lokalizacja a sklepy
+
+Aplikacja prosi tylko o lokalizację „podczas używania”. Nagrywanie w tle wymagałoby `ACCESS_BACKGROUND_LOCATION` (deklaracja, film i ujawnienie w Google Play) oraz trybu `location` w iOS (kontrola 2.5.4) i testów na urządzeniach.
+
+Kontrole (26.12.2026): migracje na pustej bazie OK i zgodne ze schematem, `typecheck`, `build` OK, `pnpm smoke` (E01–E08, E10) 61/61 (alarm po terminie wymaga działającego workera), `expo export` Android/iOS OK; w przeglądarce z symulowanym GPS: brak zgody, pauza, utrata sieci, synchronizacja, podgląd z linku, zapis.
+
+Ograniczenia: **nie sprawdzono na telefonie ani dev buildzie** (GPS, bateria, MapLibre native, SMS); zablokowanie ekranu lub zmiana aplikacji przerywa ślad; przypomnienia i alarm to e-mail i skrzynka w aplikacji, bez push i SMS z serwera; konto kontaktu rozpoznawane po zweryfikowanym e-mailu; podgląd z linku pokazuje ostatnią wysłaną pozycję (co ok. 15 s).
 
 ## E08 — co działa
 

@@ -49,6 +49,7 @@ function Navigation() {
         </Stack.Protected>
         <Stack.Screen name="reset-password" />
         <Stack.Screen name="book/[code]" />
+        <Stack.Screen name="live/[token]" />
         <Stack.Screen name="+not-found" />
       </Stack>
     </>

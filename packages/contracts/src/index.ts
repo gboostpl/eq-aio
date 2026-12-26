@@ -7,3 +7,4 @@ export * from './ops';
 export * from './finance';
 export * from './school';
 export * from './pro';
+export * from './gps';

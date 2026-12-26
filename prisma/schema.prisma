@@ -1471,3 +1471,104 @@ model Appointment {
   @@index([providerId, startsAt])
   @@index([clientId])
 }
+
+// ---- GPS i bezpieczeństwo (E10). Jazda rozszerza wpis dziennika (TrainingSession).
+
+model Ride {
+  id               String    @id // uuid z telefonu: ponowienie nie tworzy drugiej jazdy
+  userId           String
+  horseId          String?
+  pairId           String?
+  planId           String?
+  type             String
+  goal             String?
+  status           String    @default("RECORDING") // RECORDING | FINISHED
+  startedAt        DateTime  @db.Timestamptz(3)
+  endedAt          DateTime? @db.Timestamptz(3)
+  totalSeconds     Int       @default(0)
+  movingSeconds    Int       @default(0)
+  distanceM        Int       @default(0)
+  avgSpeedKmh      Float     @default(0)
+  maxSpeedKmh      Float     @default(0)
+  stops            Int       @default(0)
+  ascentM          Int?
+  sessionId        String?   @unique
+  shareWithTrainer Boolean   @default(false)
+  points           RidePoint[]
+
+  @@index([userId, startedAt])
+}
+
+model RidePoint {
+  rideId           String
+  ride             Ride     @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  seq              Int
+  segment          Int
+  at               DateTime @db.Timestamptz(3)
+  lat              Float
+  lng              Float
+  accuracy         Float?
+  altitude         Float?
+  altitudeAccuracy Float?
+  speed            Float?
+
+  @@id([rideId, seq])
+}
+
+model FavouriteRoute {
+  id        String @id @default(cuid())
+  userId    String
+  name      String
+  distanceM Int
+  points    Json // [[lat,lng],…]
+
+  @@index([userId])
+}
+
+model EmergencyContact {
+  id     String  @id @default(cuid())
+  userId String
+  name   String
+  phone  String?
+  email  String?
+
+  @@index([userId])
+}
+
+model RidePlan {
+  id           String    @id @default(cuid())
+  userId       String
+  horseId      String?
+  participants String?
+  startPlace   String
+  route        String?
+  routeId      String?
+  departAt     DateTime  @db.Timestamptz(3)
+  returnAt     DateTime  @db.Timestamptz(3)
+  contactId    String?
+  sharedWith   String[] // identyfikatory kontaktów
+  status       String    @default("PLANNED") // PLANNED | STARTED | SAFE | CANCELLED
+  remindedAt   DateTime? @db.Timestamptz(3)
+  alertedAt    DateTime? @db.Timestamptz(3)
+  alertStatus  String? // SENT | FAILED | NO_CHANNEL
+
+  @@index([userId, departAt])
+}
+
+model LiveShare {
+  id         String    @id @default(cuid())
+  userId     String
+  rideId     String
+  tokenHash  String    @unique
+  recipients String[]
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+
+  @@index([userId])
+}
+
+model RideSetting {
+  userId        String @id
+  retentionDays Int?
+}

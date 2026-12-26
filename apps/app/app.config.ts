@@ -20,6 +20,18 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-secure-store',
+    '@maplibre/maplibre-react-native',
+    [
+      'expo-location',
+      {
+        // Tylko pozycja przy otwartej aplikacji: bez uprawnienia „zawsze” i bez pracy w tle.
+        locationWhenInUsePermission: 'EQ-AIO zapisuje trasę jazdy z GPS, gdy rozpoczniesz nagrywanie i aplikacja jest otwarta.',
+        locationAlwaysAndWhenInUsePermission: false,
+        locationAlwaysPermission: false,
+        isIosBackgroundLocationEnabled: false,
+        isAndroidBackgroundLocationEnabled: false,
+      },
+    ],
     [
       'expo-image-picker',
       {

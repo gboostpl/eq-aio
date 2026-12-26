@@ -181,6 +181,31 @@ export async function calendarItems(userId: string, filters: Filters): Promise<C
     });
   }
 
+  const ridePlans = await db.ridePlan.findMany({
+    where: { status: { not: 'CANCELLED' }, departAt: { lt: to }, returnAt: { gt: from }, OR: [{ userId }, { horseId: { in: own } }] },
+    take: 200,
+  });
+  for (const p of ridePlans) {
+    items.push({
+      id: p.id,
+      source: 'EVENT',
+      title: `Wyjazd w teren: ${p.startPlace}`,
+      start: p.departAt.toISOString(),
+      end: p.returnAt.toISOString(),
+      status: 'HORSE',
+      organizationName: null,
+      organizationId: null,
+      resourceIds: [],
+      resources: [],
+      horses: p.horseId ? [horseName(p.horseId) ?? ''] : [],
+      horseIds: p.horseId ? [p.horseId] : [],
+      userIds: [p.userId],
+      href: '/rides',
+      mine: p.userId === userId,
+      masked: false,
+    });
+  }
+
   const events = await db.calendarEvent.findMany({
     where: {
       ...overlap,

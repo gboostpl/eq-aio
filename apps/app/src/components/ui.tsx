@@ -154,19 +154,22 @@ export function Field({
   );
 }
 
-export function Notice({ tone, children }: { tone: 'error' | 'success'; children: string }) {
+export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 'success'; children: string }) {
   const { colors } = useTheme();
   const error = tone === 'error';
+  const info = tone === 'info';
   return (
     <View
-      accessibilityRole="alert"
+      accessibilityRole={info ? undefined : 'alert'}
       style={{
-        backgroundColor: error ? colors.dangerSurface : colors.successSurface,
+        borderWidth: info ? 1 : 0,
+        borderColor: colors.border,
+        backgroundColor: info ? colors.surface : error ? colors.dangerSurface : colors.successSurface,
         borderRadius: radius.md,
         padding: spacing.md,
       }}
     >
-      <Text style={{ color: error ? colors.danger : colors.success }}>{children}</Text>
+      <Text style={{ color: info ? colors.text : error ? colors.danger : colors.success }}>{children}</Text>
     </View>
   );
 }

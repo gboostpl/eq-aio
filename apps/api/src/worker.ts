@@ -4,6 +4,7 @@ import { horsePeople, membersWith, notify } from './lib/notify';
 import { addDays, localDate } from './lib/time';
 import { sendMail } from './mail';
 import { expireHolds } from './modules/bookings';
+import { rideWatch } from './lib/rides';
 import { expirePasses } from './lib/school';
 import { stockAlerts } from './modules/stock';
 import { materialize } from './modules/tasks';
@@ -87,6 +88,7 @@ console.log('Worker EQ-AIO działa');
 while (running) {
   try {
     await expireHolds();
+    await rideWatch();
     await sendEmails();
     if (Date.now() - last > 5 * 60_000) {
       await tasks();
