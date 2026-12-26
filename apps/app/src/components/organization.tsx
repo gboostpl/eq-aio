@@ -202,7 +202,7 @@ export function Organization({ id, back }: { id: string; back?: boolean }) {
         ];
         return (
           <Page title={data.name} back={back}>
-            <Chips items={options('org.tab', tabs)} value={tab} onChange={setTab} />
+            <Chips tabs items={options('org.tab', tabs)} value={tab} onChange={setTab} />
             {tab === 'details' ? <Details org={data} /> : null}
             {tab === 'members' ? <Members org={data} /> : null}
             {tab === 'history' ? <History path={`/v1/orgs/${data.id}/history`} /> : null}

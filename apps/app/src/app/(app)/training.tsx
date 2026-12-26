@@ -26,7 +26,7 @@ export default function TrainingScreen() {
   const query = useApi<Training>(`/v1/training${horseId ? `?horseId=${horseId}` : ''}`);
   return (
     <Page title={t('nav.training')}>
-      <Chips items={options('training.tab', ['today', 'journal', 'goals', 'pairs', 'stats'])} value={tab} onChange={setTab} />
+      <Chips tabs items={options('training.tab', ['today', 'journal', 'goals', 'pairs', 'stats'])} value={tab} onChange={setTab} />
       <Load query={query}>
         {(d) => (
           <>

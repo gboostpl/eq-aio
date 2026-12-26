@@ -54,7 +54,7 @@ function OrgSchool({ id }: { id: string }) {
   const [tab, setTab] = useState('lessons');
   const query = useApi<School>(`/v1/orgs/${id}/school`);
   return (
-    <Page title={t('nav.school')}>
+    <Page title={t('nav.school')} width="wide">
       <Load query={query}>
         {(d) => {
           const tabs = d.manage
@@ -64,7 +64,7 @@ function OrgSchool({ id }: { id: string }) {
               : ['lessons', 'mine', 'riders', 'passes'];
           return (
             <>
-              <Chips items={options('school.tab', tabs)} value={tab} onChange={setTab} />
+              <Chips tabs items={options('school.tab', tabs)} value={tab} onChange={setTab} />
               {tab === 'lessons' || tab === 'mine' ? <Lessons id={id} d={d} history={tab === 'mine'} /> : null}
               {tab === 'riders' ? <Riders id={id} d={d} /> : null}
               {tab === 'passes' ? <Passes id={id} d={d} /> : null}
@@ -122,9 +122,14 @@ function Lessons({ id, d, history }: { id: string; d: School; history: boolean }
         </Card>
       ) : null}
       {lessons.length === 0 ? <Empty text={t('school.noLessons')} /> : null}
-      {lessons.map((l) => (
-        <LessonCard key={l.id} l={l} d={d} />
-      ))}
+      {/* Zajęcia obok siebie, gdy jest na to miejsce. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+        {lessons.map((l) => (
+          <View key={l.id} style={{ flexBasis: 360, flexGrow: 1, gap: 8 }}>
+            <LessonCard l={l} d={d} />
+          </View>
+        ))}
+      </View>
     </>
   );
 }

@@ -28,7 +28,9 @@ export function ContextProvider({ children }: { children: ReactNode }) {
     void AsyncStorage.setItem(KEY, organizationId ?? '');
   };
   const memberships = me.data?.memberships.filter((m) => m.status === 'ACTIVE') ?? [];
-  const membership = memberships.find((m) => m.organizationId === selected) ?? null;
+  // Bez zapisanego wyboru: osoba z zespołu ośrodka zaczyna w ośrodku, pozostali u siebie.
+  const fallback = selected === null ? (memberships.find((m) => m.role !== 'CLIENT') ?? (me.data?.intent === 'RIDE' ? memberships[0] : undefined)) : undefined;
+  const membership = memberships.find((m) => m.organizationId === selected) ?? fallback ?? null;
 
   // Bez tego odświeżenie strony lub deep link odsyłałby z ekranów ośrodka na start.
   if (selected === undefined || me.isPending) return <Loading />;

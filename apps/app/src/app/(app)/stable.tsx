@@ -1,12 +1,15 @@
 import { boxSchema, catalogSchema, waitlistSchema, type BoxInfo, type CatalogItem, type OrgDetail, type WaitlistItem } from '@eq/contracts';
 import { t } from '@eq/i18n';
+import { radius, spacing } from '@eq/ui';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { Chips, Empty, Expander, Form, Item, label, Load, options, Page, type FieldSpec } from '../../components/kit';
 import { money } from '../../components/money';
-import { Card, Text } from '../../components/ui';
+import { Badge, Card, Progress, Sheet, Text, type PressState } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { useAppContext } from '../../lib/context';
+import { useTheme } from '../../lib/theme';
 
 export default function Stable() {
   const { membership } = useAppContext();
@@ -16,8 +19,8 @@ export default function Stable() {
   const manage = membership.permissions.includes('stable.manage');
   const tabs = ['boxes', ...(manage ? ['waitlist', 'services', 'packages'] : [])];
   return (
-    <Page title={t('nav.stable')}>
-      <Chips items={options('stable.tab', tabs)} value={tab} onChange={setTab} />
+    <Page title={t('nav.stable')} width="wide">
+      <Chips tabs items={options('stable.tab', tabs)} value={tab} onChange={setTab} />
       {tab === 'boxes' ? <Boxes id={id} manage={manage} /> : null}
       {tab === 'waitlist' ? <Waitlist id={id} /> : null}
       {tab === 'services' ? <Catalog key="s" id={id} segment="services" /> : null}
@@ -27,6 +30,8 @@ export default function Stable() {
 }
 
 function Boxes({ id, manage }: { id: string; manage: boolean }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState<string | null>(null);
   const boxes = useApi<BoxInfo[]>(`/v1/orgs/${id}/boxes`);
   const org = useApi<OrgDetail>(`/v1/orgs/${id}`);
   const locations = org.data?.locations ?? [];
@@ -39,58 +44,56 @@ function Boxes({ id, manage }: { id: string; manage: boolean }) {
     { name: 'blocked', label: t('boxes.blocked'), type: 'switch' },
     { name: 'note', label: t('tasks.note') },
   ];
+  const list = boxes.data ?? [];
+  const current = list.find((x) => x.id === open);
+  const places = list.reduce((sum, x) => sum + (x.blocked ? 0 : x.capacity), 0);
+  const taken = list.reduce((sum, x) => sum + x.occupants.length, 0);
   return (
     <>
-      {manage ? (
-        <Expander title={t('boxes.add')}>
-          {(close) => (
-            <Card>
-              <Form
-                schema={boxSchema}
-                initial={{ capacity: 1, locationId: locations[0]?.id }}
-                fields={fields}
-                submitLabel={t('boxes.add')}
-                submit={(v) => api('POST', `/v1/orgs/${id}/boxes`, v)}
-                onDone={close}
-              />
-            </Card>
-          )}
-        </Expander>
-      ) : null}
-      <Card list>
-        <Load query={boxes}>
-          {(list) =>
-            list.length ? (
-              list.map((b) => (
-                <Item
-                  key={b.id}
-                  title={b.name}
-                  subtitle={[b.building, b.zone, b.locationName, b.occupants.map((o) => o.horseName).join(', ')].filter(Boolean).join(' · ')}
-                  badge={b.blocked ? t('boxes.blocked') : b.occupants.length >= b.capacity ? t('boxes.full') : t('boxes.free', { count: b.capacity - b.occupants.length })}
-                >
-                  {manage ? (
-                    <Expander title={t('org.editLocation')}>
-                      {(close) => (
-                        <Form
-                          schema={boxSchema}
-                          initial={b}
-                          fields={fields}
-                          submitLabel={t('profile.save')}
-                          submit={(v) => api('PUT', `/v1/orgs/${id}/boxes/${b.id}`, v)}
-                          onDone={close}
-                        />
-                      )}
-                    </Expander>
-                  ) : null}
-                </Item>
-              ))
-            ) : (
-              <Empty text={t('boxes.empty')} />
-            )
-          }
-        </Load>
-        <Text variant="caption" muted>{t('boxes.assignHint')}</Text>
-      </Card>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.lg }}>
+        <View style={{ flexGrow: 1, minWidth: 180, gap: 4 }}>
+          <Text variant="label">{t('boxes.occupancy', { taken, all: places })}</Text>
+          <Progress value={taken} max={places} />
+        </View>
+        {manage ? (
+          <Expander title={t('boxes.add')} icon="add" variant="primary">
+            {(close) => <Form schema={boxSchema} initial={{ capacity: 1, locationId: locations[0]?.id }} fields={fields} submitLabel={t('boxes.add')} submit={(v) => api('POST', `/v1/orgs/${id}/boxes`, v)} onDone={close} />}
+          </Expander>
+        ) : null}
+      </View>
+      <Load query={boxes}>
+        {() =>
+          list.length ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {list.map((x) => {
+                const free = !x.blocked && x.occupants.length < x.capacity;
+                return (
+                  <Pressable
+                    key={x.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t('boxes.box')} ${x.name}`}
+                    disabled={!manage}
+                    onPress={() => setOpen(x.id)}
+                    style={({ hovered }: PressState) => ({ flexBasis: 160, flexGrow: 1, maxWidth: 240, minHeight: 92, padding: spacing.md, gap: 4, borderWidth: 1, borderRadius: radius.md, borderStyle: free ? 'dashed' : 'solid', borderColor: hovered ? colors.primary : colors.border, backgroundColor: x.occupants.length ? colors.surface : colors.subtle })}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }}>
+                      <Text variant="strong">{x.name}</Text>
+                      <Badge tone={x.blocked ? 'danger' : free ? 'success' : 'neutral'}>{x.blocked ? t('boxes.blocked') : free ? t('boxes.free', { count: x.capacity - x.occupants.length }) : t('boxes.full')}</Badge>
+                    </View>
+                    <Text numberOfLines={2}>{x.occupants.map((o) => o.horseName).join(', ') || '—'}</Text>
+                    <Text variant="caption" muted numberOfLines={1}>{[x.building, x.zone, locations.length > 1 ? x.locationName : null].filter(Boolean).join(' · ')}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <Empty text={t('boxes.empty')} />
+          )
+        }
+      </Load>
+      <Sheet open={Boolean(current)} title={current ? `${t('boxes.box')} ${current.name}` : ''} onClose={() => setOpen(null)}>
+        {current ? <Form key={current.id} schema={boxSchema} initial={current} fields={fields} submitLabel={t('profile.save')} submit={(v) => api('PUT', `/v1/orgs/${id}/boxes/${current.id}`, v)} onDone={() => setOpen(null)} /> : null}
+      </Sheet>
     </>
   );
 }
@@ -109,11 +112,7 @@ function Waitlist({ id }: { id: string }) {
   return (
     <>
       <Expander title={t('waitlist.add')}>
-        {(close) => (
-          <Card>
-            <Form schema={waitlistSchema} initial={{ priority: 3, status: 'WAITING' }} fields={fields} submitLabel={t('waitlist.add')} submit={(v) => api('POST', `/v1/orgs/${id}/waitlist`, v)} onDone={close} />
-          </Card>
-        )}
+        {(close) => <Form schema={waitlistSchema} initial={{ priority: 3, status: 'WAITING' }} fields={fields} submitLabel={t('waitlist.add')} submit={(v) => api('POST', `/v1/orgs/${id}/waitlist`, v)} onDone={close} />}
       </Expander>
       <Card list>
         <Load query={list}>

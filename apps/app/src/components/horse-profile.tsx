@@ -1,9 +1,7 @@
 import { blockSchema, horseSchema, requestStaySchema, type HorseDetail } from '@eq/contracts';
 import { t } from '@eq/i18n';
-import { radius } from '@eq/ui';
-import { Image } from 'react-native';
 import { api } from '../lib/api';
-import { fileUrl, hasCamera, openFile, pickFile } from '../lib/files';
+import { hasCamera, openFile, pickFile } from '../lib/files';
 import { horseFields } from './horse-form';
 import { ActionButton, Expander, Form, Info, label, Row } from './kit';
 import { categoryField } from './category-field';
@@ -24,14 +22,6 @@ export function HorseProfile({ horse }: { horse: HorseDetail }) {
   return (
     <>
       <Card>
-        {horse.photoUrl ? (
-          <Image
-            source={{ uri: fileUrl(horse.photoUrl) }}
-            style={{ width: '100%', height: 220, borderRadius: radius.md }}
-            resizeMode="cover"
-            accessibilityLabel={horse.name}
-          />
-        ) : null}
         <Info name={t('horse.breed')} value={horse.breed} />
         <Info name={t('horse.sex')} value={horse.sex ? label('enum.sex', horse.sex) : null} />
         <Info name={t('horse.birthDate')} value={horse.birthDate} />
@@ -58,8 +48,9 @@ export function HorseProfile({ horse }: { horse: HorseDetail }) {
           </Row>
         ) : null}
       </Card>
+      <Row>
       {canEdit ? (
-        <Expander title={t('horse.edit')}>
+        <Expander title={t('horse.edit')} icon="create-outline">
           {(close) => (
             <Card>
               <Form
@@ -75,7 +66,7 @@ export function HorseProfile({ horse }: { horse: HorseDetail }) {
         </Expander>
       ) : null}
       {horse.write.includes('CARE') ? (
-        <Expander title={t('horse.restrict')}>
+        <Expander title={t('horse.restrict')} icon="ban-outline">
           {(close) => (
             <Card>
               <Form
@@ -95,7 +86,7 @@ export function HorseProfile({ horse }: { horse: HorseDetail }) {
         </Expander>
       ) : null}
       {horse.canShare ? (
-        <Expander title={t('stays.join')}>
+        <Expander title={t('stays.join')} icon="business-outline">
           {() => (
             <Card>
               <Form
@@ -117,9 +108,11 @@ export function HorseProfile({ horse }: { horse: HorseDetail }) {
       {horse.isOwner ? (
         <ActionButton
           title={t('horse.export')}
+          variant="ghost"
           run={() => openFile(async () => ({ url: '/v1/me/export' }))}
         />
       ) : null}
+      </Row>
     </>
   );
 }

@@ -15,13 +15,15 @@ import {
 import { t } from '@eq/i18n';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { AiLinks } from '../../components/ai-links';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, type FieldSpec } from '../../components/kit';
+import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Table, type FieldSpec } from '../../components/kit';
 import { dateTime, money, today } from '../../components/money';
 import { Register } from '../../components/register';
-import { Card, Text } from '../../components/ui';
+import { Badge, Button, Card, Field, Notice, Progress, Sheet, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { useAppContext } from '../../lib/context';
+import { usePersisted } from '../../lib/layout';
 
 type Product = {
   id: string; name: string; category: string; unit: string; units: { name: string; factor: number }[];
@@ -47,9 +49,8 @@ export default function Stock() {
   const manage = membership.permissions.includes('stock.manage');
   const tabs = manage ? ['overview', 'moves', 'purchases', 'counts', 'suppliers', 'warehouses'] : ['overview'];
   return (
-    <Page title={t('nav.stock')}>
-      <AiLinks show={['scan', 'analyze']} />
-      <Chips items={options('stock', tabs)} value={tab} onChange={setTab} />
+    <Page title={t('nav.stock')} width="wide" actions={<AiLinks show={['scan', 'analyze']} />}>
+      <Chips tabs items={options('stock', tabs)} value={tab} onChange={setTab} />
       <Content key={id} id={id} tab={tab} manage={manage} />
     </Page>
   );
@@ -104,62 +105,122 @@ function Content({ id, tab, manage }: { id: string; tab: string; manage: boolean
   return (
     <Load query={stock}>
       {(rows) => (
-        <>
-          {rows.length && warehouses.data?.length ? (
-            <QuickMove base={base} products={rows} warehouses={warehouses.data} horses={horses.data ?? []} manage={manage} />
-          ) : null}
-          {warehouses.data?.length === 0 ? <Empty text={t('stock.needFirst')} /> : null}
-          <Register
-            path={`${base}/products`}
-            rows={[...rows].sort((a, b) => Number(b.low) - Number(a.low))}
-            schema={productSchema}
-            fields={productFields}
-            initial={{ category: 'FEED', unit: 'kg', active: true, safetyDays: 7, leadDays: 7 }}
-            addLabel={t('stock.addProduct')}
-            empty={t('stock.empty')}
-            edit={manage}
-            values={values}
-            title={(p) => p.name}
-            badge={(p) => (p.low ? t('stock.low') : null)}
-            subtitle={(p) =>
-              [
-                label('enum.stockCategory', p.category),
-                `${p.stock} ${p.unit}`,
-                p.daysLeft === null ? null : t('stock.days', { count: p.daysLeft }),
-                p.ownerHorseId ? t('stock.private', { horse: horses.data?.find((h) => h.id === p.ownerHorseId)?.name ?? '' }) : null,
-              ].filter(Boolean).join(' · ')
-            }
-            extra={(p) => (
-              <Expander title={t('assets.details')}>
-                {() => (
-                  <>
-                    <Info name={t('stock.reserved')} value={p.reserved ? `${p.reserved} ${p.unit}` : null} />
-                    <Info name={t('stock.onOrder')} value={p.onOrder ? `${p.onOrder} ${p.unit}` : null} />
-                    <Info name={t('stock.daily')} value={p.daily ? `${p.daily} ${p.unit}` : null} />
-                    <Info name={t('stock.perHorse', { count: p.horses })} value={p.daily && p.dailyPerHorse ? `${p.dailyPerHorse} ${p.unit}` : null} />
-                    <Info name={t('stock.depletion')} value={p.depletion} />
-                    <Info name={t('stock.suggested')} value={p.suggested ? `${p.suggested} ${p.unit}` : null} />
-                    <Info name={t('stock.price')} value={p.priceGrosze === null ? null : money(p.priceGrosze)} />
-                    {p.estimatedShare ? <Text muted>{t('stock.estimatedShare', { percent: p.estimatedShare })}</Text> : null}
-                    {p.batches.map((b) => (
-                      <Item key={b.id} title={`${t('stock.batch')} ${b.code}`} subtitle={b.expiresOn} badge={label('enum.batch', b.status)}>
-                        {manage ? (
-                          <Chips items={options('enum.batch', batchStatuses)} value={b.status} onChange={(status) => void api('PUT', `/v1/batches/${b.id}`, { status })} />
-                        ) : null}
-                      </Item>
-                    ))}
-                  </>
-                )}
-              </Expander>
-            )}
-          />
-        </>
+        <Overview
+          base={base}
+          rows={rows}
+          manage={manage}
+          warehouses={warehouses.data}
+          horses={horses.data ?? []}
+          fields={productFields}
+          values={values}
+        />
       )}
     </Load>
   );
 }
 
-function QuickMove({ base, products, warehouses, horses, manage }: { base: string; products: Product[]; warehouses: Named[]; horses: Named[]; manage: boolean }) {
+/** Stan magazynu jak w arkuszu operacyjnym: przyjęcie i wydanie wprost z wiersza. */
+function Overview({ base, rows, manage, warehouses, horses, fields, values }: { base: string; rows: Product[]; manage: boolean; warehouses: Named[] | undefined; horses: Named[]; fields: FieldSpec[]; values: (p: Product) => Record<string, unknown> }) {
+  const [move, setMove] = useState<{ type: string; productId?: string } | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
+  const current = rows.find((p) => p.id === open);
+  const ready = Boolean(rows.length && warehouses?.length);
+  const used = [...new Set(rows.map((p) => p.category))];
+  const shown = rows
+    .filter((p) => (!category || p.category === category) && p.name.toLocaleLowerCase('pl').includes(search.trim().toLocaleLowerCase('pl')))
+    .sort((a, b) => Number(b.low || b.stock < b.min) - Number(a.low || a.stock < a.min) || a.name.localeCompare(b.name));
+  const lowNow = (p: Product) => p.low || p.stock < p.min;
+  const level = (p: Product) => (
+    <View style={{ width: '100%', maxWidth: 200, gap: 4 }}>
+      <Text variant="strong">{`${p.stock} ${p.unit}`}</Text>
+      <Progress value={p.stock} max={Math.max(p.stock, p.target, p.min * 2)} tone={lowNow(p) ? 'danger' : 'primary'} />
+    </View>
+  );
+  const actions = (p: Product) => (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {manage ? <Button compact variant="secondary" icon="add" title={t('stock.in')} onPress={() => setMove({ type: 'RECEIPT', productId: p.id })} /> : null}
+      <Button compact variant="secondary" icon="remove" title={t('stock.out')} onPress={() => setMove({ type: 'ISSUE', productId: p.id })} />
+    </View>
+  );
+
+  return (
+    <>
+      {warehouses?.length === 0 ? <Notice>{t('stock.needFirst')}</Notice> : null}
+      <Row align="flex-end">
+        <View style={{ width: 240 }}>
+          <Field label={t('common.search')} value={search} onChangeText={setSearch} />
+        </View>
+        {used.length > 1 ? (
+          <Chips items={[{ value: '', label: t('common.all') }, ...options('enum.stockCategory', used)]} value={category} onChange={setCategory} />
+        ) : null}
+        <View style={{ flexGrow: 1 }} />
+        {ready ? <Button icon="swap-horizontal" title={t('stock.quick')} onPress={() => setMove({ type: manage ? 'RECEIPT' : 'ISSUE' })} /> : null}
+        {manage ? (
+          <Expander title={t('stock.addProduct')} icon="add">
+            {(close) => <Form raw schema={productSchema} initial={{ category: 'FEED', unit: 'kg', active: true, safetyDays: 7, leadDays: 7 }} fields={fields} submitLabel={t('stock.addProduct')} submit={(v) => api('POST', `${base}/products`, v)} onDone={close} />}
+          </Expander>
+        ) : null}
+      </Row>
+      <Table
+        empty={t('stock.empty')}
+        rows={shown}
+        onRow={(p) => setOpen(p.id)}
+        selected={open}
+        columns={[
+          { key: 'name', title: t('stock.name'), flex: 2, render: (p) => (
+            <View style={{ gap: 2 }}>
+              <Text variant="strong">{p.name}</Text>
+              <Text variant="caption" muted>{label('enum.stockCategory', p.category)}</Text>
+            </View>
+          ) },
+          { key: 'stock', title: t('stock.column.stock'), flex: 2, render: level },
+          { key: 'days', title: t('stock.column.days'), render: (p) => (lowNow(p) ? <Badge tone="danger">{t('stock.low')}</Badge> : p.daysLeft === null ? '—' : t('stock.days', { count: p.daysLeft })) },
+          { key: 'actions', title: '', width: 230, align: 'right', render: (p) => (ready ? actions(p) : null) },
+        ]}
+        mobile={(p) => (
+          <Item key={p.id} title={p.name} subtitle={`${p.stock} ${p.unit}`} badge={lowNow(p) ? t('stock.low') : null} alert onPress={() => setOpen(p.id)} right={<View />}>
+            {ready ? actions(p) : null}
+          </Item>
+        )}
+      />
+      <Sheet open={Boolean(move)} title={t('stock.quick')} onClose={() => setMove(null)}>
+        {move && warehouses ? <QuickMove base={base} products={rows} warehouses={warehouses} horses={horses} manage={manage} initial={move} onDone={() => setMove(null)} /> : null}
+      </Sheet>
+      <Sheet open={Boolean(current)} title={current?.name ?? ''} onClose={() => setOpen(null)}>
+        {current ? (
+          <>
+            {level(current)}
+            <Info name={t('stock.reserved')} value={current.reserved ? `${current.reserved} ${current.unit}` : null} />
+            <Info name={t('stock.onOrder')} value={current.onOrder ? `${current.onOrder} ${current.unit}` : null} />
+            <Info name={t('stock.daily')} value={current.daily ? `${current.daily} ${current.unit}` : null} />
+            <Info name={t('stock.perHorse', { count: current.horses })} value={current.daily && current.dailyPerHorse ? `${current.dailyPerHorse} ${current.unit}` : null} />
+            <Info name={t('stock.depletion')} value={current.depletion} />
+            <Info name={t('stock.suggested')} value={current.suggested ? `${current.suggested} ${current.unit}` : null} />
+            <Info name={t('stock.price')} value={current.priceGrosze === null ? null : money(current.priceGrosze)} />
+            <Info name={t('stock.private', { horse: '' })} value={current.ownerHorseId ? horses.find((h) => h.id === current.ownerHorseId)?.name : null} />
+            {current.estimatedShare ? <Text muted>{t('stock.estimatedShare', { percent: current.estimatedShare })}</Text> : null}
+            {current.batches.map((b) => (
+              <Item key={b.id} title={`${t('stock.batch')} ${b.code}`} subtitle={b.expiresOn} badge={label('enum.batch', b.status)}>
+                {manage ? <Chips items={options('enum.batch', batchStatuses)} value={b.status} onChange={(status) => void api('PUT', `/v1/batches/${b.id}`, { status })} /> : null}
+              </Item>
+            ))}
+            {manage ? (
+              <Expander title={t('common.edit')} icon="create-outline">
+                {(close) => <Form key={current.id} raw schema={productSchema} initial={values(current)} fields={fields} submitLabel={t('profile.save')} submit={(v) => api('PUT', `${base}/products/${current.id}`, v)} onDone={close} />}
+              </Expander>
+            ) : null}
+          </>
+        ) : null}
+      </Sheet>
+    </>
+  );
+}
+
+function QuickMove({ base, products, warehouses, horses, manage, initial, onDone }: { base: string; products: Product[]; warehouses: Named[]; horses: Named[]; manage: boolean; initial: { type: string; productId?: string }; onDone: () => void }) {
+  // Ostatnio użyty magazyn jest podpowiadany przy kolejnym ruchu.
+  const [lastWarehouse, setLastWarehouse] = usePersisted<string>('stock.warehouse', '');
   const types = manage ? moveTypes : (['ISSUE', 'RETURN', 'LOSS'] as const);
   const [requestKey, setKey] = useState(() => Math.random().toString(36).slice(2));
   const units = [...new Set(products.flatMap((p) => [p.unit, ...p.units.map((u) => u.name)]))];
@@ -182,25 +243,24 @@ function QuickMove({ base, products, warehouses, horses, manage }: { base: strin
         ]
       : []),
   ];
+  const warehouseId = warehouses.find((w) => w.id === lastWarehouse)?.id ?? warehouses[0]?.id;
   return (
-    <Expander title={t('stock.quick')}>
-      {() => (
-        <Card>
-          <Form
-            raw
-            schema={moveSchema}
-            initial={{ type: manage ? 'RECEIPT' : 'ISSUE', warehouseId: warehouses[0]?.id }}
-            fields={fields}
-            submitLabel={t('stock.save')}
-            success={t('stock.saved')}
-            submit={async (v) => {
-              await api('POST', `${base}/moves`, { ...(v as object), requestKey });
-              setKey(Math.random().toString(36).slice(2));
-            }}
-          />
-        </Card>
-      )}
-    </Expander>
+    <Form
+      key={warehouseId}
+      raw
+      schema={moveSchema}
+      initial={{ ...initial, warehouseId, unit: products.find((p) => p.id === initial.productId)?.unit }}
+      fields={fields}
+      submitLabel={t('stock.save')}
+      success={t('stock.saved')}
+      submit={async (v) => {
+        await api('POST', `${base}/moves`, { ...(v as object), requestKey });
+        setKey(Math.random().toString(36).slice(2));
+        const chosen = (v as { warehouseId?: string }).warehouseId;
+        if (chosen) setLastWarehouse(chosen);
+      }}
+      onDone={onDone}
+    />
   );
 }
 

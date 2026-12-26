@@ -6,13 +6,17 @@ import {
   type RelationshipKind,
 } from '@eq/contracts';
 import { db } from '../db';
+import type { Prisma } from '../generated/prisma/client';
 import { forbidden, notFound } from './http';
 
 // Jedyne miejsce rozstrzygające o dostępie. Wszystko liczone z bazy przy każdym żądaniu,
 // więc odebranie uprawnień działa natychmiast.
 
-export async function activeMemberships(userId: string) {
-  return db.membership.findMany({
+/** Klient transakcji lub zwykły – wewnątrz transakcji zawsze jej klient (bez drugiego połączenia). */
+type Client = Prisma.TransactionClient;
+
+export async function activeMemberships(userId: string, client: Client = db) {
+  return client.membership.findMany({
     where: { userId, status: 'ACTIVE' },
     include: { organization: true },
   });
@@ -67,12 +71,12 @@ export async function recordOrgIds(userId: string) {
   return orgsWith(userId, 'horses.view');
 }
 
-export async function horseAccess(userId: string, horseId: string): Promise<HorseAccess | null> {
-  const memberships = await activeMemberships(userId);
+export async function horseAccess(userId: string, horseId: string, client: Client = db): Promise<HorseAccess | null> {
+  const memberships = await activeMemberships(userId, client);
   const staffOrgs = memberships.filter((m) => m.permissions.includes('horses.view'));
   const [relations, grants] = await Promise.all([
-    db.horseRelationship.findMany({ where: { horseId, userId, ...activeRelation() } }),
-    db.sharingGrant.findMany({
+    client.horseRelationship.findMany({ where: { horseId, userId, ...activeRelation() } }),
+    client.sharingGrant.findMany({
       where: {
         horseId,
         AND: [

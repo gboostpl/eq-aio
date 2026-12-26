@@ -1,12 +1,17 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { careTypes, priorities, taskSchema, weekdays, type HorseSummary, type Member, type TaskInfo, type TemplateInfo } from '@eq/contracts';
 import { t } from '@eq/i18n';
-import { Redirect } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { spacing } from '@eq/ui';
 import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { AiLinks } from '../../components/ai-links';
 import { ActionButton, Chips, Empty, Expander, Form, Item, label, Load, options, Page, Row } from '../../components/kit';
-import { shiftDate, today } from '../../components/money';
-import { TaskCard } from '../../components/task-card';
-import { Button, Card, Text } from '../../components/ui';
+import { dayLabel, shiftDate, today } from '../../components/money';
+import { TaskRow } from '../../components/home/blocks';
+import { executeTask, TaskCard } from '../../components/task-card';
+import { Button, Card, Icon, IconButton, Notice, Progress, Sheet, Text, type PressState } from '../../components/ui';
+import { useTheme } from '../../lib/theme';
 import { api, useAction, useApi, useMe } from '../../lib/api';
 import { useAppContext } from '../../lib/context';
 
@@ -18,6 +23,12 @@ export default function Tasks() {
 
 function OrgTasks({ id, manage }: { id: string; manage: boolean }) {
   const me = useMe();
+  const { colors } = useTheme();
+  const client = useQueryClient();
+  const { new: create_ } = useLocalSearchParams<{ new?: string }>();
+  const [open, setOpen] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [bulkError, setBulkError] = useState<string | null>(null);
   const [date, setDate] = useState(today);
   const [filter, setFilter] = useState<'mine' | 'open' | 'all'>(manage ? 'open' : 'all');
   const tasks = useApi<TaskInfo[]>(`/v1/orgs/${id}/tasks?date=${date}`);
@@ -28,17 +39,29 @@ function OrgTasks({ id, manage }: { id: string; manage: boolean }) {
   const workers = members.data?.filter((m) => m.permissions.includes('tasks.execute')) ?? [];
   const create = useAction((values: unknown) => api('POST', `/v1/orgs/${id}/tasks`, values));
 
+  const list = tasks.data ?? [];
+  const shown = list.filter((task) => (filter === 'mine' ? task.assigneeId === me.data?.user.id : filter === 'open' ? task.status === 'OPEN' : true));
+  const openShown = shown.filter((x) => x.status === 'OPEN');
+  const current = list.find((x) => x.id === open);
+  const done = list.filter((x) => x.status !== 'OPEN').length;
+  const bulk = async (run: (task: TaskInfo) => Promise<unknown>) => {
+    setBulkError(null);
+    for (const task of list.filter((x) => selected.includes(x.id))) {
+      await run(task).catch((e: Error) => setBulkError(`${task.title}: ${e.message}`));
+    }
+    setSelected([]);
+    void client.invalidateQueries({ queryKey: ['api'] });
+  };
+
   return (
-    <Page title={t('nav.tasks')}>
-      <AiLinks show={['voice', 'analyze']} />
-      <Row>
-        <Button title="‹" variant="secondary" onPress={() => setDate(shiftDate(date, -1))} />
-        <Button title={date === today() ? t('common.today') : date} variant="secondary" onPress={() => setDate(today())} />
-        <Button title="›" variant="secondary" onPress={() => setDate(shiftDate(date, 1))} />
-      </Row>
-      <Chips items={options('tasks.filter', ['all', 'open', 'mine'])} value={filter} onChange={(v) => setFilter(v as typeof filter)} />
-      {manage ? (
-        <Expander title={t('tasks.add')}>
+    <Page
+      title={t('nav.tasks')}
+      subtitle={date === today() ? `${t('common.today')}, ${dayLabel(date)}` : dayLabel(date)}
+      actions={
+        <Row>
+          <AiLinks show={['voice', 'analyze']} />
+          {manage ? (
+            <Expander title={t('tasks.add')} icon="add" variant="primary" initiallyOpen={create_ === '1'}>
           {(close) => (
             <Card>
               <Form
@@ -65,25 +88,65 @@ function OrgTasks({ id, manage }: { id: string; manage: boolean }) {
               />
             </Card>
           )}
-        </Expander>
+            </Expander>
+          ) : null}
+        </Row>
+      }
+    >
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <IconButton icon="chevron-back" label={t('common.previous')} onPress={() => setDate(shiftDate(date, -1))} />
+          <Button compact variant="secondary" title={t('common.today')} onPress={() => setDate(today())} />
+          <IconButton icon="chevron-forward" label={t('common.next')} onPress={() => setDate(shiftDate(date, 1))} />
+        </View>
+        <Chips items={options('tasks.filter', ['all', 'open', 'mine'])} value={filter} onChange={(v) => setFilter(v as typeof filter)} />
+        <View style={{ flexGrow: 1, minWidth: 160, gap: 4 }}>
+          <Text variant="caption" muted>{t('tasks.summary', { done, all: list.length })}</Text>
+          <Progress value={done} max={list.length} />
+        </View>
+      </View>
+      {selected.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center', backgroundColor: colors.tint, padding: spacing.md, borderRadius: 8 }}>
+          <Text variant="strong" style={{ flexGrow: 1 }}>{t('tasks.selected', { count: selected.length })}</Text>
+          <Button compact icon="checkmark" title={t('tasks.done')} onPress={() => void bulk((task) => executeTask(task, { status: 'DONE' }))} />
+          {manage && me.data ? <Button compact variant="secondary" title={t('tasks.takeOver')} onPress={() => void bulk((task) => api('PUT', `/v1/tasks/${task.id}/assign`, { assigneeId: me.data.user.id }))} /> : null}
+          <Button compact variant="ghost" title={t('common.cancel')} onPress={() => setSelected([])} />
+        </View>
       ) : null}
+      {bulkError ? <Notice tone="error">{bulkError}</Notice> : null}
       <Load query={tasks}>
-        {(list) => {
-          const shown = list.filter((task) =>
-            filter === 'mine' ? task.assigneeId === me.data?.user.id : filter === 'open' ? task.status === 'OPEN' : true,
-          );
-          return shown.length ? (
-            <>
-              <Text muted>{t('tasks.summary', { done: list.filter((x) => x.status !== 'OPEN').length, all: list.length })}</Text>
+        {() =>
+          shown.length ? (
+            <Card list>
               {shown.map((task) => (
-                <TaskCard key={task.id} task={task} manage={manage} members={workers} userId={me.data?.user.id ?? ''} />
+                <View key={task.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                  <View style={{ flex: 1 }}>
+                    <TaskRow task={task} onPress={() => setOpen(task.id)} />
+                  </View>
+                  {openShown.length > 1 && task.status === 'OPEN' ? (
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityLabel={`${t('tasks.select')}: ${task.title}`}
+                      accessibilityState={{ checked: selected.includes(task.id) }}
+                      onPress={() => setSelected(selected.includes(task.id) ? selected.filter((x) => x !== task.id) : [...selected, task.id])}
+                      style={({ hovered }: PressState) => ({ padding: spacing.sm, borderRadius: 6, backgroundColor: hovered ? colors.subtle : 'transparent' })}
+                    >
+                      <Icon name={selected.includes(task.id) ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={selected.includes(task.id) ? colors.primary : colors.faint} />
+                    </Pressable>
+                  ) : null}
+                </View>
               ))}
-            </>
+            </Card>
           ) : (
-            <Empty text={t('tasks.empty')} />
-          );
-        }}
+            <Card>
+              <Empty text={t('tasks.empty')} />
+            </Card>
+          )
+        }
       </Load>
+      <Sheet open={Boolean(current)} title={t('tasks.details')} onClose={() => setOpen(null)}>
+        {current ? <TaskCard key={current.id} task={current} manage={manage} members={workers} userId={me.data?.user.id ?? ''} /> : null}
+      </Sheet>
       {templates.data?.length ? (
         <Card title={t('tasks.series')}>
           {templates.data.map((s) => (

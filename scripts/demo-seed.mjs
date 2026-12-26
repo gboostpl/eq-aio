@@ -1,5 +1,5 @@
 // Dane DEMONSTRACYJNE do lokalnego podglądu. Zmyślone osoby i konie; tylko przeciw localhost.
-import { account, API } from './lib.mjs';
+import { account, API, ORIGIN } from './lib.mjs';
 
 if (!/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(`${API}/`)) throw new Error('Seed demonstracyjny działa tylko lokalnie.');
 const password = 'demo-haslo-1';
@@ -7,7 +7,7 @@ const demo = (name, login) => account(name, { email: `${login}@demo.test`, passw
 
 const exists = await fetch(`${API}/v1/auth/sign-in/email`, {
   method: 'POST',
-  headers: { 'content-type': 'application/json', origin: 'http://localhost:8081' },
+  headers: { 'content-type': 'application/json', origin: ORIGIN },
   body: JSON.stringify({ email: 'anna@demo.test', password }),
 });
 if (exists.ok) {
@@ -98,7 +98,12 @@ for (const [category, description, amount] of [['FARRIER', 'Kucie', '280'], ['VE
   await julia.ok('POST', '/v1/budget/expenses', { category, description, amount, date: today, horseIds: [horses[0].id] });
 }
 
+await (await import('./demo-extra.mjs')).extra({ demo, anna, julia, marek, marekId, org, base, joinCode, horses, stays, arena, day });
+
 console.log(`Gotowe. Konta demonstracyjne (hasło ${password}):`);
 console.log('  anna@demo.test  – właścicielka/właściciel ośrodka');
 console.log('  julia@demo.test – właścicielka/właściciel koni');
 console.log('  marek@demo.test – pracownik stajni');
+console.log('  ola@demo.test   – trenerka/trener');
+console.log('  kuba@demo.test  – jeździec');
+console.log('  ewa@demo.test   – specjalistka/specjalista (weterynaria)');

@@ -68,7 +68,7 @@ export function SubmitRow({
   return (
     <>
       {error ? <Notice tone="error">{error.message}</Notice> : null}
-      <Button title={title} onPress={onPress} busy={pending} />
+      <Button block title={title} onPress={onPress} busy={pending} />
     </>
   );
 }

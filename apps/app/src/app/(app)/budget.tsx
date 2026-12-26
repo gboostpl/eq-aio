@@ -1,6 +1,7 @@
 import { budgetSchema, ownerCategories, personalExpenseSchema, settlementSchema, shareRuleSchema, type HorseSummary } from '@eq/contracts';
 import { t } from '@eq/i18n';
 import { router } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { AiLinks } from '../../components/ai-links';
 import { Bars, Columns } from '../../components/charts';
@@ -28,6 +29,7 @@ const categoryName = (c: string) => (c === 'ALL' ? t('budget.all') : label('enum
 
 export default function BudgetScreen() {
   const [tab, setTab] = useState('overview');
+  const { new: create } = useLocalSearchParams<{ new?: string }>();
   const [year, setYear] = useState(() => today().slice(0, 4));
   const query = useApi<Budget>(`/v1/budget?year=${year}`);
   const horses = useApi<HorseSummary[]>('/v1/horses');
@@ -35,9 +37,9 @@ export default function BudgetScreen() {
   return (
     <Page title={t('nav.budget')}>
       <AiLinks show={['scan', 'analyze']} />
-      <Chips items={options('budget.tab', ['overview', 'entries', 'shared', 'limits'])} value={tab} onChange={setTab} />
+      <Chips tabs items={options('budget.tab', ['overview', 'entries', 'shared', 'limits'])} value={tab} onChange={setTab} />
       <Chips items={[-1, 0].map((d) => ({ value: String(Number(today().slice(0, 4)) + d), label: String(Number(today().slice(0, 4)) + d) }))} value={year} onChange={setYear} />
-      <Expander title={t('budget.add')}>
+      <Expander title={t('budget.add')} icon="add" variant="primary" initiallyOpen={create === '1'}>
         {(close) => (
           <Card>
             <Form

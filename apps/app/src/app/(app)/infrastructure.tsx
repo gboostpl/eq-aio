@@ -29,7 +29,7 @@ function OrgAssets({ id, manage }: { id: string; manage: boolean }) {
   const resources = useApi<{ id: string; name: string }[]>(`${base}/resources`);
   return (
     <Page title={t('nav.assets')}>
-      <Chips items={options('assets', ['list', 'faults'])} value={tab} onChange={setTab} />
+      <Chips tabs items={options('assets', ['list', 'faults'])} value={tab} onChange={setTab} />
       {tab === 'faults' ? (
         <>
           <FaultForm orgId={id} target={{}} title={t('assets.report')} />

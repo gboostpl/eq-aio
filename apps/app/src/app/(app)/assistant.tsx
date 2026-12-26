@@ -26,7 +26,7 @@ export default function AssistantScreen() {
   const status = useApi<Status>('/v1/ai/status');
   return (
     <Page title={t('nav.assistant')}>
-      <Chips items={options('ai.tab', ['ask', 'capture', 'insights', 'compose', 'settings'])} value={tab} onChange={setTab} />
+      <Chips tabs items={options('ai.tab', ['ask', 'capture', 'insights', 'compose', 'settings'])} value={tab} onChange={setTab} />
       {status.data && !status.data.configured ? <Notice>{t('ai.notConfigured')}</Notice> : null}
       {tab === 'ask' ? <Ask org={org} /> : null}
       {tab === 'capture' ? <Capture org={org} status={status.data} /> : null}

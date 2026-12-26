@@ -147,7 +147,7 @@ export async function findProblems(tx: Tx, input: SlotInput, actor: Actor) {
       }
     }
     const horse = await tx.horse.findUnique({ where: { id: horseId } });
-    const access = horse && (await horseAccess(actor.userId, horseId));
+    const access = horse && (await horseAccess(actor.userId, horseId, tx));
     if (!horse || !access || !(access.relationship || access.orgs.some((o) => o.id === organizationId))) {
       add('HORSE_NOT_ALLOWED', '');
       continue;

@@ -24,21 +24,21 @@ pnpm dev
 
 ## Podgląd z danymi demonstracyjnymi
 
-Gdy działa `pnpm dev`, w drugim terminalu:
+Bez Dockera, PostgreSQL i Mailpit (wbudowana baza PGlite, dane w `.data/demo`):
 
 ```bash
-pnpm demo
+pnpm install
 ```
 
-Skrypt działa tylko przeciw `localhost` i tworzy zmyślone osoby, stajnię i konie. Hasło wszystkich kont: `demo-haslo-1`.
+```bash
+pnpm demo:local
+```
 
-| Konto | Co obejrzeć |
-|---|---|
-| `anna@demo.test` | ośrodek (po zalogowaniu wybierz „Stajnia Pod Lipami (demo)” w menu): Start, Zadania, Konie, Pensjonat, Magazyn, Karta awaryjna |
-| `julia@demo.test` | właściciel koni: terminy, karta konia, budżet, wiadomości |
-| `marek@demo.test` | pracownik stajni (najlepiej w wąskim oknie jak telefon) |
+Po chwili (kilka minut przy pierwszym uruchomieniu) podgląd działa pod **http://localhost:8310** (API: 3310, baza: 5543, tylko `127.0.0.1`). Zatrzymanie: Ctrl+C. `pnpm demo:local --reset` zakłada dane od nowa, `--skip-build` pomija budowanie web.
 
-Widok telefonu: otwórz narzędzia przeglądarki i włącz tryb urządzenia albo po prostu zwęź okno.
+Na ekranie logowania jest wejście jednym kliknięciem jako: właściciel ośrodka, właściciel koni, pracownik stajni, trener, jeździec, specjalista. Po zalogowaniu rolę przełącza znacznik „Demo” w górnym pasku. Widok telefonu: zwęź okno lub włącz tryb urządzenia w przeglądarce.
+
+Gdy działa `pnpm dev` (z Dockerem), te same dane zakłada `pnpm demo`; hasło kont: `demo-haslo-1`.
 
 ## Komendy
 

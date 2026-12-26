@@ -1,3 +1,9 @@
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { useFonts } from 'expo-font';
 import { t } from '@eq/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { router, Stack, type Href } from 'expo-router';
@@ -67,6 +73,9 @@ function Navigation() {
 }
 
 export default function RootLayout() {
+  // Błąd wczytania fontów nie blokuje aplikacji – zostaje krój systemowy.
+  const [loaded, failed] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Fraunces_600SemiBold });
+  if (!loaded && !failed) return null;
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>

@@ -25,7 +25,7 @@ export default function SportScreen() {
   const query = useApi<Sport>(`/v1/sport?season=${/^\d{4}$/.test(season) ? season : today().slice(0, 4)}`);
   return (
     <Page title={t('nav.sport')}>
-      <Chips items={options('sport.tab', ['competitions', 'trips', 'results', 'templates'])} value={tab} onChange={setTab} />
+      <Chips tabs items={options('sport.tab', ['competitions', 'trips', 'results', 'templates'])} value={tab} onChange={setTab} />
       <Field label={t('sport.season')} value={season} onChangeText={setSeason} />
       <Load query={query}>
         {(d) => (

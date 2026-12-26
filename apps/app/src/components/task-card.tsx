@@ -8,11 +8,23 @@ import { AppError } from '../lib/errors';
 import { enqueue, useOffline } from '../lib/offline';
 import { hasCamera, openFile } from '../lib/files';
 import { upload } from './horse-profile';
-import { ActionButton, Chips, Expander, Form, label, options, Row } from './kit';
+import { ActionButton, Chips, Form, label, options, Row } from './kit';
 import { dateTime, plDate } from './money';
-import { Card, Text } from './ui';
+import { Notice, Text } from './ui';
 
-/** Zadanie w widoku mobilnym: potwierdzenie jednym dotknięciem, reszta pod „Więcej”. */
+export async function executeTask(task: TaskInfo, input: object) {
+  const path = `/v1/tasks/${task.id}/execute`;
+  const body = { planVersion: task.planVersion, ...input };
+  try {
+    await api('POST', path, body);
+  } catch (error) {
+    // Bez sieci potwierdzenie czeka na urządzeniu; serwer przyjmie je tylko raz.
+    if (!(error instanceof AppError && error.code === 'NETWORK')) throw error;
+    await enqueue({ path, body, taskId: task.id, title: task.title });
+  }
+}
+
+/** Szczegóły zadania w panelu: wynik, problem, zdjęcia, przydział. */
 export function TaskCard({
   task,
   userId,
@@ -24,17 +36,7 @@ export function TaskCard({
   manage: boolean;
   members: Member[];
 }) {
-  const execute = async (input: object) => {
-    const path = `/v1/tasks/${task.id}/execute`;
-    const body = { planVersion: task.planVersion, ...input };
-    try {
-      await api('POST', path, body);
-    } catch (error) {
-      // Bez sieci potwierdzenie czeka na urządzeniu; serwer przyjmie je tylko raz.
-      if (!(error instanceof AppError && error.code === 'NETWORK')) throw error;
-      await enqueue({ path, body, taskId: task.id, title: task.title });
-    }
-  };
+  const execute = (input: object) => executeTask(task, input);
   const queued = useOffline().queue.some((q) => q.taskId === task.id && !q.error);
   const open = task.status === 'OPEN' && !queued;
   const flags = [
@@ -45,17 +47,17 @@ export function TaskCard({
   ].filter(Boolean);
 
   return (
-    <Card>
+    <View style={{ gap: spacing.md }}>
       <View style={{ gap: spacing.xs }}>
-        <Text variant="heading">{`${task.time}  ${task.title}`}</Text>
+        <Text variant="title">{task.title}</Text>
         <Text muted>
-          {[task.horseName, task.boxName && `${t('boxes.box')} ${task.boxName}`, task.assigneeName, plDate(task.date)]
+          {[task.horseName, task.boxName && `${t('boxes.box')} ${task.boxName}`, task.assigneeName ?? t('tasks.unassigned'), `${plDate(task.date)} ${task.time}`]
             .filter(Boolean)
             .join(' · ')}
         </Text>
         {flags.length ? <Text variant="label">{flags.join(' · ')}</Text> : null}
         {task.instructions ? <Text>{task.instructions}</Text> : null}
-        {task.problem ? <Text>{`⚠ ${task.problem}`}</Text> : null}
+        {task.problem ? <Notice tone="error">{task.problem}</Notice> : null}
         {task.execution ? (
           <Text muted>
             {[task.execution.byName, dateTime(task.execution.at), task.execution.reason, task.execution.note]
@@ -74,8 +76,6 @@ export function TaskCard({
       {open ? (
         <ActionButton title={t('tasks.done')} variant="primary" run={() => execute({ status: 'DONE' })} />
       ) : null}
-      <Expander title={t('nav.more')}>
-        {() => (
           <View style={{ gap: spacing.md }}>
             {open ? (
               <Form
@@ -135,8 +135,6 @@ export function TaskCard({
               <ActionButton title={t('tasks.cancel')} confirm run={() => api('DELETE', `/v1/tasks/${task.id}`)} />
             ) : null}
           </View>
-        )}
-      </Expander>
-    </Card>
+    </View>
   );
 }

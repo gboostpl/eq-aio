@@ -1,20 +1,20 @@
 import { t, type MessageKey } from '@eq/i18n';
 import { router } from 'expo-router';
 import { Row } from './kit';
-import { Button } from './ui';
+import { Button, type IconName } from './ui';
 
-const actions: Record<string, { label: MessageKey; tab: string }> = {
-  voice: { label: 'ai.voice', tab: 'capture' },
-  scan: { label: 'ai.scan', tab: 'capture' },
-  analyze: { label: 'ai.analyze', tab: 'insights' },
+const actions: Record<string, { label: MessageKey; tab: string; icon: IconName }> = {
+  voice: { label: 'ai.voice', tab: 'capture', icon: 'mic-outline' },
+  scan: { label: 'ai.scan', tab: 'capture', icon: 'scan-outline' },
+  analyze: { label: 'ai.analyze', tab: 'insights', icon: 'sparkles-outline' },
 };
 
-/** Skróty do asystenta z ekranów, na których zwykle są potrzebne. */
+/** Asystent w kontekście ekranu, na którym zwykle jest potrzebny. */
 export function AiLinks({ show }: { show: (keyof typeof actions)[] }) {
   return (
     <Row>
       {show.map((key) => (
-        <Button key={key} title={t(actions[key]!.label)} variant="secondary" onPress={() => router.push(`/assistant?tab=${actions[key]!.tab}`)} />
+        <Button key={key} compact variant="ghost" icon={actions[key]!.icon} title={t(actions[key]!.label)} onPress={() => router.push(`/assistant?tab=${actions[key]!.tab}`)} />
       ))}
     </Row>
   );

@@ -1,8 +1,28 @@
 # EQ-AIO — postęp implementacji
 
 - Etapy ukończone: **13/15** (E01–E13)
-- Ostatni etap: **E13 / P13 — użytkowość, offline, przygotowanie wydania**
+- Ostatni etap: **E13 / P13 — użytkowość, offline, przygotowanie wydania** + **P13.1 — przebudowa UX/UI** (czeka na akceptację właściciela)
 - Etapy do końca: **2** (E14–E15). E14 nie został rozpoczęty – czekamy na uwagi właściciela po podglądzie.
+
+## P13.1 — przebudowa UX/UI i nawigacji (26.12.2026)
+
+- Nowy system projektowy (`packages/ui`, `components/ui.tsx`, `kit.tsx`): jasny motyw domyślnie, ciepłe tło, zieleń, Inter + Fraunces, tabele, panele boczne / bottom sheets.
+- Nawigacja wg ról (`lib/nav.ts`, `components/shell.tsx`): zwijany sidebar i zakładki obszaru na komputerze, dolny pasek i „Więcej” na telefonie, przełącznik kontekstu, wyszukiwarka, szybkie akcje.
+- Przebudowane układy: logowanie, pulpity 6 ról, zadania (w tym działania zbiorcze), konie i karta konia, kalendarz, magazyn, należności, boksy, grafik personelu, wiadomości, rejestry.
+- Pozostałe ekrany (m.in. szkółka, treningi, wizyty, sport, własność, przejazdy, budżet, pastwiska, plany, asystent, ustawienia) dostały nowy system projektowy i nawigację, ale zachowały dotychczasowy układ treści.
+- Podgląd: `pnpm demo:local` (PGlite, bez Dockera), http://localhost:8310.
+- Backend: jedna poprawka — sprawdzanie dostępu do konia w rezerwacji korzysta z tej samej transakcji (inaczej zakleszczenie na bazie z jednym połączeniem).
+
+### Kontrole P13.1
+
+| Kontrola | Wynik |
+|---|---|
+| `pnpm typecheck`, `pnpm build` | OK |
+| `expo export --platform android --platform ios` | oba bundle JS powstały (to nie są binaria) |
+| Chromium 1440 px i telefon (emulacja) | przejrzane wybrane ekrany ról; kliknięte: wyszukiwarka, szybkie dodawanie, odhaczenie i działania zbiorcze zadań, panele zadania/konia/wydarzenia/magazynu, przełącznik kontekstu i ról |
+| `pnpm smoke` | 87 ✔, exit 0 (Postgres z Compose w środowisku w chmurze) |
+
+Nie sprawdzone: fizyczne telefony i native dev build, ciemny motyw, tryb offline po przebudowie, każdy formularz na każdym ekranie, ról nie sprawdzono na wszystkich ich ekranach.
 
 ## Ustalenia właściciela po E12
 

@@ -21,9 +21,12 @@
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm db:generate && pnpm --filter @eq/api build && pnpm --filter @eq/app build:web",
     "smoke": "node scripts/smoke.mjs && node scripts/smoke-e02.mjs && node scripts/smoke-e03.mjs && node scripts/smoke-e04.mjs && node scripts/smoke-e05.mjs && node scripts/smoke-e06.mjs && node scripts/smoke-e07.mjs && node scripts/smoke-e08.mjs && node scripts/smoke-e09.mjs && node scripts/smoke-e10.mjs && node scripts/smoke-e11.mjs && node scripts/smoke-e12.mjs && node scripts/smoke-e13.mjs",
-    "demo": "node scripts/demo-seed.mjs"
+    "demo": "node scripts/demo-seed.mjs",
+    "demo:local": "node scripts/demo-local.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
     "prisma": "7.10.1",
     "typescript": "~6.0.3"
   }

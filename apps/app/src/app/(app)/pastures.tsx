@@ -31,7 +31,7 @@ function OrgPastures({ id, manage }: { id: string; manage: boolean }) {
   const base = `/v1/orgs/${id}`;
   return (
     <Page title={t('nav.pastures')}>
-      <Chips items={options('pastures', ['paddocks', 'groups', 'history'])} value={tab} onChange={setTab} />
+      <Chips tabs items={options('pastures', ['paddocks', 'groups', 'history'])} value={tab} onChange={setTab} />
       <Load query={data}>
         {(d) =>
           tab === 'paddocks' ? (

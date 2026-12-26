@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 export const API = process.env.API_URL ?? 'http://localhost:3000';
 const MAIL = process.env.MAIL_DEV_INBOX_URL ?? 'http://localhost:8025';
-export const ORIGIN = 'http://localhost:8081';
+export const ORIGIN = process.env.WEB_ORIGIN ?? 'http://localhost:8081';
 export const run = Date.now().toString(36);
 export const step = (name) => console.log(`✔ ${name}`);
 
@@ -44,7 +44,8 @@ export async function account(name, fixed = {}) {
   };
   let res = await limited('/sign-up/email', { name, email, password, callbackURL: ORIGIN });
   assert.equal(res.status, 200, await res.clone().text());
-  await fetch(await mailLink(email, 'Potwierdź adres'), { redirect: 'manual' });
+  // Podgląd demonstracyjny działa bez poczty – wtedy potwierdzenie adresu nie jest wymagane.
+  if (!process.env.NO_MAIL) await fetch(await mailLink(email, 'Potwierdź adres'), { redirect: 'manual' });
   res = await limited('/sign-in/email', { email, password });
   assert.equal(res.status, 200, await res.clone().text());
   const cookie = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');

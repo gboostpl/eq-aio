@@ -10,12 +10,14 @@ import {
   subscriptionSchema,
 } from '@eq/contracts';
 import { t } from '@eq/i18n';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { Bars, Columns } from '../../components/charts';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, type FieldSpec } from '../../components/kit';
+import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Table, type FieldSpec } from '../../components/kit';
 import { money, shiftDate, today } from '../../components/money';
 import { Register } from '../../components/register';
-import { Button, Card, Field, Notice, Text } from '../../components/ui';
+import { Badge, Button, Card, Field, Notice, Sheet, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { useAppContext } from '../../lib/context';
 import { openFile } from '../../lib/files';
@@ -45,7 +47,8 @@ const month = () => today().slice(0, 7);
 
 export default function BillingScreen() {
   const { membership } = useAppContext();
-  return membership?.permissions.includes('finance.manage') ? (
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  return membership?.permissions.includes('finance.manage') && tab !== 'mine' ? (
     <Manager key={membership.organizationId} id={membership.organizationId} />
   ) : (
     <Mine />
@@ -102,14 +105,13 @@ function Mine() {
 
 function Manager({ id }: { id: string }) {
   const base = `/v1/orgs/${id}`;
-  const [tab, setTab] = useState('clients');
+  // Zakładkę wybiera nawigacja obszaru „Finanse”.
+  const { tab = 'clients' } = useLocalSearchParams<{ tab?: string }>();
   const billing = useApi<Billing>(`${base}/billing`);
   return (
-    <Page title={t('nav.billing')}>
-      <Chips items={options('billing.tab', ['clients', 'packages', 'prices', 'expenses', 'report', 'mine'])} value={tab} onChange={setTab} />
+    <Page width="wide" title={t(tab === 'expenses' ? 'area.expenses' : tab === 'report' ? 'area.revenue' : tab === 'prices' ? 'area.prices' : tab === 'packages' ? 'area.boardingPackages' : 'area.receivables')}>
       {tab === 'report' ? <Reports base={base} /> : null}
       {tab === 'expenses' ? <Expenses base={base} horses={billing.data?.horses ?? []} /> : null}
-      {tab === 'mine' ? <Mine /> : null}
       <Load query={billing}>
         {(d) =>
           tab === 'clients' ? <Clients id={id} d={d} /> : tab === 'packages' ? <Packages base={base} d={d} /> : tab === 'prices' ? <Prices base={base} d={d} /> : null
@@ -123,25 +125,16 @@ function Clients({ id, d }: { id: string; d: Billing }) {
   const base = `/v1/orgs/${id}`;
   const [period, setPeriod] = useState(month);
   const [result, setResult] = useState<number | null>(null);
+  const [chosen, setClient] = useState<string | null>(null);
+  const current = d.clients.find((c) => c.id === chosen);
   const clients = d.members.filter((m) => m.role === 'CLIENT');
   const [requestKey, setKey] = useState(() => Math.random().toString(36).slice(2));
   const client: FieldSpec = { name: 'clientId', label: t('billing.client'), type: 'select', options: pick(clients) };
   return (
     <>
-      <Card title={t('billing.period')}>
-        <Field label={t('billing.month')} value={period} onChangeText={setPeriod} />
-        <Button title={t('billing.run')} onPress={() => void api<{ created: number }>('POST', `${base}/billing/run`, { period }).then((r) => setResult(r.created))} />
-        {result !== null ? <Notice tone="success">{t('billing.created', { count: result })}</Notice> : null}
-        {d.drafts ? <Notice tone="error">{t('billing.drafts', { count: d.drafts })}</Notice> : null}
-        <Row>
-          <ActionButton title={t('billing.allPdf')} run={() => download(id, period, 'pdf')} />
-          <ActionButton title={t('billing.allCsv')} run={() => download(id, period, 'csv')} />
-          <ActionButton title={t('billing.remind')} run={() => api('POST', `${base}/billing/remind`)} />
-        </Row>
-      </Card>
-      <Expander title={t('billing.addPayment')}>
+      <Row align="flex-end">
+      <Expander title={t('billing.addPayment')} icon="add" variant="primary">
         {(close) => (
-          <Card>
             <Form
               raw
               schema={paymentSchema}
@@ -154,12 +147,10 @@ function Clients({ id, d }: { id: string; d: Billing }) {
               }}
               onDone={close}
             />
-          </Card>
         )}
       </Expander>
-      <Expander title={t('billing.addCharge')}>
+      <Expander title={t('billing.addCharge')} icon="create-outline">
         {(close) => (
-          <Card>
             <Form
               raw
               schema={chargeSchema}
@@ -168,17 +159,44 @@ function Clients({ id, d }: { id: string; d: Billing }) {
               submit={(v) => api('POST', `${base}/charges`, v)}
               onDone={close}
             />
-          </Card>
         )}
       </Expander>
-      <Card>
-        {d.clients.length === 0 ? <Empty text={t('billing.none')} /> : null}
-        {d.clients.map((c) => (
-          <Item key={c.id} title={c.name} badge={c.overdue ? `${t('billing.overdue')} ${zl(c.overdue)}` : null} subtitle={`${c.balance < 0 ? t('billing.credit') : t('billing.balance')}: ${zl(Math.abs(c.balance))}`}>
-            <Expander title={t('billing.statement')}>{() => <Charges items={c.items} manage />}</Expander>
-          </Item>
-        ))}
-      </Card>
+        <View style={{ flexGrow: 1 }} />
+        <View style={{ width: 130 }}>
+          <Field label={t('billing.month')} value={period} onChangeText={setPeriod} />
+        </View>
+        <Button variant="secondary" title={t('billing.run')} onPress={() => void api<{ created: number }>('POST', `${base}/billing/run`, { period }).then((r) => setResult(r.created))} />
+        <ActionButton title="PDF" icon="download-outline" run={() => download(id, period, 'pdf')} />
+        <ActionButton title="CSV" icon="download-outline" run={() => download(id, period, 'csv')} />
+        <ActionButton title={t('billing.remind')} icon="notifications-outline" run={() => api('POST', `${base}/billing/remind`)} />
+      </Row>
+      {result !== null ? <Notice tone="success">{t('billing.created', { count: result })}</Notice> : null}
+      {d.drafts ? <Notice tone="error">{t('billing.drafts', { count: d.drafts })}</Notice> : null}
+      <Table
+        empty={t('billing.none')}
+        rows={[...d.clients].sort((x, y) => y.overdue - x.overdue || y.balance - x.balance)}
+        onRow={(c) => setClient(c.id)}
+        selected={chosen}
+        columns={[
+          { key: 'name', title: t('billing.client'), flex: 2, render: (c) => <Text variant="strong">{c.name}</Text> },
+          { key: 'items', title: t('billing.column.items'), render: (c) => String(c.items.filter((i) => i.state !== 'PAID' && i.state !== 'VOID').length) },
+          { key: 'overdue', title: t('billing.overdue'), align: 'right', render: (c) => (c.overdue ? <Badge tone="danger">{zl(c.overdue)}</Badge> : '—') },
+          { key: 'balance', title: t('billing.balance'), align: 'right', render: (c) => <Text variant="strong">{c.balance < 0 ? `${t('billing.credit')} ${zl(-c.balance)}` : zl(c.balance)}</Text> },
+        ]}
+        mobile={(c) => (
+          <Item key={c.id} title={c.name} badge={c.overdue ? `${t('billing.overdue')} ${zl(c.overdue)}` : null} alert subtitle={`${c.balance < 0 ? t('billing.credit') : t('billing.balance')}: ${zl(Math.abs(c.balance))}`} onPress={() => setClient(c.id)} />
+        )}
+      />
+      <Sheet open={Boolean(current)} title={current?.name ?? ''} onClose={() => setClient(null)}>
+        {current ? (
+          <>
+            <Info name={t('billing.balance')} value={zl(current.balance)} />
+            <Card title={t('billing.statement')} list>
+              <Charges items={current.items} manage />
+            </Card>
+          </>
+        ) : null}
+      </Sheet>
     </>
   );
 }

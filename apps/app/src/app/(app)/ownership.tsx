@@ -24,7 +24,7 @@ export default function OwnershipScreen() {
   const query = useApi<Data>('/v1/ownership');
   return (
     <Page title={t('nav.ownership')}>
-      <Chips items={options('own.tab', ['leases', 'breeding', 'sales', 'transfers'])} value={tab} onChange={setTab} />
+      <Chips tabs items={options('own.tab', ['leases', 'breeding', 'sales', 'transfers'])} value={tab} onChange={setTab} />
       <Load query={query}>
         {(d) => (
           <>

@@ -34,7 +34,7 @@ export default function VisitsScreen() {
       <Load query={query}>
         {(d) => (
           <>
-            <Chips items={options('visits.tab', d.providing.length ? ['visits', 'clients', 'offer'] : ['visits', 'book', 'offer'])} value={tab} onChange={setTab} />
+            <Chips tabs items={options('visits.tab', d.providing.length ? ['visits', 'clients', 'offer'] : ['visits', 'book', 'offer'])} value={tab} onChange={setTab} />
             {tab === 'visits' ? <Visits d={d} /> : null}
             {tab === 'book' ? <Book d={d} /> : null}
             {tab === 'clients' ? <Clients d={d} /> : null}

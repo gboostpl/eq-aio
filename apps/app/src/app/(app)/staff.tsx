@@ -1,14 +1,16 @@
 import { handoverSchema, leaveSchema, shiftSchema, shiftTemplateSchema, staffSchema, weekdays, workLogSchema } from '@eq/contracts';
 import { t } from '@eq/i18n';
-import { spacing } from '@eq/ui';
-import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { radius, spacing } from '@eq/ui';
+import { Redirect } from 'expo-router';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, type FieldSpec } from '../../components/kit';
-import { dateTime, dayLabel, today } from '../../components/money';
-import { Card, Text } from '../../components/ui';
+import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Stats, type FieldSpec } from '../../components/kit';
+import { dateTime, dayLabel, shiftDate, today } from '../../components/money';
+import { Button, Card, IconButton, Sheet, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { useAppContext } from '../../lib/context';
+import { useLayout } from '../../lib/layout';
+import { useTheme } from '../../lib/theme';
 
 type Data = {
   manage: boolean;
@@ -34,8 +36,8 @@ function OrgStaff({ id }: { id: string }) {
   const [tab, setTab] = useState('schedule');
   const data = useApi<Data>(`/v1/orgs/${id}/staff`);
   return (
-    <Page title={t('nav.staff')}>
-      <Chips items={options('staff', ['schedule', 'people', 'leaves', 'hours', 'handover'])} value={tab} onChange={setTab} />
+    <Page title={t('nav.staff')} width="wide">
+      <Chips tabs items={options('staff', ['schedule', 'people', 'leaves', 'hours', 'handover'])} value={tab} onChange={setTab} />
       <Load query={data}>{(d) => <Tab id={id} tab={tab} d={d} />}</Load>
     </Page>
   );
@@ -50,27 +52,17 @@ function Tab({ id, tab, d }: { id: string; tab: string; d: Data }) {
   ];
   const days: FieldSpec = { name: 'days', label: t('staff.days'), type: 'multi', options: options('enum.weekday', weekdays) };
 
-  if (tab === 'schedule') {
-    const dates = [...new Set(d.shifts.map((s) => s.date))];
-    return (
-      <>
-        <Card>
-          <Info name={t('staff.unassigned')} value={d.unassigned} />
-          <Info name={t('staff.overdue')} value={d.overdue} />
-          <Info name={t('staff.uncovered')} value={d.uncovered.length ? d.uncovered.map(dayLabel).join(', ') : '0'} />
-          <ActionButton title={t('nav.tasks')} run={async () => router.push('/tasks')} />
-        </Card>
-        {d.manage ? (
+  if (tab === 'schedule') return <Schedule d={d} base={base} forms={
+        d.manage ? (
           <Row>
-            <View style={{ gap: spacing.sm, flex: 1 }}>
-              <Expander title={t('staff.addShift')}>
+              <Expander title={t('staff.addShift')} icon="add" variant="primary">
                 {(close) => (
                   <Card>
                     <Form raw schema={shiftSchema} initial={{ date: today(), startTime: '07:00', endTime: '15:00' }} fields={[worker, { name: 'date', label: t('tasks.date') }, ...time]} submitLabel={t('staff.addShift')} submit={(v) => api('POST', `${base}/shifts`, v)} onDone={close} />
                   </Card>
                 )}
               </Expander>
-              <Expander title={t('staff.template')}>
+              <Expander title={t('staff.template')} icon="repeat-outline">
                 {(close) => (
                   <Card>
                     <Form raw schema={shiftTemplateSchema} initial={{ startTime: '07:00', endTime: '15:00', weeks: 4 }} fields={[{ name: 'name', label: t('staff.templateName') }, worker, days, ...time, { name: 'weeks', label: t('staff.weeks'), type: 'number' }]} submitLabel={t('common.add')} submit={(v) => api('POST', `${base}/shift-templates`, v)} onDone={close} />
@@ -82,22 +74,9 @@ function Tab({ id, tab, d }: { id: string; tab: string; d: Data }) {
                   </Card>
                 )}
               </Expander>
-            </View>
           </Row>
-        ) : null}
-        {dates.length === 0 ? <Empty text={t('staff.noShifts')} /> : null}
-        {dates.map((date) => (
-          <Card key={date} title={dayLabel(date)}>
-            {d.shifts.filter((s) => s.date === date).map((s) => (
-              <Item key={s.id} title={`${s.startTime}–${s.endTime}  ${s.name}`} subtitle={s.note} badge={s.absent ? t('staff.absent') : null}>
-                {d.manage ? <ActionButton title={t('common.remove')} confirm run={() => api('DELETE', `${base}/shifts/${s.id}`)} /> : null}
-              </Item>
-            ))}
-          </Card>
-        ))}
-      </>
-    );
-  }
+        ) : null
+  } />;
   if (tab === 'people') {
     return (
       <Card>
@@ -193,6 +172,83 @@ function Decide({ leaveId, people }: { leaveId: string; people: Data['people'] }
         <ActionButton title={t('staff.accept')} variant="primary" run={() => decide(true)} />
         <ActionButton title={t('staff.reject')} run={() => decide(false)} />
       </Row>
+    </>
+  );
+}
+
+/** Grafik tygodnia: osoby w wierszach, dni w kolumnach; na telefonie lista dni. */
+function Schedule({ d, base, forms }: { d: Data; base: string; forms: ReactNode }) {
+  const { columns } = useLayout();
+  const { colors } = useTheme();
+  const [start, setStart] = useState(today);
+  const [open, setOpen] = useState<string | null>(null);
+  const dates = Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
+  const current = d.shifts.find((s) => s.id === open);
+  const people = d.people.filter((p) => d.shifts.some((s) => s.name === p.name) || p.role !== 'CLIENT');
+  const chip = (s: Data['shifts'][number], withName?: boolean) => (
+    <Button key={s.id} block compact variant="secondary" title={`${withName ? `${s.name} · ` : ''}${s.startTime}–${s.endTime}${s.absent ? ` · ${t('staff.absent')}` : ''}`} onPress={() => setOpen(s.id)} />
+  );
+  return (
+    <>
+      <Stats
+        items={[
+          { label: t('staff.unassigned'), value: String(d.unassigned), href: '/tasks', tone: d.unassigned ? 'danger' : undefined },
+          { label: t('staff.overdue'), value: String(d.overdue), href: '/tasks', tone: d.overdue ? 'danger' : undefined },
+          { label: t('staff.uncovered'), value: String(d.uncovered.length), detail: d.uncovered.slice(0, 3).map(dayLabel).join(', ') },
+        ]}
+      />
+      <Row>
+        <IconButton icon="chevron-back" label={t('common.previous')} onPress={() => setStart(shiftDate(start, -7))} />
+        <Button compact variant="secondary" title={t('common.today')} onPress={() => setStart(today())} />
+        <IconButton icon="chevron-forward" label={t('common.next')} onPress={() => setStart(shiftDate(start, 7))} />
+        <View style={{ flexGrow: 1 }} />
+        {forms}
+      </Row>
+      {columns ? (
+        <View style={{ borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, backgroundColor: colors.surface, overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row', backgroundColor: colors.subtle }}>
+            <View style={{ width: 160, padding: spacing.sm }} />
+            {dates.map((date) => (
+              <View key={date} style={{ flex: 1, minWidth: 0, padding: spacing.sm }}>
+                <Text variant="label" numberOfLines={1}>{dayLabel(date)}</Text>
+              </View>
+            ))}
+          </View>
+          {people.map((p) => (
+            <View key={p.userId} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: colors.border, minHeight: 56 }}>
+              <View style={{ width: 160, padding: spacing.sm }}>
+                <Text variant="strong" numberOfLines={1}>{p.name}</Text>
+                <Text variant="caption" muted numberOfLines={1}>{p.position ?? label('enum.role', p.role)}</Text>
+              </View>
+              {dates.map((date) => (
+                <View key={date} style={{ flex: 1, minWidth: 0, padding: 4, gap: 4 }}>
+                  {d.shifts.filter((s) => s.date === date && s.name === p.name).map((s) => chip(s))}
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      ) : (
+        dates.map((date) => {
+          const shifts = d.shifts.filter((s) => s.date === date);
+          return shifts.length ? (
+            <Card key={date} title={dayLabel(date)}>
+              {shifts.map((s) => chip(s, true))}
+            </Card>
+          ) : null;
+        })
+      )}
+      {!d.shifts.some((s) => dates.includes(s.date)) ? <Empty text={t('staff.noShifts')} /> : null}
+      <Sheet open={Boolean(current)} title={current?.name ?? ''} onClose={() => setOpen(null)}>
+        {current ? (
+          <>
+            <Info name={t('tasks.date')} value={dayLabel(current.date)} />
+            <Info name={t('calendar.hours')} value={`${current.startTime}–${current.endTime}`} />
+            <Info name={t('tasks.note')} value={current.note} />
+            {d.manage ? <ActionButton title={t('common.remove')} confirm run={() => api('DELETE', `${base}/shifts/${current.id}`).then(() => setOpen(null))} /> : null}
+          </>
+        ) : null}
+      </Sheet>
     </>
   );
 }

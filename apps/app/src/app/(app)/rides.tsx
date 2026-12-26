@@ -54,7 +54,7 @@ export default function RidesScreen() {
   if (draft && draft.userId === userId) return <Active contacts={query.data?.contacts ?? []} shares={query.data?.shares ?? []} />;
   return (
     <Page title={t('nav.rides')}>
-      <Chips items={options('ride.tab', ['ride', 'history', 'plans', 'safety'])} value={tab} onChange={setTab} />
+      <Chips tabs items={options('ride.tab', ['ride', 'history', 'plans', 'safety'])} value={tab} onChange={setTab} />
       <Load query={query}>
         {(d) => (
           <>

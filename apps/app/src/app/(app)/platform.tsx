@@ -28,7 +28,7 @@ export default function PlatformScreen() {
   const [tab, setTab] = useState<string>('overview');
   return (
     <Page title={t('platform.title')}>
-      <Chips items={options('platform.tab', tabs)} value={tab} onChange={setTab} />
+      <Chips tabs items={options('platform.tab', tabs)} value={tab} onChange={setTab} />
       {tab === 'overview' ? <Overview /> : null}
       {tab === 'customers' ? <Customers /> : null}
       {tab === 'licences' ? <Licences /> : null}
