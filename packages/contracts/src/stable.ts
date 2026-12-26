@@ -84,6 +84,7 @@ export const waitlistSchema = z.object({
   status: z.enum(['WAITING', 'OFFERED', 'ACCEPTED', 'CANCELLED']).default('WAITING'),
 });
 export const catalogSchema = z.object({
+  minutes: zOptInt(5, 720).transform((v) => v ?? undefined),
   name: zText(100),
   description: zOptText(2000),
   price: zOptPrice,

@@ -149,6 +149,38 @@ export async function calendarItems(userId: string, filters: Filters): Promise<C
     });
   }
 
+  // Zaplanowane treningi z dziennika (wizyty i zajęcia są już rezerwacjami).
+  const sessions = await db.trainingSession.findMany({
+    where: {
+      status: 'PLANNED',
+      date: { gte: filters.from, lte: filters.to },
+      time: { not: null },
+      OR: [{ riderId: userId }, { trainerId: userId }, { horseId: { in: horseIds.filter((id) => access.get(id)?.read.has('TRAINING')) } }],
+    },
+    take: 500,
+  });
+  for (const s of sessions) {
+    const start = toUtc(`${s.date} ${s.time}`);
+    items.push({
+      id: s.id,
+      source: 'EVENT',
+      title: s.plan ?? 'Trening',
+      start: start.toISOString(),
+      end: new Date(start.getTime() + s.minutes * 60_000).toISOString(),
+      status: 'HORSE',
+      organizationName: null,
+      organizationId: null,
+      resourceIds: [],
+      resources: [],
+      horses: s.horseId ? [horseName(s.horseId) ?? ''] : [],
+      horseIds: s.horseId ? [s.horseId] : [],
+      userIds: [s.riderId, ...(s.trainerId ? [s.trainerId] : [])],
+      href: '/training',
+      mine: s.riderId === userId || s.trainerId === userId,
+      masked: false,
+    });
+  }
+
   const events = await db.calendarEvent.findMany({
     where: {
       ...overlap,

@@ -255,6 +255,8 @@ model Document {
   threadId       String?
   assetId        String?
   expenseId      String?
+  sessionId      String?
+  appointmentId  String?
 
   @@index([horseId])
 }
@@ -522,6 +524,7 @@ model ServiceType {
   name           String
   description    String?
   priceGrosze    Int?
+  minutes        Int     @default(60)
   active         Boolean @default(true)
 
   @@index([organizationId])
@@ -1365,4 +1368,106 @@ model LessonRequest {
   createdAt      DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([organizationId, handled])
+}
+
+// ---- Profesjonaliści i treningi (E08). Praktyka = organizacja TRAINING / PRACTICE.
+
+model ProProfile {
+  userId          String   @id
+  kinds           String[]
+  headline        String?
+  bio             String?
+  disciplines     String?
+  areas           String?
+}
+
+// Para koń–jeździec. Nie daje dostępu do kartoteki konia.
+model Pair {
+  id          String   @id @default(cuid())
+  horseId     String
+  riderId     String
+  trainerId   String?
+  discipline  String?
+  level       String?
+  goals       String?
+  plan        String?
+  notes       String?
+  status      String   @default("PENDING") // PENDING (czeka na właściciela konia) | ACTIVE | ENDED
+  createdById String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([riderId])
+  @@index([trainerId])
+  @@index([horseId])
+}
+
+// Jeden model na plan i dziennik: PLANNED → DONE / SKIPPED.
+model TrainingSession {
+  id           String   @id @default(cuid())
+  horseId      String?
+  riderId      String
+  trainerId    String?
+  pairId       String?
+  date         String
+  time         String?
+  minutes      Int      @default(45)
+  type         String
+  place        String?
+  plan         String?
+  done         String?
+  intensity    Int? // subiektywna 1–5
+  observations String?
+  note         String?
+  status       String   @default("DONE") // PLANNED | DONE | SKIPPED
+  createdById  String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([horseId, date])
+  @@index([riderId, date])
+  @@index([trainerId, date])
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String // jeździec
+  horseId     String?
+  title       String
+  kind        String   @default("SHORT") // SHORT | LONG | COMPETITION
+  targetDate  String?
+  status      String   @default("OPEN") // OPEN | DONE
+  createdById String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+}
+
+// Trening lub wizyta: wniosek → propozycja → akceptacja → wykonanie → raport → rozliczenie.
+model Appointment {
+  id              String    @id @default(cuid())
+  organizationId  String // praktyka świadcząca
+  providerId      String
+  clientId        String
+  horseId         String?
+  serviceTypeId   String
+  title           String
+  kind            String // TRAINING | VISIT
+  category        String // kategoria kosztu u klienta
+  status          String // REQUESTED | PROPOSED | ACCEPTED | DONE | CANCELLED | REJECTED
+  startsAt        DateTime? @db.Timestamptz(3)
+  minutes         Int
+  place           String?
+  note            String?
+  priceGrosze     Int?
+  travelGrosze    Int       @default(0)
+  bookingId       String?
+  hostOrgId       String? // stajnia organizująca dzień wizyt
+  shareRead       String[] // co klient udostępnia na czas usługi
+  report          String?
+  recommendations String?
+  followUpOn      String?
+  createdById     String
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([providerId, startsAt])
+  @@index([clientId])
 }

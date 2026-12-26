@@ -9,7 +9,7 @@ import { ActionButton, Expander, Form, Info, label, Row } from './kit';
 import { categoryField } from './category-field';
 import { Card } from './ui';
 
-export async function upload(path: string, source: 'file' | 'image' | 'camera', fields: Record<string, string> = {}) {
+export async function upload(path: string, source: 'file' | 'image' | 'camera' | 'media', fields: Record<string, string> = {}) {
   const file = await pickFile(source);
   if (!file) return false;
   const form = new FormData();

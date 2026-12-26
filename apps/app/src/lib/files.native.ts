@@ -13,7 +13,7 @@ const fromUri = (uri: string, name: string): PickedFile => ({
   part: new File(uri) as unknown as Blob,
 });
 
-export async function pickFile(source: 'file' | 'image' | 'camera'): Promise<PickedFile | null> {
+export async function pickFile(source: 'file' | 'image' | 'camera' | 'media'): Promise<PickedFile | null> {
   if (source === 'file') {
     const result = await DocumentPicker.getDocumentAsync({
       type: ['image/*', 'application/pdf'],
@@ -28,7 +28,7 @@ export async function pickFile(source: 'file' | 'image' | 'camera'): Promise<Pic
   }
   const launch =
     source === 'camera' ? ImagePicker.launchCameraAsync : ImagePicker.launchImageLibraryAsync;
-  const result = await launch({ mediaTypes: ['images'], quality: 0.7 });
+  const result = await launch({ mediaTypes: source === 'media' ? ['images', 'videos'] : ['images'], quality: 0.7 });
   const asset = result.assets?.[0];
   return asset ? fromUri(asset.uri, asset.fileName ?? 'zdjecie.jpg') : null;
 }

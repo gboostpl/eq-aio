@@ -25,6 +25,8 @@ const registry: Module[] = [
   { href: '/calendar', label: 'nav.calendar', visible: () => true },
   { href: '/bookings', label: 'nav.bookings', visible: () => true },
   { href: '/resources', label: 'nav.resources', visible: (m) => can(m, 'bookings.manage') || m?.role === 'TRAINER' },
+  { href: '/training', label: 'nav.training', visible: () => true },
+  { href: '/visits', label: 'nav.visits', visible: () => true },
   { href: '/school', label: 'nav.school', visible: (m) => m !== null },
   { href: '/stable', label: 'nav.stable', visible: (m) => can(m, 'horses.view') },
   { href: '/services', label: 'nav.services', visible: (m) => !m || can(m, 'stable.manage') },

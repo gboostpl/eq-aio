@@ -1,8 +1,20 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **7/15**
-- Ostatni etap: **E07 / P07 — szkółka jeździecka**
-- Etapy do końca: **8**
+- Etapy ukończone: **8/15**
+- Ostatni etap: **E08 / P08 — trenerzy, treningi i specjaliści**
+- Etapy do końca: **7**
+
+## E08 — co działa
+
+- Dziennik i plan w jednym rekordzie: szybki wpis, zadania od trenera, potwierdzanie, cykle tygodniowe, zdjęcia i filmy, cele, statystyki, „kto trenował danego dnia”, widok w kalendarzu.
+- Pary koń–jeździec z trenerem, programem i celami; para nie daje dostępu do kartoteki.
+- Trener i specjalista bez stajni (praktyka): profil, usługi, klienci (kod praktyki), pakiety i cenniki indywidualne z modułów E06/E07.
+- Wizyta: prośba → propozycja → akceptacja (rezerwacja) → raport → należność → termin kontrolny w kartotece; dzień wizyt w stajni.
+- Czasowe udostępnienie wybranych części kartoteki (30 dni po wizycie), cofalne w „Dostęp”.
+
+Kontrole (26.12.2026): migracja, `typecheck`, `build` OK, `pnpm smoke` (E01–E08) 56/56, przeklikane: dziennik, statystyki, profil.
+
+Ograniczenia: klient łączy się z praktyką kodem; dojazd to jedna kwota; zmiana dostępności wykonawcy odbywa się w „Zasobach”; pliki wideo do 50 MB na dysku serwera; wysyłanie filmów nie sprawdzone na telefonie.
 
 ## E07 — co działa
 

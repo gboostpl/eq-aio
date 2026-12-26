@@ -5,6 +5,7 @@ import {
 } from '@eq/contracts';
 import type { FastifyInstance } from 'fastify';
 import { db } from '../db';
+import { canSeeSession } from '../lib/training';
 import {
   audit,
   canSeeRecord,
@@ -45,6 +46,15 @@ export async function canReadDocument(userId: string, doc: Doc) {
   }
   if (doc.expenseId) {
     return (await db.personalExpense.count({ where: { id: doc.expenseId, memberIds: { has: userId } } })) > 0;
+  }
+  if (doc.sessionId) {
+    const session = await db.trainingSession.findUnique({ where: { id: doc.sessionId } });
+    return Boolean(session && (await canSeeSession(userId, session)));
+  }
+  if (doc.appointmentId) {
+    return (
+      (await db.appointment.count({ where: { id: doc.appointmentId, OR: [{ clientId: userId }, { providerId: userId }] } })) > 0
+    );
   }
   if (!doc.horseId) return false;
   const access = await horseAccess(userId, doc.horseId);

@@ -1,3 +1,4 @@
+import type { z } from 'zod';
 import {
   absenceSchema,
   assignBoxSchema,
@@ -286,6 +287,11 @@ export function stableRoutes(app: FastifyInstance) {
     ['services', 'serviceType', undefined],
   ] as const) {
     const table = db[model] as typeof db.serviceType;
+    // Czas trwania ma tylko usługa, pakiet pensjonatowy nie.
+    const fields = (body: z.output<typeof catalogSchema>) => {
+      const { minutes, ...data } = price(body);
+      return segment === 'services' ? { ...data, minutes } : data;
+    };
     route(app, 'GET', `/v1/orgs/:id/${segment}`, {}, async ({ user, params }): Promise<CatalogItem[]> => {
       await requireOrg(user.id, params.id!, readers);
       const rows = await table.findMany({ where: { organizationId: params.id }, orderBy: { name: 'asc' } });
@@ -293,13 +299,13 @@ export function stableRoutes(app: FastifyInstance) {
     });
     route(app, 'POST', `/v1/orgs/:id/${segment}`, { body: catalogSchema }, async ({ user, params, body }) => {
       await requireOrg(user.id, params.id!, 'stable.manage');
-      await table.create({ data: { ...price(body), organizationId: params.id! } });
+      await table.create({ data: { ...fields(body), organizationId: params.id! } });
     });
     route(app, 'PUT', `/v1/orgs/:id/${segment}/:itemId`, { body: catalogSchema }, async ({ user, params, body }) => {
       await requireOrg(user.id, params.id!, 'stable.manage');
       const { count } = await table.updateMany({
         where: { id: params.itemId, organizationId: params.id },
-        data: price(body),
+        data: fields(body),
       });
       if (!count) throw notFound();
     });

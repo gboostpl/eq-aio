@@ -134,8 +134,8 @@ export const documentMetaSchema = z.object({
   organizationId: zId.nullish(),
 });
 
-export const uploadMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] as const;
-export const uploadMaxBytes = 10 * 1024 * 1024;
+export const uploadMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'video/mp4', 'video/quicktime'] as const;
+export const uploadMaxBytes = 50 * 1024 * 1024;
 
 // ---- odpowiedzi API
 

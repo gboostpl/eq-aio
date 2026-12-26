@@ -44,5 +44,10 @@ export function sniffMime(data: Buffer): string | null {
   if (data.toString('latin1', 0, 4) === 'RIFF' && data.toString('latin1', 8, 12) === 'WEBP')
     return 'image/webp';
   if (data.toString('latin1', 0, 5) === '%PDF-') return 'application/pdf';
+  if (data.toString('latin1', 4, 8) === 'ftyp') {
+    const brand = data.toString('latin1', 8, 12);
+    if (brand === 'qt  ') return 'video/quicktime';
+    if (/^(isom|iso2|mp41|mp42|avc1|M4V |3gp)/.test(brand)) return 'video/mp4';
+  }
   return null;
 }
