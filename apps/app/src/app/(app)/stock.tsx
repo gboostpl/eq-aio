@@ -209,7 +209,7 @@ function Moves({ base }: { base: string }) {
   return (
     <Load query={moves}>
       {(rows) => (
-        <Card>
+        <Card list>
           {rows.length === 0 ? <Empty text={t('stock.noMoves')} /> : null}
           {rows.map((m) => (
             <Item
@@ -338,7 +338,7 @@ function Purchases({ base, suppliers, products, warehouses }: { base: string; su
       </Expander>
       <Load query={purchases}>
         {(rows) => (
-          <Card>
+          <Card list>
             {rows.length === 0 ? <Empty text={t('stock.noOrders')} /> : null}
             {rows.map((o) => (
               <Item

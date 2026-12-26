@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authClient, sessionRequestInit } from './auth-client';
 import { API_URL } from './config';
 import { AppError } from './errors';
+import { cacheDrop, cacheGet, cachePut, setOffline } from './offline';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
@@ -22,12 +23,18 @@ export async function api<T>(method: Method, path: string, body?: unknown): Prom
       body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     });
   } catch {
-    throw new AppError(t('error.network'));
+    setOffline(true);
+    const cached = method === 'GET' ? await cacheGet<T>(path) : null;
+    if (cached !== null) return cached;
+    throw new AppError(t('error.network'), 'NETWORK');
   }
+  setOffline(false);
+  // Cofnięty dostęp usuwa kopię offline.
+  if (method === 'GET' && (response.status === 403 || response.status === 404)) await cacheDrop(path);
   if (response.status === 401) {
     // Sesja unieważniona po stronie serwera – odśwież stan, aby wrócić do logowania.
     void authClient.getSession({ query: { disableCookieCache: true } });
-    throw new AppError(t('error.sessionExpired'));
+    throw new AppError(t('error.sessionExpired'), 'SESSION');
   }
   const data = (await response.json().catch(() => null)) as
     | (T & { code?: string; fields?: Record<string, string> })
@@ -38,6 +45,7 @@ export async function api<T>(method: Method, path: string, body?: unknown): Prom
     if (field && isMessageKey(field)) throw new AppError(t(field), data?.code, data?.fields);
     throw new AppError(isMessageKey(key) ? t(key) : t('error.generic'), data?.code);
   }
+  if (method === 'GET') await cachePut(path, data);
   return data;
 }
 

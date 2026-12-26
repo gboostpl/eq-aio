@@ -22,6 +22,24 @@ pnpm dev
 
 `pnpm bootstrap` tworzy `.env` z losowym sekretem, instaluje zależności, uruchamia Postgres (port 5433) i Mailpit, generuje klienta Prisma i wykonuje migracje. Zmienne opisuje [.env.example](.env.example).
 
+## Podgląd z danymi demonstracyjnymi
+
+Gdy działa `pnpm dev`, w drugim terminalu:
+
+```bash
+pnpm demo
+```
+
+Skrypt działa tylko przeciw `localhost` i tworzy zmyślone osoby, stajnię i konie. Hasło wszystkich kont: `demo-haslo-1`.
+
+| Konto | Co obejrzeć |
+|---|---|
+| `anna@demo.test` | ośrodek (po zalogowaniu wybierz „Stajnia Pod Lipami (demo)” w menu): Start, Zadania, Konie, Pensjonat, Magazyn, Karta awaryjna |
+| `julia@demo.test` | właściciel koni: terminy, karta konia, budżet, wiadomości |
+| `marek@demo.test` | pracownik stajni (najlepiej w wąskim oknie jak telefon) |
+
+Widok telefonu: otwórz narzędzia przeglądarki i włącz tryb urządzenia albo po prostu zwęź okno.
+
 ## Komendy
 
 | Komenda | Co robi |
@@ -47,7 +65,7 @@ npx eas-cli login
 npx eas-cli init
 ```
 
-`init` wyświetli identyfikator projektu; dopisz go w `app.config.ts` jako `extra: { eas: { projectId: '…' } }`.
+`init` wyświetli identyfikator projektu; ustaw go jako zmienną `EAS_PROJECT_ID` (także w środowiskach EAS). Bez niego push pozostaje wyłączony.
 
 ```bash
 npx eas-cli build --profile development --platform android

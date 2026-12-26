@@ -1,16 +1,19 @@
 import { t } from '@eq/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Stack } from 'expo-router';
+import { router, Stack, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorState, Loading } from '../components/ui';
 import { authClient } from '../lib/auth-client';
+import { setOfflineUser } from '../lib/offline';
+import { listenPushLinks } from '../lib/push';
 import { ThemeProvider, useTheme } from '../lib/theme';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1 }, mutations: { retry: false } },
+  // networkMode: o braku sieci decyduje nasza warstwa offline, nie przeglądarka.
+  defaultOptions: { queries: { retry: 1, networkMode: 'always' }, mutations: { retry: false, networkMode: 'always' } },
 });
 
 function Navigation() {
@@ -27,6 +30,10 @@ function Navigation() {
     // Dane jednego użytkownika nie mogą zostać w cache po wylogowaniu.
     if (checked && !userId) queryClient.removeQueries({ queryKey: ['api'] });
   }, [checked, userId]);
+
+  useEffect(() => listenPushLinks((link) => router.push(link as Href)), []);
+
+  if (checked) void setOfflineUser(userId ?? null);
 
   if (!checked) return <Loading />;
   if (error && !session) {
@@ -51,6 +58,8 @@ function Navigation() {
         <Stack.Screen name="book/[code]" />
         <Stack.Screen name="live/[token]" />
         <Stack.Screen name="sale/[token]" />
+        <Stack.Screen name="legal/[doc]" />
+        <Stack.Screen name="account-deletion" />
         <Stack.Screen name="+not-found" />
       </Stack>
     </>

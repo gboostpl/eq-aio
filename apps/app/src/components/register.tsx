@@ -58,7 +58,7 @@ export function Register<R extends RegisterRow>({
           )}
         </Expander>
       ) : null}
-      <Card>
+      <Card list>
         {rows.length === 0 ? <Empty text={empty} /> : null}
         {rows.map((row) => (
           <Item key={row.id} title={title(row)} subtitle={subtitle?.(row)} badge={badge?.(row)}>

@@ -38,7 +38,7 @@ export default function Horse() {
         ];
         return (
           <Page title={data.name} back>
-            <Chips items={options('horse.tab', tabs)} value={tab} onChange={setTab} />
+            <Chips scroll items={options('horse.tab', tabs)} value={tab} onChange={setTab} />
             {tab === 'profile' ? <HorseProfile horse={data} /> : null}
             {tab === 'stay'
               ? stays.data?.map((s) => <StayCard key={s.id} stayId={s.id} isOwner={data.isOwner} />)

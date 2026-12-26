@@ -84,6 +84,21 @@ model Profile {
   phone          String?
   emergencyName  String?
   emergencyPhone String?
+  // Powiadomienia: kanały i godziny ciszy (czas obiektu).
+  emailNotifications Boolean @default(true)
+  pushNotifications  Boolean @default(true)
+  quietFrom          String?
+  quietTo            String?
+}
+
+model PushToken {
+  token     String   @id
+  userId    String
+  // Push trafia tylko na urządzenie z żywą sesją (wylogowanie i unieważnienie wyłączają).
+  sessionId String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
 }
 
 model Organization {
@@ -627,6 +642,7 @@ model Notification {
   createdAt     DateTime  @default(now()) @db.Timestamptz(3)
   readAt        DateTime? @db.Timestamptz(3)
   emailStatus   String // PENDING | SENT | SKIPPED | FAILED
+  pushStatus    String    @default("SKIPPED")
   attempts      Int       @default(0)
   nextAttemptAt DateTime  @default(now()) @db.Timestamptz(3)
   dedupeKey     String    @unique

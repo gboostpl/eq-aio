@@ -3,6 +3,7 @@ import { t } from '@eq/i18n';
 import { spacing } from '@eq/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { View } from 'react-native';
+import { AccountData, NotificationPreferences } from '../../components/account-cards';
 import { FormField, SubmitRow, useZodForm } from '../../components/form';
 import { Button, Card, Notice, Screen, Text } from '../../components/ui';
 import { authClient } from '../../lib/auth-client';
@@ -51,6 +52,8 @@ export default function Settings() {
         </View>
       </Card>
 
+      <NotificationPreferences />
+
       <Card title={t('settings.password')}>
         <FormField
           control={password.form.control}
@@ -87,6 +90,8 @@ export default function Settings() {
           error={revoke.error}
         />
       </Card>
+
+      <AccountData />
 
       {logout.error ? <Notice tone="error">{logout.error.message}</Notice> : null}
       <Button

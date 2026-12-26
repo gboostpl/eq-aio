@@ -347,6 +347,7 @@ export function messageRoutes(app: FastifyInstance) {
       read: Boolean(n.readAt),
       createdAt: n.createdAt.toISOString(),
       emailStatus: n.emailStatus,
+      pushStatus: n.pushStatus,
     }));
   });
 

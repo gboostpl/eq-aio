@@ -43,6 +43,10 @@ const schema = z
     STRIPE_ALLOW_LIVE: z.stringbool().default(false),
     // Zakupy w sklepach: sekret nagłówka webhooka RevenueCat.
     REVENUECAT_WEBHOOK_AUTH: optional,
+    // Push przez usługę Expo (APNs/FCM skonfigurowane w EAS). Domyślnie wyłączone.
+    PUSH_ENABLED: z.stringbool().default(false),
+    PUSH_API_URL: z.string().default('https://exp.host/--/api/v2/push/send'),
+    SUPPORT_EMAIL: optional,
     // AI (opcjonalne). Bez klucza aplikacja działa, a funkcje AI zgłaszają niedostępność.
     ANTHROPIC_API_KEY: optional,
     AI_MODEL_FAST: z.string().default('claude-haiku-5-5'),

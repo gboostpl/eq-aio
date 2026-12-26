@@ -17,10 +17,15 @@ const config: ExpoConfig = {
     package: APP_ID,
     adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#2F5D46' },
   },
+  // Identyfikator projektu EAS (po `eas init`) – bez niego push pozostaje wyłączony.
+  ...(process.env.EAS_PROJECT_ID ? { extra: { eas: { projectId: process.env.EAS_PROJECT_ID } } } : {}),
   web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
   plugins: [
     'expo-router',
     'expo-secure-store',
+    'expo-font',
+    'expo-notifications',
+    ['expo-splash-screen', { image: './assets/adaptive-icon.png', imageWidth: 200, backgroundColor: '#2F5D46', dark: { backgroundColor: '#101511' } }],
     '@maplibre/maplibre-react-native',
     [
       'expo-audio',

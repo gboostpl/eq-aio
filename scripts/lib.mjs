@@ -24,9 +24,9 @@ export async function mailLink(email, subject) {
  * Nowe potwierdzone konto. Zwraca klienta: call(method, path, body) → { status, data }.
  * Osobny adres IP nie jest potrzebny: skrypt czeka, gdy zadziała rate limit rejestracji.
  */
-export async function account(name) {
-  const email = `${name.toLowerCase()}-${run}@example.test`;
-  const password = 'smoke-password-1';
+export async function account(name, fixed = {}) {
+  const email = fixed.email ?? `${name.toLowerCase()}-${run}@example.test`;
+  const password = fixed.password ?? 'smoke-password-1';
   const post = (path, body) =>
     fetch(`${API}/v1/auth${path}`, {
       method: 'POST',

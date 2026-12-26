@@ -105,7 +105,7 @@ export async function buildApp() {
     }
   });
 
-  app.get('/v1/config', async (): Promise<PublicConfig> => ({ emailEnabled, devInboxUrl }));
+  app.get('/v1/config', async (): Promise<PublicConfig> => ({ emailEnabled, devInboxUrl, supportEmail: env.SUPPORT_EMAIL ?? null }));
 
   app.setErrorHandler(errorHandler);
   // Rejestracja w korzeniu, aby załączniki działały we wszystkich modułach.

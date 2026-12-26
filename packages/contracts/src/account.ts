@@ -28,7 +28,18 @@ export const profileSchema = z.object({ name });
 export const publicConfigSchema = z.object({
   emailEnabled: z.boolean(),
   devInboxUrl: z.string().nullable(),
+  supportEmail: z.string().nullable(),
 });
+
+const quietTime = z.string().trim().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'validation.time').or(z.literal('')).nullish().transform((v) => v || null);
+export const preferencesSchema = z.object({
+  emailNotifications: z.boolean(),
+  pushNotifications: z.boolean(),
+  quietFrom: quietTime,
+  quietTo: quietTime,
+});
+export type Preferences = z.infer<typeof preferencesSchema>;
+export const pushTokenSchema = z.object({ token: z.string().max(200).regex(/^Expo(nent)?PushToken\[.+\]$/) });
 export type PublicConfig = z.infer<typeof publicConfigSchema>;
 
 export const meSchema = z.object({

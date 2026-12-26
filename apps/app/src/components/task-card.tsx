@@ -4,10 +4,12 @@ import { spacing } from '@eq/ui';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { api } from '../lib/api';
+import { AppError } from '../lib/errors';
+import { enqueue, useOffline } from '../lib/offline';
 import { hasCamera, openFile } from '../lib/files';
 import { upload } from './horse-profile';
 import { ActionButton, Chips, Expander, Form, label, options, Row } from './kit';
-import { dateTime } from './money';
+import { dateTime, plDate } from './money';
 import { Card, Text } from './ui';
 
 /** Zadanie w widoku mobilnym: potwierdzenie jednym dotknięciem, reszta pod „Więcej”. */
@@ -22,13 +24,24 @@ export function TaskCard({
   manage: boolean;
   members: Member[];
 }) {
-  const execute = (body: object) =>
-    api('POST', `/v1/tasks/${task.id}/execute`, { planVersion: task.planVersion, ...body });
-  const open = task.status === 'OPEN';
+  const execute = async (input: object) => {
+    const path = `/v1/tasks/${task.id}/execute`;
+    const body = { planVersion: task.planVersion, ...input };
+    try {
+      await api('POST', path, body);
+    } catch (error) {
+      // Bez sieci potwierdzenie czeka na urządzeniu; serwer przyjmie je tylko raz.
+      if (!(error instanceof AppError && error.code === 'NETWORK')) throw error;
+      await enqueue({ path, body, taskId: task.id, title: task.title });
+    }
+  };
+  const queued = useOffline().queue.some((q) => q.taskId === task.id && !q.error);
+  const open = task.status === 'OPEN' && !queued;
   const flags = [
     task.overdue ? t('tasks.overdue') : null,
     task.priority === 'HIGH' || task.priority === 'CRITICAL' ? label('enum.priority', task.priority) : null,
-    open ? null : label('enum.taskStatus', task.status),
+    queued ? t('offline.queued') : null,
+    task.status === 'OPEN' ? null : label('enum.taskStatus', task.status),
   ].filter(Boolean);
 
   return (
@@ -36,7 +49,7 @@ export function TaskCard({
       <View style={{ gap: spacing.xs }}>
         <Text variant="heading">{`${task.time}  ${task.title}`}</Text>
         <Text muted>
-          {[task.horseName, task.boxName && `${t('boxes.box')} ${task.boxName}`, task.assigneeName, task.date]
+          {[task.horseName, task.boxName && `${t('boxes.box')} ${task.boxName}`, task.assigneeName, plDate(task.date)]
             .filter(Boolean)
             .join(' · ')}
         </Text>

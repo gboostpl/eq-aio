@@ -1,4 +1,4 @@
-import { careItemSchema, type CareCard, type CareItemInfo, type CarePlanInfo } from '@eq/contracts';
+import { careItemSchema, type CareCard, type EmergencySheet, type CareItemInfo, type CarePlanInfo } from '@eq/contracts';
 import type { FastifyInstance } from 'fastify';
 import { db } from '../db';
 import { audit, requireOrg, userNames } from '../lib/access';
@@ -181,6 +181,38 @@ export function careRoutes(app: FastifyInstance) {
       vetContact: stay.vetContact,
       ownerContacts: await ownerContacts(user.id, stay.horseId),
       plan: plan ? (await toPlans(user.id, [plan]))[0]! : null,
+    };
+  });
+
+  /** Arkusz awaryjny do wydruku: konie w ośrodku z boksem i kontaktami (te same prawa co karta opieki). */
+  route(app, 'GET', '/v1/orgs/:id/emergency', {}, async ({ user, params }): Promise<EmergencySheet> => {
+    await requireOrg(user.id, params.id!, 'tasks.execute');
+    const [organization, stays] = await Promise.all([
+      db.organization.findUniqueOrThrow({ where: { id: params.id } }),
+      db.stay.findMany({
+        where: { organizationId: params.id, status: 'ACTIVE' },
+        include: {
+          horse: true,
+          absences: { where: { returnedAt: null, startsAt: { lte: new Date() } } },
+          boxes: { where: { endsAt: null }, include: { box: true } },
+        },
+        orderBy: { horse: { name: 'asc' } },
+      }),
+    ]);
+    return {
+      organizationName: organization.name,
+      generatedAt: new Date().toISOString(),
+      horses: await Promise.all(
+        stays.map(async (stay) => ({
+          horseId: stay.horseId,
+          horseName: stay.horse.name,
+          boxName: stay.boxes[0]?.box.name ?? null,
+          away: stay.absences.length > 0,
+          emergencyInfo: stay.emergencyInfo,
+          vetContact: stay.vetContact,
+          ownerContacts: await ownerContacts(user.id, stay.horseId),
+        })),
+      ),
     };
   });
 }

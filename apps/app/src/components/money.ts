@@ -31,3 +31,6 @@ export const dateTime = (iso: string) =>
   new Date(iso).toLocaleString(locale, { timeZone, dateStyle: 'short', timeStyle: 'short' });
 export const dayLabel = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'long' });
+
+/** „2017-04-12” → „12.04.2017”; inne teksty bez zmian. */
+export const plDate = (value: string) => value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1');

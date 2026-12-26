@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { t } from '@eq/i18n';
 import { radius, spacing, touchTarget, typography } from '@eq/ui';
 import { Link, type Href } from 'expo-router';
@@ -30,6 +31,23 @@ export function Text({
   );
 }
 
+export type IconName = keyof typeof Ionicons.glyphMap;
+
+export function Icon({ name, size = 20, color }: { name: IconName; size?: number; color?: string }) {
+  const { colors } = useTheme();
+  return <Ionicons name={name} size={size} color={color ?? colors.primary} />;
+}
+
+/** Ikona w miękkim kafelku – wspólny znak pozycji listy, kafli i menu. */
+export function IconTile({ name, size = 40 }: { name: IconName; size?: number }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ width: size, height: size, borderRadius: radius.md, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} size={size * 0.5} />
+    </View>
+  );
+}
+
 export function Screen({ children, narrow }: { children: ReactNode; narrow?: boolean }) {
   const { colors } = useTheme();
   return (
@@ -44,14 +62,15 @@ export function Screen({ children, narrow }: { children: ReactNode; narrow?: boo
         justifyContent: narrow ? 'center' : 'flex-start',
       }}
     >
-      <View style={{ width: '100%', maxWidth: narrow ? 420 : 760, gap: spacing.lg }}>
+      <View style={{ width: '100%', maxWidth: narrow ? 420 : 880, gap: spacing.lg, paddingBottom: spacing.xl }}>
         {children}
       </View>
     </ScrollView>
   );
 }
 
-export function Card({ title, children }: { title?: string; children: ReactNode }) {
+/** `list`: karta z samymi pozycjami listy – bez kreski nad pierwszą. */
+export function Card({ title, list, children }: { title?: string; list?: boolean; children: ReactNode }) {
   const { colors } = useTheme();
   return (
     <View
@@ -62,10 +81,17 @@ export function Card({ title, children }: { title?: string; children: ReactNode 
         borderRadius: radius.lg,
         padding: spacing.lg,
         gap: spacing.md,
+        boxShadow: '0 1px 2px rgba(31, 42, 34, 0.05), 0 6px 20px rgba(31, 42, 34, 0.05)',
       }}
     >
       {title ? <Text variant="heading">{title}</Text> : null}
-      {children}
+      {list ? (
+        <View style={{ overflow: 'hidden' }}>
+          <View style={{ marginTop: -(spacing.md + 1), gap: spacing.md }}>{children}</View>
+        </View>
+      ) : (
+        children
+      )}
     </View>
   );
 }
@@ -75,11 +101,13 @@ export function Button({
   onPress,
   busy,
   variant = 'primary',
+  icon,
 }: {
   title: string;
   onPress: () => void;
   busy?: boolean;
   variant?: 'primary' | 'secondary';
+  icon?: IconName;
 }) {
   const { colors } = useTheme();
   const primary = variant === 'primary';
@@ -93,8 +121,10 @@ export function Button({
         minHeight: touchTarget,
         borderRadius: radius.md,
         borderWidth: 1,
-        borderColor: colors.primary,
-        backgroundColor: primary ? colors.primary : 'transparent',
+        borderColor: primary ? colors.primary : colors.border,
+        backgroundColor: primary ? colors.primary : colors.surface,
+        flexDirection: 'row',
+        gap: spacing.sm,
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: spacing.lg,
@@ -104,9 +134,12 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={primary ? colors.onPrimary : colors.primary} />
       ) : (
-        <Text variant="label" style={{ color: primary ? colors.onPrimary : colors.primary }}>
-          {title}
-        </Text>
+        <>
+          {icon ? <Icon name={icon} size={18} color={primary ? colors.onPrimary : colors.primary} /> : null}
+          <Text variant="label" style={{ color: primary ? colors.onPrimary : colors.primary }}>
+            {title}
+          </Text>
+        </>
       )}
     </Pressable>
   );

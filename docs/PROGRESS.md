@@ -1,8 +1,54 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **12/15** (E01–E12)
-- Ostatni etap: **E12 / P12 — monetyzacja, subskrypcje i panel operatora**
-- Etapy do końca: **3** (E13–E15)
+- Etapy ukończone: **13/15** (E01–E13)
+- Ostatni etap: **E13 / P13 — użytkowość, offline, przygotowanie wydania**
+- Etapy do końca: **2** (E14–E15). E14 nie został rozpoczęty – czekamy na uwagi właściciela po podglądzie.
+
+## Ustalenia właściciela po E12
+
+- Wszystkie moduły dostępne w trybie pilotażowym; bez sprzedaży i rzeczywistych płatności.
+- Subskrypcje mobilne docelowo przez RevenueCat, sprzedaż webowa przez Stripe (z zasadami sklepów).
+- Ceny, limity i zakresy pakietów są robocze – do zmiany po ocenie całej aplikacji.
+- Płatności online za usługi stajni odłożone; na pierwsze wydanie wystarczy ewidencja przelewów i gotówki.
+- Teraz bez konfiguracji zewnętrznych płatności i kont deweloperskich.
+
+## E13 — co działa
+
+- Nowy wygląd: paleta, ikony, pogrupowana nawigacja, ekran startowy z licznikami i skrótami, awatary koni, wyszukiwanie koni, splash.
+- Offline: kopia zadań, startu, koni i karty opieki (SQLite na telefonie, pamięć przeglądarki w web); potwierdzenie zadania i zgłoszenie problemu czekają w kolejce; konflikt wersji zostaje widoczny do odrzucenia; baner braku sieci. Rezerwacje i płatności wymagają sieci. Wylogowanie usuwa kopię.
+- Karta awaryjna z wydrukiem (te same uprawnienia co karta opieki).
+- Powiadomienia: wyłączanie e-mail/push, godziny ciszy, status wysyłki; push przez usługę Expo z linkiem do ekranu (domyślnie wyłączony).
+- Konto: eksport danych, prośba o usunięcie konta, publiczne strony `/account-deletion`, `/legal/privacy`, `/legal/terms`, `/legal/support`.
+- Zgłaszanie i moderacja wiadomości oraz blokowanie były już wcześniej.
+- Dane demonstracyjne: `pnpm demo` (README).
+
+### Kontrole E13 (26.12.2026)
+
+| Kontrola | Wynik |
+|---|---|
+| `pnpm typecheck`, `pnpm build` | OK |
+| `pnpm smoke` (E01–E13) | 88 ✔, exit 0 (przed powiązaniem tokenu push z sesją; po zmianie ponownie tylko E13) |
+| Migracje na czystej bazie + `migrate diff` | OK |
+| `expo export` Android i iOS | powstały bundle JS (to nie są binaria) |
+| `pnpm dev` + `pnpm demo` na pustej bazie | OK |
+| Chromium 390 px i 1366 px | logowanie, start, zadania, konie, karta konia, magazyn, pensjonat, rezerwacje, karta awaryjna i okno wydruku, ustawienia, strony publiczne |
+| Offline w przeglądarce | zatrzymane API → potwierdzenie w kolejce → po starcie API wysłane; po wylogowaniu brak kopii |
+
+### Niesprawdzone i braki
+
+- **Żaden test na telefonie** (Android ani iOS) i brak dev/TestFlight builda. SQLite offline, splash, wydruk, mikrofon, aparat i GPS na urządzeniu – niesprawdzone.
+- **Push nigdy nie został wysłany** (brak projektu EAS i kluczy APNs/FCM); linki z powiadomień i godziny ciszy przy wysyłce niesprawdzone.
+- Ciemnego motywu nie obejrzano po zmianie wyglądu. Nie wszystkie ekrany modułów obejrzano.
+- Usunięcie konta to prośba do operatora; samo usuwanie/anonimizacja jest ręczne i nie ma do niego narzędzia (przed publikacją).
+- Polityka prywatności, regulamin i dane kontaktowe to szkice z polami „do uzupełnienia”; potrzebna weryfikacja prawna.
+- W web aplikacja otwarta od zera bez sieci nie wystartuje (sprawdzenie sesji wymaga serwera).
+
+### Do sprawdzenia przez właściciela na telefonie
+
+1. Android i iPhone: instalacja builda, logowanie, Zadania w trybie samolotowym i po powrocie sieci.
+2. Aparat (zdjęcie konia, skan dokumentu), mikrofon, GPS jazdy.
+3. Po skonfigurowaniu EAS: push, dotknięcie powiadomienia, godziny ciszy.
+4. Wydruk karty awaryjnej z telefonu.
 
 ## E12 — co działa
 

@@ -3,6 +3,7 @@ import { processQueue } from './lib/ai/extract';
 import { db } from './db';
 import { emailEnabled, env } from './env';
 import { horsePeople, membersWith, notify } from './lib/notify';
+import { sendPushes, quietUntil } from './lib/push';
 import { addDays, localDate } from './lib/time';
 import { sendMail } from './mail';
 import { expireHolds } from './modules/bookings';
@@ -28,6 +29,17 @@ async function sendEmails() {
       data: { attempts, nextAttemptAt: new Date(Date.now() + 60_000 * 2 ** attempts) },
     });
     if (!count) continue;
+    const profile = await db.profile.findUnique({ where: { userId: note.userId } });
+    if (profile && !profile.emailNotifications) {
+      await db.notification.update({ where: { id: note.id }, data: { emailStatus: 'SKIPPED' } });
+      continue;
+    }
+    const later = quietUntil(profile);
+    if (later) {
+      // Godziny ciszy: wysyłka po ich końcu, bez zużywania próby.
+      await db.notification.update({ where: { id: note.id }, data: { attempts: note.attempts, nextAttemptAt: later } });
+      continue;
+    }
     const user = await db.user.findUnique({ where: { id: note.userId } });
     try {
       if (!user) throw new Error('brak odbiorcy');
@@ -103,6 +115,7 @@ while (running) {
     await rideWatch();
     await processQueue();
     await sendEmails();
+    await sendPushes();
     if (Date.now() - last > 5 * 60_000) {
       await tasks();
       await healthReminders();

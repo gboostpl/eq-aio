@@ -1,5 +1,5 @@
 import { db } from '../db';
-import { emailEnabled } from '../env';
+import { emailEnabled, env } from '../env';
 
 type Note = { title: string; body: string; link?: string; key: string };
 
@@ -15,6 +15,7 @@ export async function notify(userIds: (string | null | undefined)[], note: Note)
       link: note.link,
       dedupeKey: `${note.key}:${userId}`,
       emailStatus: emailEnabled ? 'PENDING' : 'SKIPPED',
+      pushStatus: env.PUSH_ENABLED ? 'PENDING' : 'SKIPPED',
     })),
     skipDuplicates: true,
   });

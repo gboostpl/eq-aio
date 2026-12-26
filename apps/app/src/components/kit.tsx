@@ -3,12 +3,13 @@ import { radius, spacing, touchTarget } from '@eq/ui';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import type { z } from 'zod';
 import { useAction } from '../lib/api';
+import { plDate } from './money';
 import { AppError } from '../lib/errors';
 import { useTheme } from '../lib/theme';
-import { Button, ErrorState, Field, Loading, Notice, Screen, Text } from './ui';
+import { Button, ErrorState, Field, Icon, IconTile, Loading, Notice, Screen, Text, type IconName } from './ui';
 
 export const label = (group: string, value: string) => t(`${group}.${value}` as MessageKey);
 export const options = (group: string, values: readonly string[]) =>
@@ -62,15 +63,16 @@ export function Chips<T extends string>({
   items,
   value,
   onChange,
+  scroll,
 }: {
   items: { value: T; label: string }[];
   value: T | T[] | null;
   onChange: (value: T) => void;
+  /** Jeden przewijany wiersz (zakładki) zamiast zawijania. */
+  scroll?: boolean;
 }) {
   const { colors } = useTheme();
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-      {items.map((item) => {
+  const chips = items.map((item) => {
         const active = Array.isArray(value) ? value.includes(item.value) : value === item.value;
         return (
           <Pressable
@@ -93,26 +95,37 @@ export function Chips<T extends string>({
             </Text>
           </Pressable>
         );
-      })}
-    </View>
-  );
+  });
+  if (scroll) {
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+        {chips}
+      </ScrollView>
+    );
+  }
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>{chips}</View>;
 }
 
 export function Item({
   title,
   subtitle,
   badge,
+  alert,
   href,
   onPress,
   left,
+  icon,
   children,
 }: {
   title: string;
   subtitle?: string | null;
   badge?: string | null;
+  /** Wyróżnij plakietkę jako pilną. */
+  alert?: boolean;
   href?: Href;
   onPress?: () => void;
   left?: ReactNode;
+  icon?: IconName;
   children?: ReactNode;
 }) {
   const { colors } = useTheme();
@@ -125,24 +138,44 @@ export function Item({
         onPress={action}
         style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', minHeight: touchTarget }}
       >
-        {left}
+        {left ?? (icon ? <IconTile name={icon} /> : null)}
         <View style={{ flex: 1 }}>
           <Text variant="heading">{title}</Text>
           {subtitle ? <Text muted>{subtitle}</Text> : null}
         </View>
         {badge ? (
-          <Text variant="caption" style={{ color: colors.accent, fontWeight: '700' }}>
-            {badge}
-          </Text>
+          <View style={{ backgroundColor: alert ? colors.dangerSurface : colors.tint, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 2 }}>
+            <Text variant="caption" style={{ color: alert ? colors.danger : colors.primary, fontWeight: '700' }}>
+              {badge}
+            </Text>
+          </View>
         ) : null}
-        {href ? <Text muted>›</Text> : null}
+        {href ? <Icon name="chevron-forward" size={18} color={colors.muted} /> : null}
       </Pressable>
       {children}
     </View>
   );
 }
 
-export const Empty = ({ text }: { text: string }) => <Text muted>{text}</Text>;
+export function Empty({ text }: { text: string }) {
+  return (
+    <View style={{ alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.lg }}>
+      <IconTile name="leaf-outline" />
+      <Text muted style={{ textAlign: 'center' }}>{text}</Text>
+    </View>
+  );
+}
+
+/** Inicjały konia lub osoby w kolorze wyliczonym z nazwy – gdy nie ma zdjęcia. */
+export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
+  const hues = ['#3F6B53', '#8A5A33', '#4A6273', '#7A5468', '#6E6A34', '#8E4B3B'];
+  const color = hues[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % hues.length]!;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+      <Text variant="heading" style={{ color: '#FFFFFF' }}>{name.slice(0, 1).toUpperCase()}</Text>
+    </View>
+  );
+}
 
 export function Row({ children }: { children: ReactNode }) {
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>{children}</View>;
@@ -153,7 +186,7 @@ export function Info({ name, value }: { name: string; value: string | number | n
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.sm }}>
       <Text muted>{name}</Text>
-      <Text>{String(value)}</Text>
+      <Text>{plDate(String(value))}</Text>
     </View>
   );
 }

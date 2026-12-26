@@ -9,8 +9,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Image } from 'react-native';
 import { horseFields } from '../../../components/horse-form';
-import { ActionButton, Empty, Expander, Form, Item, label, Load, Page, Row } from '../../../components/kit';
-import { Card, Notice } from '../../../components/ui';
+import { ActionButton, Avatar, Empty, Expander, Form, Item, label, Load, Page, Row } from '../../../components/kit';
+import { Card, Field, Notice } from '../../../components/ui';
 import { api, useApi } from '../../../lib/api';
 import { useAppContext } from '../../../lib/context';
 import { AppError } from '../../../lib/errors';
@@ -100,13 +100,17 @@ export default function Horses() {
     organizationId ? `/v1/horses?organizationId=${organizationId}` : '/v1/horses',
   );
 
+  const [search, setSearch] = useState('');
+  const match = (h: HorseSummary) => `${h.name} ${h.breed ?? ''} ${h.organizations.join(' ')}`.toLocaleLowerCase('pl').includes(search.trim().toLocaleLowerCase('pl'));
+
   return (
     <Page title={organizationId ? t('nav.horses') : t('horses.mine')}>
-      <Card>
+      {(horses.data?.length ?? 0) > 3 ? <Field label={t('common.search')} value={search} onChangeText={setSearch} /> : null}
+      <Card list>
         <Load query={horses}>
           {(list) =>
             list.length ? (
-              list.map((h) => (
+              list.filter(match).map((h) => (
                 <Item
                   key={h.id}
                   title={h.name}
@@ -120,7 +124,9 @@ export default function Horses() {
                         style={{ width: 48, height: 48, borderRadius: 24 }}
                         accessibilityLabel={h.name}
                       />
-                    ) : null
+                    ) : (
+                      <Avatar name={h.name} />
+                    )
                   }
                 />
               ))

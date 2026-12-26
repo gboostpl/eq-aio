@@ -57,7 +57,7 @@ function Boxes({ id, manage }: { id: string; manage: boolean }) {
           )}
         </Expander>
       ) : null}
-      <Card>
+      <Card list>
         <Load query={boxes}>
           {(list) =>
             list.length ? (
@@ -115,7 +115,7 @@ function Waitlist({ id }: { id: string }) {
           </Card>
         )}
       </Expander>
-      <Card>
+      <Card list>
         <Load query={list}>
           {(rows) =>
             rows.length ? (
@@ -157,7 +157,7 @@ function Catalog({ id, segment }: { id: string; segment: 'services' | 'packages'
           </Card>
         )}
       </Expander>
-      <Card>
+      <Card list>
         <Load query={items}>
           {(rows) =>
             rows.length ? (

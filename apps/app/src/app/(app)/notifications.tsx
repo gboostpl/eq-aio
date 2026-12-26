@@ -11,7 +11,7 @@ export default function Notifications() {
   return (
     <Page title={t('nav.notifications')}>
       <ActionButton title={t('notifications.readAll')} run={() => api('POST', '/v1/notifications/read')} />
-      <Card>
+      <Card list>
         <Load query={notifications}>
           {(list) =>
             list.length ? (
@@ -19,7 +19,7 @@ export default function Notifications() {
                 <Item
                   key={n.id}
                   title={n.title}
-                  subtitle={`${n.body}\n${dateTime(n.createdAt)}`}
+                  subtitle={[n.body, dateTime(n.createdAt), n.emailStatus === 'SENT' ? t('prefs.sentEmail') : n.emailStatus === 'FAILED' ? t('prefs.failedEmail') : null, n.pushStatus === 'SENT' ? t('prefs.sentPush') : null].filter(Boolean).join('\n')}
                   badge={n.read ? null : t('messages.unread')}
                   onPress={n.link ? () => router.push(n.link as Href) : undefined}
                 />

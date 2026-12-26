@@ -364,7 +364,13 @@ export type ThreadDetail = ThreadInfo & {
 
 export type Contact = { userId: string; name: string; role: string; blocked: boolean };
 export type AbuseReportInfo = { id: string; reason: string; body: string; authorName: string; reporterName: string; createdAt: string };
-export type NotificationInfo = { id: string; title: string; body: string; link: string | null; read: boolean; createdAt: string; emailStatus: string };
+export type NotificationInfo = { id: string; title: string; body: string; link: string | null; read: boolean; createdAt: string; emailStatus: string; pushStatus: string };
+
+export type EmergencySheet = {
+  organizationName: string;
+  generatedAt: string;
+  horses: Pick<CareCard, 'horseId' | 'horseName' | 'boxName' | 'away' | 'emergencyInfo' | 'vetContact' | 'ownerContacts'>[];
+};
 
 export type Dashboard = {
   today: string;
