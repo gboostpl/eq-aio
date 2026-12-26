@@ -10,3 +10,4 @@ export * from './pro';
 export * from './gps';
 export * from './sport';
 export * from './ai';
+export * from './billing';

@@ -8,6 +8,7 @@ import { sendMail } from './mail';
 import { expireHolds } from './modules/bookings';
 import { rideWatch } from './lib/rides';
 import { expirePasses } from './lib/school';
+import { closeExpired } from './lib/saas';
 import { stockAlerts } from './modules/stock';
 import { materialize } from './modules/tasks';
 
@@ -108,6 +109,7 @@ while (running) {
       await breedingReminders();
       await automations();
       await expirePasses();
+      await closeExpired();
       for (const { id } of await db.organization.findMany({ select: { id: true } })) if (await enabled(`org:${id}`, 'LOW_STOCK')) await stockAlerts(id);
       last = Date.now();
     }

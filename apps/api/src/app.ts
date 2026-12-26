@@ -18,6 +18,8 @@ import { financeRoutes } from './modules/finance';
 import { facilityRoutes } from './modules/facility';
 import { trainingRoutes } from './modules/training';
 import { aiRoutes } from './modules/ai';
+import { adminRoutes } from './modules/admin';
+import { saasRoutes } from './modules/saas';
 import { ownershipRoutes } from './modules/ownership';
 import { sportRoutes } from './modules/sport';
 import { rideRoutes } from './modules/rides';
@@ -133,6 +135,8 @@ export async function buildApp() {
   sportRoutes(app);
   ownershipRoutes(app);
   aiRoutes(app);
+  saasRoutes(app);
+  adminRoutes(app);
 
   return app;
 }

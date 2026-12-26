@@ -31,6 +31,18 @@ const schema = z
     MAIL_FROM: z.string().default('EQ-AIO <no-reply@eqaio.local>'),
     MAIL_DEV_INBOX_URL: optional,
     FILES_DIR: z.string().default('.data/files'),
+    // Operator platformy: adresy kont (potwierdzone, gdy poczta działa) z dostępem do panelu.
+    PLATFORM_ADMIN_EMAILS: z
+      .string()
+      .optional()
+      .transform((v) => (v ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
+    // Płatności webowe (opcjonalne). Klucz produkcyjny wymaga świadomego STRIPE_ALLOW_LIVE=true.
+    STRIPE_SECRET_KEY: optional,
+    STRIPE_WEBHOOK_SECRET: optional,
+    STRIPE_API_URL: z.string().default('https://api.stripe.com'),
+    STRIPE_ALLOW_LIVE: z.stringbool().default(false),
+    // Zakupy w sklepach: sekret nagłówka webhooka RevenueCat.
+    REVENUECAT_WEBHOOK_AUTH: optional,
     // AI (opcjonalne). Bez klucza aplikacja działa, a funkcje AI zgłaszają niedostępność.
     ANTHROPIC_API_KEY: optional,
     AI_MODEL_FAST: z.string().default('claude-haiku-5-5'),
@@ -42,6 +54,9 @@ const schema = z
     AI_TRANSCRIBE_MODEL: z.string().default('whisper-1'),
   })
   .superRefine((env, ctx) => {
+    if (env.STRIPE_SECRET_KEY && !env.STRIPE_SECRET_KEY.startsWith('sk_test_') && !env.STRIPE_ALLOW_LIVE) {
+      ctx.addIssue({ code: 'custom', path: ['STRIPE_SECRET_KEY'], message: 'dozwolony tylko klucz testowy (sk_test_), chyba że STRIPE_ALLOW_LIVE=true' });
+    }
     if (env.NODE_ENV !== 'production') return;
     if (!env.SMTP_HOST) {
       ctx.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'wymagane w produkcji' });

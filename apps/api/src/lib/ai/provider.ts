@@ -2,13 +2,13 @@ import Anthropic from '@anthropic-ai/sdk';
 import { db } from '../../db';
 import { env } from '../../env';
 import { HttpError } from '../http';
+import { settings } from '../settings';
 
 export const aiConfigured = Boolean(env.ANTHROPIC_API_KEY);
 export const unavailable = () => new HttpError(503, 'AI_UNAVAILABLE');
 
 /** Proste zadania trafiają do taniego modelu; dokumenty i asystent do mocniejszego. */
 export type Tier = 'fast' | 'standard';
-const model = (tier: Tier) => (tier === 'fast' ? env.AI_MODEL_FAST : env.AI_MODEL_STANDARD);
 
 // Cennik (USD za 1 mln tokenów: wejście, wyjście, odczyt z cache). Nieznany model liczymy najdrożej.
 const prices: Record<string, [number, number, number]> = {
@@ -32,8 +32,12 @@ export async function spent(where: { userId?: string; organizationId?: string })
 }
 
 async function checkLimits({ userId, organizationId }: Scope) {
-  if ((await spent({ userId })) >= env.AI_USER_MONTHLY_USD) throw new HttpError(429, 'AI_LIMIT');
-  if (organizationId && (await spent({ organizationId })) >= env.AI_ORG_MONTHLY_USD) throw new HttpError(429, 'AI_LIMIT');
+  const config = await settings();
+  if ((await spent({ userId })) >= config.aiUserMonthlyUsd) throw new HttpError(429, 'AI_LIMIT');
+  if (organizationId && (await spent({ organizationId })) >= config.aiOrgMonthlyUsd) throw new HttpError(429, 'AI_LIMIT');
+  // Bezpiecznik operatora: łączny miesięczny wydatek całej platformy.
+  if ((await spent({})) >= config.aiPlatformMonthlyUsd) throw new HttpError(429, 'AI_LIMIT');
+  return config;
 }
 
 export type Request = {
@@ -48,8 +52,8 @@ export type Request = {
 /** Jedyne miejsce, przez które idzie każde wywołanie modelu: limit, koszt i błędy. */
 export async function complete(scope: Scope, request: Request) {
   if (!aiConfigured) throw unavailable();
-  await checkLimits(scope);
-  const name = model(request.tier);
+  const config = await checkLimits(scope);
+  const name = request.tier === 'fast' ? config.aiModelFast : config.aiModelStandard;
   // Modele z filtrami bezpieczeństwa mają zapasową ścieżkę po odmowie.
   const fallbacks = /^claude-(opus|sonnet)-5-[56]/.test(name);
   let response: Anthropic.Beta.BetaMessage;

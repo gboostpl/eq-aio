@@ -35,6 +35,7 @@ import {
   type HorseAccess,
 } from '../lib/access';
 import { conflict, forbidden, HttpError, notFound, route } from '../lib/http';
+import { requireLimit } from '../lib/entitlements';
 import { signToken } from '../lib/storage';
 import { toUtc } from '../lib/time';
 import { createInvitation, startStay } from './invitations';
@@ -421,6 +422,7 @@ export function horseRoutes(app: FastifyInstance) {
       if (!requester || !(await canShare(stay.horseId, requester))) {
         throw new HttpError(410, 'INVITATION_OUTDATED');
       }
+      await requireLimit({ organizationId: stay.organizationId }, 'horses');
       await db.$transaction((tx) =>
         startStay(tx, {
           horseId: stay.horseId,

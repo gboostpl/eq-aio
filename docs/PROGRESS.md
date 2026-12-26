@@ -1,8 +1,33 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **11/15** (E01–E11)
-- Ostatni etap: **E11 / P11 — AI i automatyzacje**
-- Etapy do końca: **4** (E12–E15)
+- Etapy ukończone: **12/15** (E01–E12)
+- Ostatni etap: **E12 / P12 — monetyzacja, subskrypcje i panel operatora**
+- Etapy do końca: **3** (E13–E15)
+
+## E12 — co działa
+
+- Katalog modułów M00–M19 i pakiety (z wersjami cen i limitów) w bazie; ceny z PRD jako robocza konfiguracja, edytowana w panelu.
+- Licencje osobiste i organizacyjne, dodatki, okres próbny, kody promocyjne, licencje ręczne (pilotaż, bezpłatne, indywidualne warunki).
+- Backend egzekwuje moduły i limity przy tworzeniu nowych rzeczy. Odczyt, eksport, wykonywanie zadań, zdrowie, usterki i plany bezpieczeństwa działają zawsze. Nic nie jest kasowane po obniżeniu pakietu.
+- Stripe Billing: Checkout, zmiana, rezygnacja, zwrot, karencja; webhooki z podpisem i idempotencją. Zakupy sklepowe: webhook RevenueCat (aktywacja, odnowienie, zwrot, wygaśnięcie).
+- AI: limity operacji, skanów i transkrypcji per pakiet, budżety użytkownika, ośrodka i całej platformy oraz modele ustawiane w panelu.
+- Ekran „Pakiety” (konfigurator, porównanie, wykorzystanie, historia, zgłoszenia) i panel operatora (klienci, licencje, oferta, płatności, AI, koszty, konfiguracja, zgłoszenia, audyt, metryki). Panel nie ma dostępu do danych o koniach, dokumentów ani finansów klientów.
+
+### Włączenie sprzedaży
+
+- **Egzekwowanie pakietów jest domyślnie wyłączone** (pilotaż). Operator włącza je w panelu, gdy istnieje sposób zakupu.
+- `PLATFORM_ADMIN_EMAILS` – konta operatora.
+- Web: `STRIPE_SECRET_KEY` (testowy), `STRIPE_WEBHOOK_SECRET`; webhook na `/v1/webhooks/stripe` (zdarzenia `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`). **Nie wykonano żadnego wywołania prawdziwego Stripe** – testy na lokalnym udawanym serwerze.
+- Mobile: **zakupu w aplikacji nie ma**. Brakuje kont deweloperskich, produktów w sklepach, decyzji o RevenueCat i SDK w aplikacji (także przywracania zakupów). Gotowy jest serwer: `REVENUECAT_WEBHOOK_AUTH`, `storeSku` w wersji pakietu, `app_user_id` = identyfikator konta. W aplikacji mobilnej oferta i ceny są ukryte.
+
+### Zasady sklepów (sprawdzone 26.12.2026)
+
+- Apple 3.1.1 / 3.1.3(b): funkcje kupione w sieci można udostępniać w aplikacji iOS tylko, gdy są też dostępne przez IAP. 3.1.3(c) obejmuje sprzedaż wyłącznie organizacjom dla pracowników/uczniów, nie konsumentom. Usługi fizyczne (jazdy, pensjonat) – poza IAP (3.1.3(e)). **Przed publikacją na iOS trzeba dodać IAP albo ograniczyć dostęp do funkcji kupionych w sieci.** Wyjątki US/UE do oceny przy E14/E15.
+- Google Play: **nie zweryfikowano** (strony pomocy niedostępne z tej sieci).
+
+Kontrole: migracje na pustej bazie zgodne ze schematem, `typecheck`, `build`, `expo export` Android/iOS OK; smoke E01–E11 OK przy wyłączonym egzekwowaniu; E12 – 10 scenariuszy OK; ekrany przeklikane w przeglądarce.
+
+Ograniczenia: minuty transkrypcji szacowane z rozmiaru nagrania; limit SMS jest w katalogu, ale SMS-ów aplikacja nie wysyła; MRR nie rozbija zniżek czasowych (kod obniża cenę na cały okres subskrypcji); płatności online za usługi stajni (operator i konta odbiorców) nie są zbudowane – działają potwierdzenia przelewu i gotówki z E06; ceny i zakresy pakietów to hipotezy do decyzji właściciela.
 
 ## E11 — co działa
 

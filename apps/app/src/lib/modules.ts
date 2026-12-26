@@ -40,6 +40,7 @@ const registry: Module[] = [
   { href: '/billing', label: 'nav.billing', visible: () => true },
   { href: '/budget', label: 'nav.budget', visible: personal },
   { href: '/assistant', label: 'nav.assistant', visible: () => true },
+  { href: '/plans', label: 'nav.plans', visible: () => true },
   { href: '/messages', label: 'nav.messages', visible: () => true },
   { href: '/notifications', label: 'nav.notifications', visible: () => true },
   { href: '/moderation', label: 'nav.moderation', visible: (m) => can(m, 'messages.moderate') },

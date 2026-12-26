@@ -3,6 +3,7 @@ import { fromNodeHeaders } from 'better-auth/node';
 import { z } from 'zod';
 import { auth } from '../auth';
 import { emailEnabled, env } from '../env';
+import { gate } from './gate';
 
 export class HttpError extends Error {
   constructor(
@@ -60,11 +61,15 @@ export function route<B = undefined, Q = undefined>(
       }
       const user = await sessionUser(request);
       reply.header('cache-control', 'no-store');
+      const params = request.params as Record<string, string>;
+      const body = parse(options.body, request.body);
+      // Uprawnienie abonamentowe (funkcja i limit) – dostęp do danych sprawdza dalej sam handler.
+      await gate({ method, url, userId: user.id, params });
       const result = await handler({
         user,
-        body: parse(options.body, request.body),
+        body,
         query: parse(options.query, request.query),
-        params: request.params as Record<string, string>,
+        params,
         request,
         reply,
       });

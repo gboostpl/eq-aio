@@ -1839,3 +1839,141 @@ model AutomationRule {
 
   @@id([scopeKey, kind])
 }
+
+// ---- E12: monetyzacja. Pakiet to zbiór uprawnień (co wolno robić); dostęp do danych rozstrzyga ACL. ----
+
+model ProductModule {
+  id          String   @id // M00–M19
+  name        String
+  description String
+  features    String[]
+  audience    String // PERSONAL | ORGANIZATION | PROFESSIONAL | ALL
+  requires    String[]
+  available   Boolean  @default(true)
+}
+
+model Package {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  name        String
+  description String
+  audience    String // PERSONAL | ORGANIZATION | PROFESSIONAL
+  kind        String // FREE | BUNDLE | ADDON
+  active      Boolean          @default(true)
+  trialDays   Int              @default(0)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  versions    PackageVersion[]
+}
+
+// Wersje są niezmienne: subskrypcja wskazuje warunki, na które się umówiono.
+model PackageVersion {
+  id           String         @id @default(cuid())
+  packageId    String
+  package      Package        @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  version      Int
+  modules      String[]
+  limits       Json // klucz → liczba; brak klucza = bez limitu
+  priceMonthly Int // grosze
+  priceYearly  Int
+  priceGross   Boolean // true: brutto (konsument), false: netto (B2B)
+  storeSku     String? // identyfikator produktu w sklepach, z zamkniętej listy
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  subscriptions SaasSubscription[]
+
+  @@unique([packageId, version])
+}
+
+model SaasSubscription {
+  id                String         @id @default(cuid())
+  userId            String? // albo licencja osobista…
+  organizationId    String? // …albo organizacji
+  versionId         String
+  version           PackageVersion @relation(fields: [versionId], references: [id])
+  interval          String // MONTH | YEAR
+  provider          String // MANUAL | GRANT | TRIAL | STRIPE | STORE
+  status            String // PENDING | TRIALING | ACTIVE | PAST_DUE | EXPIRED | REFUNDED | REVOKED
+  priceGrosze       Int
+  limits            Json? // indywidualne warunki
+  currentPeriodEnd  DateTime?      @db.Timestamptz(3)
+  graceUntil        DateTime?      @db.Timestamptz(3)
+  cancelAtPeriodEnd Boolean        @default(false)
+  externalId        String?        @unique
+  customerId        String?
+  promoCode         String?
+  note              String?
+  createdById       String?
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([organizationId])
+}
+
+model SaasSubscriptionEvent {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  type           String
+  amountGrosze   Int?
+  detail         String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([subscriptionId])
+}
+
+model WebhookEvent {
+  id        String   @id // dostawca:identyfikator zdarzenia
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model PromoCode {
+  code       String    @id
+  percentOff Int       @default(0)
+  trialDays  Int       @default(0)
+  packageId  String?
+  validUntil DateTime? @db.Timestamptz(3)
+  maxUses    Int?
+  uses       Int       @default(0)
+  active     Boolean   @default(true)
+}
+
+model UsageEvent {
+  id        String   @id @default(cuid())
+  scopeKey  String
+  metric    String
+  qty       Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([scopeKey, metric, createdAt])
+}
+
+model PlatformSetting {
+  key   String @id
+  value Json
+}
+
+model SupportReport {
+  id         String    @id @default(cuid())
+  reporterId String
+  kind       String // SUPPORT | ABUSE
+  message    String
+  status     String    @default("OPEN")
+  resolution String?
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  resolvedAt DateTime? @db.Timestamptz(3)
+}
+
+model AdminAudit {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String
+  target    String?
+  detail    Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model InfraCost {
+  id           String   @id @default(cuid())
+  period       String // RRRR-MM
+  name         String
+  amountGrosze Int
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+}
