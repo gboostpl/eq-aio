@@ -4,6 +4,7 @@ import { weekdays } from './stable';
 
 export const resourceKinds = [
   'ARENA',
+  'TRAILER',
   'YARD',
   'LUNGE_RING',
   'WASH',

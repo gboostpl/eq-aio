@@ -137,6 +137,15 @@ export async function findProblems(tx: Tx, input: SlotInput, actor: Actor) {
   }
 
   for (const horseId of input.horseIds) {
+    // Dzierżawca rezerwuje konia tylko w uzgodnione dni.
+    if (!actor.manage) {
+      const leases = await tx.lease.findMany({ where: { horseId, lesseeId: actor.userId, status: 'ACTIVE' } });
+      const owns = await tx.horseRelationship.count({ where: { horseId, userId: actor.userId, kind: { in: ['OWNER', 'CO_OWNER'] } } });
+      const day = localDate(startsAt);
+      if (leases.length && !owns && !leases.some((l) => l.canBook && l.startsOn <= day && (!l.endsOn || l.endsOn >= day) && (!l.days.length || l.days.includes(weekday(day))))) {
+        add('NOT_LEASE_DAY', '');
+      }
+    }
     const horse = await tx.horse.findUnique({ where: { id: horseId } });
     const access = horse && (await horseAccess(actor.userId, horseId));
     if (!horse || !access || !(access.relationship || access.orgs.some((o) => o.id === organizationId))) {

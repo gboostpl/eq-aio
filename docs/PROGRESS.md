@@ -1,9 +1,23 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **9/15** (E01–E08, E10)
-- Ostatni etap: **E10 / P10 — GPS i bezpieczeństwo jeźdźca**
-- **E09 nie został jeszcze zrobiony**
-- Etapy do końca: **6** (E09, E11–E15)
+- Etapy ukończone: **10/15** (E01–E10)
+- Ostatni etap: **E09 / P09 — zawody, transport, hodowla, sprzedaż i dzierżawa**
+- Etapy do końca: **5** (E11–E15)
+
+## E09 — co działa
+
+- Zawody: kalendarz sezonu, plan startów par, klasy, terminy, odpowiedzialni, wyniki (trafiają do historii konia), notatki i cele, pliki, filtry i podsumowania. Zgłoszenia są wewnętrzne.
+- Przygotowania: własne szablony list, pozycje z terminem i osobą; pokazywany zapisany termin szczepienia, bez oceny dopuszczenia.
+- Transport: wyjazdy wielu koni, pojazd ośrodka rezerwowany we wspólnym silniku (pojemność), kolizje z zadaniami i treningami, nieobecność w kalendarzu.
+- Koszty zawodów i wyjazdów w istniejącym budżecie, podział wg koni, udziałów lub kwot.
+- Rodowód (kartoteki i przodkowie ręczni), dziennik hodowlany z przypomnieniami, źrebię z wyźrebienia.
+- Prywatna sprzedaż: oferta, zainteresowani, link z wybranymi polami i plikami, wygasający i cofalny (`/sale/<token>`).
+- Zmiana właściciela z akceptacją: nowa strona widzi tylko wybraną historię; finanse i wiadomości nie przechodzą, nic nie jest usuwane.
+- Dzierżawa i współdzierżawa: dni, zakres danych, rezerwacje tylko w swoje dni, opłata miesięczna.
+
+Kontrole (26.12.2026): migracja `sport_ownership`, `typecheck`, `build` OK, `pnpm smoke` (E01–E10) OK, `expo export` Android/iOS OK, przeklikane w przeglądarce: start, hodowla, oferta z linku.
+
+Ograniczenia: brak integracji z PZJ/FEI/organizatorami; ekrany niesprawdzone na urządzeniu; rodowód do 4 pokoleń w formie listy; podział kosztów trafia do prywatnych budżetów (nie jako należności ośrodka); dni dzierżawcy blokują rezerwacje dzierżawcy, nie właściciela; konto drugiej strony rozpoznawane po e-mailu.
 
 ## E10 — co działa
 

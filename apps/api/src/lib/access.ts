@@ -94,11 +94,16 @@ export async function horseAccess(userId: string, horseId: string): Promise<Hors
   };
   const order = Object.keys(presets) as RelationshipKind[];
   for (const kind of order) {
-    if (!relations.some((r) => r.kind === kind)) continue;
+    const mine = relations.filter((r) => r.kind === kind);
+    if (!mine.length) continue;
     access.relationship ??= kind;
     access.isOwner ||= isOwnerKind(kind);
-    presets[kind].read.forEach((c) => access.read.add(c));
-    presets[kind].write.forEach((c) => {
+    // Dzierżawa może zawęzić zakres do uzgodnionego.
+    const agreed = mine.every((r) => r.read.length);
+    const read = agreed ? (mine.flatMap((r) => r.read) as HorseCategory[]) : presets[kind].read;
+    const write = agreed ? (mine.flatMap((r) => r.write) as HorseCategory[]) : presets[kind].write;
+    read.forEach((c) => access.read.add(c));
+    write.forEach((c) => {
       access.write.add(c);
       access.personalWrite.add(c);
     });
@@ -145,7 +150,7 @@ export async function canShare(horseId: string, access: HorseAccess) {
   return access.orgs.some((o) => o.write.includes('BASIC')) && !(await hasOwner(horseId));
 }
 
-type Record_ = { organizationId: string | null; category: string; isPrivate: boolean };
+type Record_ = { organizationId: string | null; category: string; isPrivate: boolean; sealed?: boolean };
 
 /**
  * Widoczność wpisów i dokumentów:
@@ -159,7 +164,8 @@ export function canSeeRecord(
   staffOrgIds: string[],
 ): boolean {
   if (record.organizationId && staffOrgIds.includes(record.organizationId)) return true;
-  if (!access) return false;
+  // Zapisy poprzedniego właściciela, których nie przekazał.
+  if (record.sealed || !access) return false;
   const category = record.category as HorseCategory;
   if (record.organizationId) {
     if (record.isPrivate || !access.read.has(category)) return false;

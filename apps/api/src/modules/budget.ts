@@ -28,7 +28,8 @@ async function owned(userId: string, horseId: string) {
 }
 
 /** Wpisy cykliczne rozwijane do bieżącego roku (bez zapisywania kopii). */
-function occurrences(date: string, repeat: string, year: string) {
+function occurrences(date: string, repeat: string, year: string, endsOn?: string | null): string[] {
+  if (endsOn) return occurrences(date, repeat, year).filter((d) => d <= endsOn);
   if (repeat === 'NONE') return date.startsWith(year) ? [date] : [];
   if (repeat === 'YEARLY') return date.slice(0, 4) <= year ? [`${year}${date.slice(4)}`] : [];
   return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}-${String(Math.min(28, Number(date.slice(8)))).padStart(2, '0')}`).filter(
@@ -51,7 +52,7 @@ export async function personalBudget(userId: string, year: string) {
 
   const entries = own.flatMap((e) => {
     const share = (e.shares as Share[]).find((s) => s.userId === userId)?.pct ?? 0;
-    return occurrences(e.date, e.repeat, year).map((date) => ({
+    return occurrences(e.date, e.repeat, year, e.endsOn).map((date) => ({
       id: e.id,
       date,
       category: e.category,
@@ -93,7 +94,7 @@ export async function personalBudget(userId: string, year: string) {
   const debt = new Map<string, number>();
   const add = (other: string, amount: number) => debt.set(other, (debt.get(other) ?? 0) + amount);
   for (const e of own.filter((e) => !e.planned)) {
-    const times = e.repeat === 'NONE' ? 1 : occurrences(e.date, e.repeat, year).filter((d) => d <= today).length;
+    const times = e.repeat === 'NONE' ? 1 : occurrences(e.date, e.repeat, year, e.endsOn).filter((d) => d <= today).length;
     for (const s of e.shares as Share[]) {
       const value = Math.round((e.amountGrosze * s.pct) / 100) * times;
       if (e.paidById === userId && s.userId !== userId) add(s.userId, value); // należy mi się

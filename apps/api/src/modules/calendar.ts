@@ -155,7 +155,7 @@ export async function calendarItems(userId: string, filters: Filters): Promise<C
       status: 'PLANNED',
       date: { gte: filters.from, lte: filters.to },
       time: { not: null },
-      OR: [{ riderId: userId }, { trainerId: userId }, { horseId: { in: horseIds.filter((id) => access.get(id)?.read.has('TRAINING')) } }],
+      OR: [{ riderId: userId }, { trainerId: userId }, { horseId: { in: horseIds.filter((id) => access.get(id)?.read.has('TRAINING')) }, sealed: false }],
     },
     take: 500,
   });
@@ -204,6 +204,33 @@ export async function calendarItems(userId: string, filters: Filters): Promise<C
       mine: p.userId === userId,
       masked: false,
     });
+  }
+
+  // Zawody, wyjazdy (nieobecność koni, także dla stajni) i dni dzierżawy.
+  const plain = (id: string, title: string, start: Date, end: Date, href: string, horseIdsOf: string[], mine: boolean) => ({
+    id, source: 'EVENT' as const, title, start: start.toISOString(), end: end.toISOString(), status: 'HORSE', organizationName: null, organizationId: null,
+    resourceIds: [], resources: [], horses: horseIdsOf.map((h) => horseName(h) ?? '').filter(Boolean), horseIds: horseIdsOf, userIds: [], href, mine, masked: false,
+  });
+  const entries = await db.competitionEntry.findMany({
+    where: { status: { not: 'WITHDRAWN' }, OR: [{ riderId: userId }, { trainerId: userId }, { horseId: { in: own } }] },
+    include: { competition: true },
+    take: 300,
+  });
+  for (const e of entries) {
+    const start = toUtc(`${e.competition.startDate} 08:00`);
+    if (start < from || start > to) continue;
+    items.push(plain(e.id, `Zawody: ${e.competition.name} (${e.className})`, start, toUtc(`${e.competition.endDate} 18:00`), '/sport', [e.horseId], e.riderId === userId));
+  }
+  const trips = await db.trip.findMany({ where: { status: 'PLANNED', departAt: { lt: to }, returnAt: { gt: from }, OR: [{ createdById: userId }, { horseIds: { hasSome: horseIds } }] }, take: 200 });
+  for (const trip of trips) items.push(plain(trip.id, `Wyjazd: ${trip.destination} (koń poza stajnią)`, trip.departAt, trip.returnAt, '/sport', trip.horseIds, trip.createdById === userId));
+  const leases = await db.lease.findMany({ where: { status: 'ACTIVE', OR: [{ lesseeId: userId }, { horseId: { in: own } }] } });
+  for (const lease of leases) {
+    if (!lease.days.length) continue;
+    for (let at = new Date(`${filters.from}T12:00:00Z`); at <= to; at = new Date(at.getTime() + 86_400_000)) {
+      const day = at.toISOString().slice(0, 10);
+      if (day < lease.startsOn || (lease.endsOn && day > lease.endsOn) || !lease.days.includes(((at.getUTCDay() + 6) % 7) + 1)) continue;
+      items.push(plain(`${lease.id}:${day}`, 'Dzień dzierżawcy', toUtc(`${day} 00:00`), toUtc(`${day} 23:59`), '/ownership', [lease.horseId], lease.lesseeId === userId));
+    }
   }
 
   const events = await db.calendarEvent.findMany({

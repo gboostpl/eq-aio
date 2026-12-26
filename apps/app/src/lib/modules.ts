@@ -28,6 +28,8 @@ const registry: Module[] = [
   { href: '/rides', label: 'nav.rides', visible: () => true },
   { href: '/training', label: 'nav.training', visible: () => true },
   { href: '/visits', label: 'nav.visits', visible: () => true },
+  { href: '/sport', label: 'nav.sport', visible: (m) => m === null || m.role !== 'STAFF' },
+  { href: '/ownership', label: 'nav.ownership', visible: personal },
   { href: '/school', label: 'nav.school', visible: (m) => m !== null },
   { href: '/stable', label: 'nav.stable', visible: (m) => can(m, 'horses.view') },
   { href: '/services', label: 'nav.services', visible: (m) => !m || can(m, 'stable.manage') },

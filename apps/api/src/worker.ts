@@ -63,7 +63,7 @@ async function tasks() {
 
 async function healthReminders() {
   const records = await db.healthRecord.findMany({
-    where: { supersededAt: null, nextDueDate: { in: [localDate(), addDays(localDate(), 7)] } },
+    where: { supersededAt: null, sealed: false, nextDueDate: { in: [localDate(), addDays(localDate(), 7)] } },
   });
   for (const record of records) {
     // Prywatne rekordy ośrodka nie trafiają do właściciela.
@@ -80,6 +80,14 @@ async function healthReminders() {
   }
 }
 
+async function breedingReminders() {
+  const due = await db.breedingRecord.findMany({ where: { remindOn: { lte: localDate() }, remindedAt: null, sealed: false }, take: 100 });
+  for (const record of due) {
+    await notify(await horsePeople(record.mareId), { title: 'Przypomnienie hodowlane', body: record.notes ?? record.kind, link: '/ownership', key: `breeding:${record.id}` });
+    await db.breedingRecord.update({ where: { id: record.id }, data: { remindedAt: new Date() } });
+  }
+}
+
 let running = true;
 let last = 0;
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => (running = false));
@@ -93,6 +101,7 @@ while (running) {
     if (Date.now() - last > 5 * 60_000) {
       await tasks();
       await healthReminders();
+      await breedingReminders();
       await expirePasses();
       for (const { id } of await db.organization.findMany({ select: { id: true } })) await stockAlerts(id);
       last = Date.now();

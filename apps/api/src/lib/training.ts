@@ -3,9 +3,9 @@ import type { TrainingSession } from '../generated/prisma/client';
 import { horseAccess } from './access';
 
 /** Sesję widzi jej jeździec, trener i autor oraz osoby z prawem do treningów konia. */
-export async function canSeeSession(userId: string, s: Pick<TrainingSession, 'riderId' | 'trainerId' | 'createdById' | 'horseId'>) {
+export async function canSeeSession(userId: string, s: Pick<TrainingSession, 'riderId' | 'trainerId' | 'createdById' | 'horseId' | 'sealed'>) {
   if (s.riderId === userId || s.trainerId === userId || s.createdById === userId) return true;
-  if (!s.horseId) return false;
+  if (!s.horseId || s.sealed) return false;
   return (await horseAccess(userId, s.horseId))?.read.has('TRAINING') ?? false;
 }
 

@@ -38,7 +38,7 @@ export function trainingRoutes(app: FastifyInstance) {
     const rows = await db.trainingSession.findMany({
       where: {
         date: { gte: from },
-        OR: [{ riderId: user.id }, { trainerId: user.id }, { createdById: user.id }, { horseId: { in: horses } }],
+        OR: [{ riderId: user.id }, { trainerId: user.id }, { createdById: user.id }, { horseId: { in: horses }, sealed: false }],
         ...(query.horseId && { horseId: query.horseId }),
         ...(query.riderId && { riderId: query.riderId }),
       },

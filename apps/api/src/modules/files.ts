@@ -5,6 +5,7 @@ import {
 } from '@eq/contracts';
 import type { FastifyInstance } from 'fastify';
 import { db } from '../db';
+import { canSeeRef } from '../lib/refs';
 import { canSeeSession } from '../lib/training';
 import {
   audit,
@@ -25,6 +26,7 @@ type Doc = NonNullable<Awaited<ReturnType<typeof db.document.findUnique>>>;
 /** Zdjęcie profilowe należy do BASIC; reszta wg reguł rekordów. */
 export async function canReadDocument(userId: string, doc: Doc) {
   if (doc.deletedAt) return false;
+  if (doc.refKey) return canSeeRef(userId, doc.refKey);
   if (doc.threadId) return Boolean(await threadParticipant(userId, doc.threadId));
   if (doc.taskId && doc.organizationId) {
     const staff = await db.membership.count({

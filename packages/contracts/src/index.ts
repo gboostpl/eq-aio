@@ -8,3 +8,4 @@ export * from './finance';
 export * from './school';
 export * from './pro';
 export * from './gps';
+export * from './sport';

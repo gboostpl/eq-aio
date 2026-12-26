@@ -484,7 +484,8 @@ export function horseRoutes(app: FastifyInstance) {
     const access = await requireHorse(user.id, params.id!);
     if (!access.isOwner) throw forbidden();
     const rows = await db.auditEvent.findMany({
-      where: { horseId: params.id },
+      // Po przekazaniu kartoteki nowy właściciel widzi historię dostępu od przejęcia.
+      where: { horseId: params.id, createdAt: { gte: (await db.ownershipTransfer.findFirst({ where: { horseId: params.id, toUserId: user.id, status: 'ACCEPTED' }, orderBy: { decidedAt: 'desc' } }))?.decidedAt ?? new Date(0) } },
       orderBy: { createdAt: 'desc' },
       take: 100,
     });

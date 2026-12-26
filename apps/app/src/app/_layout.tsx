@@ -50,6 +50,7 @@ function Navigation() {
         <Stack.Screen name="reset-password" />
         <Stack.Screen name="book/[code]" />
         <Stack.Screen name="live/[token]" />
+        <Stack.Screen name="sale/[token]" />
         <Stack.Screen name="+not-found" />
       </Stack>
     </>

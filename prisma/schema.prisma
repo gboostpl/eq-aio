@@ -161,6 +161,8 @@ model HorseRelationship {
   kind     String
   startsAt DateTime  @default(now()) @db.Timestamptz(3)
   endsAt   DateTime? @db.Timestamptz(3)
+  read     String[] // puste = domyślny zakres dla rodzaju relacji
+  write    String[]
 
   @@index([horseId])
   @@index([userId])
@@ -231,6 +233,7 @@ model HorseEvent {
   occurredAt     DateTime @db.Timestamptz(3)
   createdAt      DateTime @default(now()) @db.Timestamptz(3)
   sourceKey      String?  @unique
+  sealed         Boolean @default(false) // zostaje po zmianie właściciela: nie widzi go nowa strona
 
   @@index([horseId, occurredAt])
 }
@@ -257,6 +260,8 @@ model Document {
   expenseId      String?
   sessionId      String?
   appointmentId  String?
+  sealed         Boolean @default(false)
+  refKey         String? // "competition:<id>", "trip:<id>", "sale:<id>"…
 
   @@index([horseId])
 }
@@ -503,6 +508,7 @@ model HealthRecord {
   supersededAt   DateTime?           @db.Timestamptz(3)
   createdAt      DateTime            @default(now()) @db.Timestamptz(3)
   logs           RecommendationLog[]
+  sealed         Boolean @default(false) // zostaje po zmianie właściciela: nie widzi go nowa strona
 
   @@index([horseId, date])
 }
@@ -1165,6 +1171,8 @@ model PersonalExpense {
   shares      Json // [{ userId, pct }]
   memberIds   String[] // wszyscy, którzy widzą wpis
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  refKey      String? // koszt zawodów, wyjazdu, hodowli lub dzierżawy
+  endsOn      String?
 
   @@index([memberIds])
 }
@@ -1421,6 +1429,7 @@ model TrainingSession {
   status       String   @default("DONE") // PLANNED | DONE | SKIPPED
   createdById  String
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  sealed         Boolean @default(false) // zostaje po zmianie właściciela: nie widzi go nowa strona
 
   @@index([horseId, date])
   @@index([riderId, date])
@@ -1571,4 +1580,193 @@ model LiveShare {
 model RideSetting {
   userId        String @id
   retentionDays Int?
+}
+
+// ---- Sport, transport, hodowla, własność (E09).
+
+model Competition {
+  id             String   @id @default(cuid())
+  createdById    String
+  organizationId String?
+  name           String
+  place          String?
+  discipline     String
+  startDate      String
+  endDate        String
+  entryDeadline  String?
+  notes          String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  entries        CompetitionEntry[]
+}
+
+// Zgłoszenie wewnętrzne – nie jest zgłoszeniem do organizatora ani federacji.
+model CompetitionEntry {
+  id            String      @id @default(cuid())
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  horseId       String
+  riderId       String
+  trainerId     String?
+  responsibleId String?
+  className     String
+  startsAt      String?
+  status        String      @default("PLANNED") // PLANNED | SUBMITTED | CONFIRMED | WITHDRAWN | DONE
+  place         Int?
+  score         Float?
+  result        String?
+  notes         String?
+  trainerNotes  String?
+  createdById   String
+
+  @@index([horseId])
+  @@index([riderId])
+}
+
+model ChecklistTemplate {
+  id     String   @id @default(cuid())
+  userId String
+  name   String
+  items  String[]
+
+  @@index([userId])
+}
+
+model ChecklistItem {
+  id          String  @id @default(cuid())
+  refKey      String // zawody lub wyjazd
+  title       String
+  due         String?
+  assigneeId  String?
+  done        Boolean @default(false)
+  createdById String
+
+  @@index([refKey])
+}
+
+model Trip {
+  id             String   @id @default(cuid())
+  createdById    String
+  organizationId String?
+  competitionId  String?
+  purpose        String
+  origin         String
+  destination    String
+  stops          String?
+  departAt       DateTime @db.Timestamptz(3)
+  returnAt       DateTime @db.Timestamptz(3)
+  carrier        String?
+  driver         String?
+  vehicleId      String?
+  vehicle        String?
+  emergency      String?
+  horseIds       String[]
+  bookingId      String?
+  status         String   @default("PLANNED") // PLANNED | CANCELLED
+
+  @@index([createdById])
+}
+
+model PedigreeNode {
+  horseId       String
+  path          String // S = ojciec, D = matka, SS = ojciec ojca…
+  parentHorseId String?
+  name          String
+
+  @@id([horseId, path])
+  @@index([parentHorseId])
+}
+
+model BreedingRecord {
+  id          String    @id @default(cuid())
+  mareId      String
+  kind        String
+  date        String
+  sireId      String?
+  sireName    String?
+  foalId      String?
+  specialist  String?
+  notes       String?
+  remindOn    String?
+  remindedAt  DateTime? @db.Timestamptz(3)
+  createdById String
+  sealed      Boolean   @default(false)
+
+  @@index([mareId, date])
+}
+
+model SaleListing {
+  id          String   @id @default(cuid())
+  horseId     String
+  sellerId    String
+  description String?
+  priceGrosze Int?
+  status      String   @default("OPEN") // OPEN | NEGOTIATION | SOLD | CLOSED
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  leads       SaleLead[]
+  links       SaleLink[]
+
+  @@index([sellerId])
+}
+
+model SaleLead {
+  id        String      @id @default(cuid())
+  listingId String
+  listing   SaleListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  name      String
+  contact   String?
+  stage     String      @default("INTERESTED") // INTERESTED | VIEWING | TRIAL | NEGOTIATION | DECLINED | BOUGHT
+  meetingAt String?
+  history   String[]
+
+  @@index([listingId])
+}
+
+model SaleLink {
+  id          String      @id @default(cuid())
+  listingId   String
+  listing     SaleListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  tokenHash   String      @unique
+  fields      String[]
+  documentIds String[]
+  expiresAt   DateTime    @db.Timestamptz(3)
+  revokedAt   DateTime?   @db.Timestamptz(3)
+}
+
+model OwnershipTransfer {
+  id          String    @id @default(cuid())
+  horseId     String
+  fromUserId  String
+  toEmail     String
+  toUserId    String?
+  categories  String[] // które części historii przechodzą
+  documentIds String[]
+  status      String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | CANCELLED
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  decidedAt   DateTime? @db.Timestamptz(3)
+
+  @@index([horseId])
+  @@index([toEmail])
+}
+
+model Lease {
+  id          String   @id @default(cuid())
+  horseId     String
+  ownerId     String
+  lesseeEmail String
+  lesseeId    String?
+  kind        String // FULL | SHARED
+  startsOn    String
+  endsOn      String?
+  days        Int[] // 1 = poniedziałek; puste = wszystkie
+  duties      String?
+  expenseRules String?
+  feeGrosze   Int      @default(0)
+  read        String[]
+  write       String[]
+  canBook     Boolean  @default(true)
+  status      String   @default("PROPOSED") // PROPOSED | ACTIVE | ENDED | DECLINED
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([horseId])
+  @@index([lesseeId])
 }
