@@ -270,10 +270,10 @@ function Stats({ d }: { d: Training }) {
       </Card>
       {s.byType.length ? (
         <Card title={t('training.byType')}>
-          <Bars data={s.byType.map((x) => ({ name: label('enum.session', x.name), value: x.value }))} />
+          <Bars data={s.byType.map((x) => ({ name: label('enum.session', x.name), value: x.value }))} format={(v) => `${v} min`} />
         </Card>
       ) : null}
-      {s.weeks.length ? <Columns title={t('training.weeks')} data={s.weeks.map((w) => ({ name: w.name.slice(5), value: w.value }))} /> : null}
+      {s.weeks.length ? <Columns title={t('training.weeks')} data={s.weeks.map((w) => ({ name: w.name.slice(5), value: w.value }))} format={String} /> : null}
       <Card title={t('training.dayCheck')}>
         <Field label={t('training.date')} value={date} onChangeText={setDate} />
         {day.length === 0 ? <Empty text={t('training.notTrained')} /> : null}
