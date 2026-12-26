@@ -9,7 +9,8 @@
 - Nowy system projektowy (`packages/ui`, `components/ui.tsx`, `kit.tsx`): jasny motyw domyślnie, ciepłe tło, zieleń, Inter + Fraunces, tabele, panele boczne / bottom sheets.
 - Nawigacja wg ról (`lib/nav.ts`, `components/shell.tsx`): zwijany sidebar i zakładki obszaru na komputerze, dolny pasek i „Więcej” na telefonie, przełącznik kontekstu, wyszukiwarka, szybkie akcje.
 - Przebudowane układy: logowanie, pulpity 6 ról, zadania (w tym działania zbiorcze), konie i karta konia, kalendarz, magazyn, należności, boksy, grafik personelu, wiadomości, rejestry.
-- Pozostałe ekrany (m.in. szkółka, treningi, wizyty, sport, własność, przejazdy, budżet, pastwiska, plany, asystent, ustawienia) dostały nowy system projektowy i nawigację, ale zachowały dotychczasowy układ treści.
+- Druga tura (26.12.2026) — nowe układy pozostałych ekranów: szkółka, treningi, wizyty, sport, dzierżawa/hodowla/sprzedaż, jazdy, budżet, pastwiska (kafelki obsady), pakiety, asystent, ustawienia, profil, zasoby, lokalizacje ośrodka. Długie karty zastąpione listami z panelem szczegółów; demo ma dane dla tych ekranów.
+- Bez zmian układu (mają tylko nowy system projektowy): usługi, infrastruktura, powiadomienia, zaproszenia, moderacja, panel operatora, ICE, onboarding.
 - Podgląd: `pnpm demo:local` (PGlite, bez Dockera), http://localhost:8310.
 - Backend: jedna poprawka — sprawdzanie dostępu do konia w rezerwacji korzysta z tej samej transakcji (inaczej zakleszczenie na bazie z jednym połączeniem).
 
@@ -22,7 +23,9 @@
 | Chromium 1440 px i telefon (emulacja) | przejrzane wybrane ekrany ról; kliknięte: wyszukiwarka, szybkie dodawanie, odhaczenie i działania zbiorcze zadań, panele zadania/konia/wydarzenia/magazynu, przełącznik kontekstu i ról |
 | `pnpm smoke` | 87 ✔, exit 0 (Postgres z Compose w środowisku w chmurze) |
 
-Nie sprawdzone: fizyczne telefony i native dev build, ciemny motyw, tryb offline po przebudowie, każdy formularz na każdym ekranie, ról nie sprawdzono na wszystkich ich ekranach.
+Druga tura: `pnpm typecheck` i `pnpm build` OK, bundle JS Android/iOS powstały, zrzuty Chromium (komputer i emulacja telefonu) wybranych ekranów, kliknięte panele szczegółów, potwierdzenie treningu z wiersza, formularz wydatku, przykład pytania w asystencie i przełączenie motywu. `pnpm smoke` nie powtarzany (backend bez zmian).
+
+Nie sprawdzone: fizyczne telefony i native dev build, ciemny motyw poza ustawieniami, tryb offline po przebudowie, zapis większości formularzy, nie każda zakładka i rola na każdym ekranie, nagrywanie jazdy GPS.
 
 ## Ustalenia właściciela po E12
 

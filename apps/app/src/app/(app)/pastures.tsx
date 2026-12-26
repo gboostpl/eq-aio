@@ -1,14 +1,17 @@
 import { groupSchema, paddockKinds, paddockSchema, paddockStatuses } from '@eq/contracts';
 import { t } from '@eq/i18n';
+import { radius, spacing } from '@eq/ui';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { FaultForm } from '../../components/fault-form';
-import { ActionButton, Chips, Empty, Expander, Item, label, Load, options, Page } from '../../components/kit';
+import { ActionButton, Chips, Empty, Expander, Item, label, Load, options, Page, Table } from '../../components/kit';
 import { dateTime } from '../../components/money';
 import { Register } from '../../components/register';
-import { Card, Notice } from '../../components/ui';
+import { Badge, Notice, Progress, Text, type PressState } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { useAppContext } from '../../lib/context';
+import { useTheme } from '../../lib/theme';
 
 type Named = { id: string; name: string };
 type Paddock = Named & { kind: string; capacity: number; areaM2: number | null; surface: string | null; water: string | null; status: string; restUntil: string | null; note: string | null; occupants: Named[] };
@@ -30,7 +33,7 @@ function OrgPastures({ id, manage }: { id: string; manage: boolean }) {
   const data = useApi<Data>(`/v1/orgs/${id}/pastures`);
   const base = `/v1/orgs/${id}`;
   return (
-    <Page title={t('nav.pastures')}>
+    <Page title={t('nav.pastures')} width="wide">
       <Chips tabs items={options('pastures', ['paddocks', 'groups', 'history'])} value={tab} onChange={setTab} />
       <Load query={data}>
         {(d) =>
@@ -55,6 +58,7 @@ function OrgPastures({ id, manage }: { id: string; manage: boolean }) {
               addLabel={t('pastures.add')}
               empty={t('pastures.noPaddocks')}
               title={(p) => p.name}
+              tile={(p, open) => <PaddockTile key={p.id} p={p} onPress={open} />}
               badge={(p) => (p.status === 'OPEN' ? `${p.occupants.length}/${p.capacity}` : label('enum.paddockStatus', p.status))}
               subtitle={(p) => (p.occupants.length ? t('pastures.occupants', { names: p.occupants.map((o) => o.name).join(', ') }) : t('pastures.free'))}
               extra={(p) => (
@@ -88,16 +92,43 @@ function OrgPastures({ id, manage }: { id: string; manage: boolean }) {
               />
             </>
           ) : (
-            <Card>
-              {d.history.length === 0 ? <Empty text={t('pastures.noHistory')} /> : null}
-              {d.history.map((h) => (
-                <Item key={h.id} title={`${h.horse} · ${h.paddock}`} subtitle={`${dateTime(h.from)} – ${h.to ? dateTime(h.to) : ''}`} />
-              ))}
-            </Card>
+            <Table
+              empty={t('pastures.noHistory')}
+              rows={d.history}
+              columns={[
+                { key: 'horse', title: t('stock.horse'), render: (h) => h.horse },
+                { key: 'paddock', title: t('pastures.name'), render: (h) => h.paddock },
+                { key: 'from', title: t('sport.from'), width: 180, render: (h) => dateTime(h.from) },
+                { key: 'to', title: t('sport.to'), width: 180, render: (h) => (h.to ? dateTime(h.to) : '—') },
+              ]}
+              mobile={(h) => <Item key={h.id} title={`${h.horse} · ${h.paddock}`} subtitle={`${dateTime(h.from)} – ${h.to ? dateTime(h.to) : ''}`} />}
+            />
           )
         }
       </Load>
     </Page>
+  );
+}
+
+/** Kafelek miejsca: stan, obsada i kto na nim jest. */
+function PaddockTile({ p, onPress }: { p: Paddock; onPress: () => void }) {
+  const { colors } = useTheme();
+  const open = p.status === 'OPEN';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={p.name}
+      onPress={onPress}
+      style={({ hovered }: PressState) => ({ flexGrow: 1, flexBasis: 200, maxWidth: 320, gap: spacing.xs, padding: spacing.md, borderWidth: 1, borderRadius: radius.md, borderColor: hovered ? colors.borderStrong : colors.border, backgroundColor: open ? colors.surface : colors.subtle })}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Text variant="strong" style={{ flex: 1 }}>{p.name}</Text>
+        {open ? <Text variant="label" muted>{`${p.occupants.length}/${p.capacity}`}</Text> : <Badge>{label('enum.paddockStatus', p.status)}</Badge>}
+      </View>
+      <Text variant="caption" muted>{label('enum.paddockKind', p.kind)}</Text>
+      {open ? <Progress value={p.occupants.length} max={p.capacity} /> : null}
+      <Text variant="caption" numberOfLines={2}>{p.occupants.length ? p.occupants.map((o) => o.name).join(', ') : t('pastures.free')}</Text>
+    </Pressable>
   );
 }
 

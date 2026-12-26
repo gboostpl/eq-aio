@@ -1,5 +1,7 @@
 import { t } from '@eq/i18n';
+import { spacing } from '@eq/ui';
 import { useState } from 'react';
+import { View } from 'react-native';
 import type { z } from 'zod';
 import { api } from '../lib/api';
 import { ActionButton, Empty, Expander, Form, Item, type FieldSpec } from './kit';
@@ -23,6 +25,7 @@ export function Register<R extends RegisterRow>({
   remove,
   edit = true,
   extra,
+  tile,
 }: {
   path: string;
   rows: R[];
@@ -39,6 +42,8 @@ export function Register<R extends RegisterRow>({
   remove?: boolean;
   edit?: boolean;
   extra?: (row: R) => React.ReactNode;
+  /** Kafelek zamiast wiersza (plan miejsc). */
+  tile?: (row: R, open: () => void) => React.ReactNode;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const current = rows.find((r) => r.id === open);
@@ -49,7 +54,8 @@ export function Register<R extends RegisterRow>({
           {(close) => <Form raw schema={schema} initial={initial} fields={fields} submitLabel={addLabel} submit={(v) => api('POST', path, v)} onDone={close} />}
         </Expander>
       ) : null}
-      <Card list>
+      {tile && rows.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>{rows.map((row) => tile(row, () => setOpen(row.id)))}</View> : null}
+      {tile && rows.length ? null : <Card list>
         {rows.length === 0 ? <Empty text={empty} /> : null}
         {rows.map((row) => (
           <Item
@@ -61,7 +67,7 @@ export function Register<R extends RegisterRow>({
             onPress={edit || extra ? () => setOpen(row.id) : undefined}
           />
         ))}
-      </Card>
+      </Card>}
       <Sheet open={Boolean(current)} title={current ? title(current) : ''} onClose={() => setOpen(null)}>
         {current ? (
           <>

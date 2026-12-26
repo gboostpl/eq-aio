@@ -3,8 +3,8 @@ import { t } from '@eq/i18n';
 import { useState } from 'react';
 import { Platform } from 'react-native';
 import { upload } from '../../components/horse-profile';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row } from '../../components/kit';
-import { money, today } from '../../components/money';
+import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Columns2, Detail } from '../../components/kit';
+import { money, plDate, today } from '../../components/money';
 import { Card, Notice, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { openFile } from '../../lib/files';
@@ -23,7 +23,7 @@ export default function OwnershipScreen() {
   const [tab, setTab] = useState('leases');
   const query = useApi<Data>('/v1/ownership');
   return (
-    <Page title={t('nav.ownership')}>
+    <Page title={t('nav.ownership')} width="wide">
       <Chips tabs items={options('own.tab', ['leases', 'breeding', 'sales', 'transfers'])} value={tab} onChange={setTab} />
       <Load query={query}>
         {(d) => (
@@ -51,27 +51,26 @@ function Leases({ d }: { d: Data }) {
   const days = (list: number[]) => list.map((n) => label('enum.weekday', String(n))).join(', ') || t('own.allDays');
   return (
     <>
-      <Card>
+      <Card list>
         {d.leases.length === 0 ? <Empty text={t('own.noLeases')} /> : null}
         {d.leases.map((l) => (
-          <Item key={l.id} title={`${l.horse} · ${l.incoming ? l.owner : l.lessee}`} badge={label('enum.lease', l.status)} subtitle={`${label('enum.leaseKind', l.kind)} · ${l.startsOn} – ${l.endsOn ?? '…'} · ${days(l.days)}`}>
+          <Detail key={l.id} icon="document-text-outline" quick={l.status === 'PROPOSED' && l.incoming ? <Row><ActionButton compact title={t('staff.accept')} variant="primary" run={() => api('POST', `/v1/leases/${l.id}/accept`)} /></Row> : null} title={`${l.horse} · ${l.incoming ? l.owner : l.lessee}`} badge={label('enum.lease', l.status)} subtitle={`${label('enum.leaseKind', l.kind)} · ${plDate(l.startsOn)} – ${l.endsOn ? plDate(l.endsOn) : '…'} · ${days(l.days)}`}>
             <Info name={t('own.fee')} value={l.feeGrosze ? money(l.feeGrosze) : null} />
             <Info name={t('own.duties')} value={l.duties} />
             <Info name={t('own.expenses')} value={l.expenseRules} />
             <Info name={t('own.read')} value={l.read.map((c) => label('enum.category', c)).join(', ')} />
             <Files list={l.documents} />
             <Row>
-              {l.status === 'PROPOSED' && l.incoming ? <ActionButton title={t('staff.accept')} variant="primary" run={() => api('POST', `/v1/leases/${l.id}/accept`)} /> : null}
               {l.status === 'PROPOSED' || l.status === 'ACTIVE' ? <ActionButton title={t('own.end')} confirm run={() => api('POST', `/v1/leases/${l.id}/end`)} /> : null}
               <ActionButton title={t('sport.addFile')} run={() => upload(`/v1/refs/lease/${l.id}/documents`, 'file')} />
             </Row>
-          </Item>
+          </Detail>
         ))}
       </Card>
       {d.horses.length ? (
-        <Expander title={t('own.addLease')}>
+        <Row>
+        <Expander title={t('own.addLease')} icon="add">
           {(close) => (
-            <Card>
               <Form
                 raw
                 schema={leaseSchema}
@@ -94,9 +93,9 @@ function Leases({ d }: { d: Data }) {
                 submit={(v) => api('POST', '/v1/leases', v)}
                 onDone={close}
               />
-            </Card>
           )}
         </Expander>
+        </Row>
       ) : null}
     </>
   );
@@ -123,7 +122,9 @@ function HorseBreeding({ id, horses }: { id: string; horses: Horse[] }) {
   return (
     <Load query={query}>
       {(b) => (
-        <>
+        <Columns2
+          main={
+          <>
           <Card title={t('own.pedigree')}>
             {b.pedigree.length === 0 ? <Empty text={t('own.noPedigree')} /> : null}
             {[...b.pedigree].sort((a, c) => a.path.length - c.path.length || a.path.localeCompare(c.path)).map((n) => (
@@ -131,7 +132,10 @@ function HorseBreeding({ id, horses }: { id: string; horses: Horse[] }) {
             ))}
             <Info name={t('own.offspring')} value={b.offspring.map((o) => o.name).join(', ')} />
             {b.canEdit ? (
+              <Expander title={t('common.edit')} icon="create-outline">
+              {(close) => (
               <Form
+                onDone={close}
                 raw
                 schema={pedigreeSchema}
                 initial={{ path: 'S' }}
@@ -143,8 +147,13 @@ function HorseBreeding({ id, horses }: { id: string; horses: Horse[] }) {
                 submitLabel={t('profile.save')}
                 submit={(v) => api('PUT', `/v1/horses/${id}/pedigree`, v)}
               />
+              )}
+              </Expander>
             ) : null}
           </Card>
+          </>
+          }
+          aside={
           <Card title={t('own.records')}>
             <Info name={t('own.cost')} value={money(b.costGrosze)} />
             {b.records.map((r) => (
@@ -175,7 +184,8 @@ function HorseBreeding({ id, horses }: { id: string; horses: Horse[] }) {
               </Expander>
             ) : null}
           </Card>
-        </>
+          }
+        />
       )}
     </Load>
   );
@@ -184,18 +194,22 @@ function HorseBreeding({ id, horses }: { id: string; horses: Horse[] }) {
 function Sales({ d }: { d: Data }) {
   return (
     <>
-      {d.sales.map((s) => (
-        <SaleCard key={s.id} s={s} horse={d.horses.find((h) => h.id === s.horseId)} />
-      ))}
-      {d.sales.length === 0 ? <Empty text={t('own.noSales')} /> : null}
+      <Card list>
+        {d.sales.length === 0 ? <Empty text={t('own.noSales')} /> : null}
+        {d.sales.map((s) => (
+          <Detail key={s.id} icon="pricetag-outline" title={s.horse} subtitle={[money(s.priceGrosze), t('own.leads', { count: s.leads.length })].filter(Boolean).join(' · ')} badge={label('enum.sale', s.status)}>
+            <SaleCard s={s} horse={d.horses.find((h) => h.id === s.horseId)} />
+          </Detail>
+        ))}
+      </Card>
       {d.horses.length ? (
-        <Expander title={t('own.addSale')}>
+        <Row>
+        <Expander title={t('own.addSale')} icon="add">
           {(close) => (
-            <Card>
               <Form raw schema={saleSchema} fields={[{ name: 'horseId', label: t('stock.horse'), type: 'select', options: pick(d.horses) }, { name: 'price', label: t('billing.amount'), type: 'number' }, { name: 'description', label: t('sport.description'), type: 'multiline' }]} submitLabel={t('own.addSale')} submit={(v) => api('POST', '/v1/sales', v)} onDone={close} />
-            </Card>
           )}
         </Expander>
+        </Row>
       ) : null}
     </>
   );
@@ -205,8 +219,7 @@ function SaleCard({ s, horse }: { s: Sale; horse?: Horse }) {
   const [link, setLink] = useState<string | null>(null);
   const documents = [...(horse?.documents ?? []), ...s.documents];
   return (
-    <Card title={`${s.horse} · ${money(s.priceGrosze) ?? '—'}`}>
-      <Text muted>{label('enum.sale', s.status)}</Text>
+    <>
       <Info name={t('sport.description')} value={s.description} />
       <Files list={s.documents} />
       <ActionButton title={t('sport.addFile')} run={() => upload(`/v1/refs/sale/${s.id}/documents`, 'file')} />
@@ -246,7 +259,7 @@ function SaleCard({ s, horse }: { s: Sale; horse?: Horse }) {
         )}
       </Expander>
       {link ? <Text selectable>{link}</Text> : null}
-    </Card>
+    </>
   );
 }
 
@@ -276,10 +289,10 @@ function Transfers({ d }: { d: Data }) {
   return (
     <>
       <Notice>{t('own.transferNote')}</Notice>
-      <Card>
+      <Card list>
         {d.transfers.length === 0 ? <Empty text={t('own.noTransfers')} /> : null}
         {d.transfers.map((x) => (
-          <Item key={x.id} title={`${x.horse} · ${x.incoming ? x.from : x.toEmail}`} badge={label('enum.transfer', x.status)} subtitle={x.categories.map((c) => label('enum.category', c)).join(', ')}>
+          <Item icon="swap-horizontal-outline" key={x.id} title={`${x.horse} · ${x.incoming ? x.from : x.toEmail}`} badge={label('enum.transfer', x.status)} subtitle={x.categories.map((c) => label('enum.category', c)).join(', ')}>
             {x.status === 'PENDING' ? (
               <Row>
                 {x.incoming ? (

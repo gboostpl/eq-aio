@@ -1,7 +1,7 @@
 import { blockSchema, bookingRoles, resourceKinds, resourceSchema, weekdays, type BlockInfo, type BookingInfo, type Member, type OrgDetail, type ResourceInfo, type Utilization } from '@eq/contracts';
 import { t } from '@eq/i18n';
 import { Redirect } from 'expo-router';
-import { ActionButton, Empty, Expander, Form, Item, label, Load, options, Page, type FieldSpec } from '../../components/kit';
+import { ActionButton, Empty, Expander, Form, Item, label, Load, options, Page, type FieldSpec, Detail } from '../../components/kit';
 import { dateTime, money, today } from '../../components/money';
 import { Card, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
@@ -48,30 +48,31 @@ function OrgResources({ id, manage }: { id: string; manage: boolean }) {
   const defaults = { capacity: 1, minMinutes: 30, maxMinutes: 120, bufferMinutes: 0, openFrom: '06:00', openTo: '22:00', active: true };
 
   return (
-    <Page title={t('nav.resources')}>
+    <Page
+      title={t('nav.resources')}
+      actions={
+        manage ? (
+          <Expander title={t('resources.add')} icon="add" variant="primary">
+            {(close) => <Form schema={resourceSchema} initial={{ ...defaults, kind: 'ARENA' }} fields={fields} submitLabel={t('resources.add')} submit={(v) => api('POST', `/v1/orgs/${id}/resources`, input(v))} onDone={close} />}
+          </Expander>
+        ) : null
+      }
+    >
       {pending.length ? (
-        <Card title={t('booking.pending')}>
+        <Card title={t('booking.pending')} list>
           {pending.map((b) => (
             <Item key={b.id} title={`${dateTime(b.startsAt)}  ${b.title}`} subtitle={`${b.createdByName} · ${b.resources.map((r) => r.name).join(', ')}`} href={`/bookings/${b.id}`} />
           ))}
         </Card>
       ) : null}
-      {manage ? (
-        <Expander title={t('resources.add')}>
-          {(close) => (
-            <Card>
-              <Form schema={resourceSchema} initial={{ ...defaults, kind: 'ARENA' }} fields={fields} submitLabel={t('resources.add')} submit={(v) => api('POST', `/v1/orgs/${id}/resources`, input(v))} onDone={close} />
-            </Card>
-          )}
-        </Expander>
-      ) : null}
-      <Card>
+      <Card list>
         <Load query={resources}>
           {(list) =>
             list.length ? (
               list.map((r) => (
-                <Item
+                <Detail
                   key={r.id}
+                  icon="cube-outline"
                   title={r.name}
                   subtitle={[label('enum.resource', r.kind), `${r.openFrom}–${r.openTo}`, money(r.priceGrosze), usage.data?.find((u) => u.resourceId === r.id) && t('resources.usage', usage.data.find((u) => u.resourceId === r.id)!)].filter(Boolean).join(' · ')}
                   badge={r.active ? null : t('catalog.inactive')}
@@ -108,7 +109,7 @@ function OrgResources({ id, manage }: { id: string; manage: boolean }) {
                       )}
                     </Expander>
                   ) : null}
-                </Item>
+                </Detail>
               ))
             ) : (
               <Empty text={t('resources.none')} />
@@ -118,11 +119,9 @@ function OrgResources({ id, manage }: { id: string; manage: boolean }) {
         {manage ? <Text variant="caption" muted>{t('resources.usageHint')}</Text> : null}
       </Card>
       {blocks.data?.length ? (
-        <Card title={t('resources.blocks')}>
+        <Card title={t('resources.blocks')} list>
           {blocks.data.map((b) => (
-            <Item key={b.id} title={b.resourceName ?? b.horseName ?? ''} subtitle={[`${dateTime(b.startsAt)} – ${dateTime(b.endsAt)}`, b.reason].filter(Boolean).join(' · ')}>
-              <ActionButton title={t('common.remove')} confirm run={() => api('DELETE', `/v1/blocks/${b.id}`)} />
-            </Item>
+            <Item key={b.id} title={b.resourceName ?? b.horseName ?? ''} subtitle={[`${dateTime(b.startsAt)} – ${dateTime(b.endsAt)}`, b.reason].filter(Boolean).join(' · ')} right={<ActionButton compact title={t('common.remove')} confirm run={() => api('DELETE', `/v1/blocks/${b.id}`)} />} />
           ))}
         </Card>
       ) : null}

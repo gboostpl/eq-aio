@@ -2,8 +2,9 @@ import { automationKinds, businessCategories, composeKinds, healthKinds, horseCa
 import { isMessageKey, t } from '@eq/i18n';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { upload } from '../../components/horse-profile';
-import { ActionButton, Chips, Empty, Info, Item, label, Load, options, Page, Row } from '../../components/kit';
+import { ActionButton, Chips, Empty, Info, Item, label, Load, options, Page, Row, Columns2 } from '../../components/kit';
 import { today } from '../../components/money';
 import { Button, Card, Field, Notice, Text } from '../../components/ui';
 import { VoiceButton } from '../../components/voice';
@@ -25,7 +26,7 @@ export default function AssistantScreen() {
   const org = membership && membership.role !== 'CLIENT' ? membership.organizationId : null;
   const status = useApi<Status>('/v1/ai/status');
   return (
-    <Page title={t('nav.assistant')}>
+    <Page title={t('nav.assistant')} width="wide">
       <Chips tabs items={options('ai.tab', ['ask', 'capture', 'insights', 'compose', 'settings'])} value={tab} onChange={setTab} />
       {status.data && !status.data.configured ? <Notice>{t('ai.notConfigured')}</Notice> : null}
       {tab === 'ask' ? <Ask org={org} /> : null}
@@ -48,18 +49,35 @@ function Ask({ org }: { org: string | null }) {
     setQuestion('');
   });
   return (
-    <>
-      {history.map((m, i) => (
-        <Card key={i}>
-          <Text variant="caption" muted>{m.role === 'user' ? t('ai.you') : t('ai.answerFrom')}</Text>
-          <Text selectable>{m.text}</Text>
-          {m.sources?.length ? <Info name={t('ai.sources')} value={m.sources.map((s) => `${s.label} [${s.ref}]`).join('; ')} /> : null}
+    <Columns2
+      main={
+        <>
+          {history.map((m, i) => (
+            <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'stretch', maxWidth: '100%' }}>
+              <Card>
+                <Text variant="caption" muted>{m.role === 'user' ? t('ai.you') : t('ai.answerFrom')}</Text>
+                <Text selectable>{m.text}</Text>
+                {m.sources?.length ? <Info name={t('ai.sources')} value={m.sources.map((s) => `${s.label} [${s.ref}]`).join('; ')} /> : null}
+              </Card>
+            </View>
+          ))}
+          <Card>
+            <Field label={t('ai.question')} value={question} onChangeText={setQuestion} multiline placeholder={t(org ? 'ai.exampleStable' : 'ai.examplePrivate')} />
+            <Row>
+              <Button title={t('ai.ask')} icon="send" busy={send.isPending} onPress={() => question.trim() && send.mutate()} />
+            </Row>
+            <Failure error={send.error} />
+          </Card>
+        </>
+      }
+      aside={
+        <Card title={t('ai.examples')} list>
+          {(org ? ['ai.exampleStable', 'ai.exampleStock', 'ai.exampleTasks'] : ['ai.examplePrivate', 'ai.exampleCosts', 'ai.exampleTraining']).map((key) => (
+            <Item key={key} icon="chatbubble-ellipses-outline" title={t(key as 'ai.exampleStable')} onPress={() => setQuestion(t(key as 'ai.exampleStable'))} />
+          ))}
         </Card>
-      ))}
-      <Field label={t('ai.question')} value={question} onChangeText={setQuestion} multiline placeholder={t(org ? 'ai.exampleStable' : 'ai.examplePrivate')} />
-      <Button title={t('ai.ask')} busy={send.isPending} onPress={() => question.trim() && send.mutate()} />
-      <Failure error={send.error} />
-    </>
+      }
+    />
   );
 }
 
@@ -74,7 +92,8 @@ function Capture({ org, status }: { org: string | null; status?: Status }) {
   });
   const scan = (from: 'file' | 'camera') => upload('/v1/ai/scan', from, org ? { organizationId: org } : {});
   return (
-    <>
+    <Columns2
+      main={
       <Card title={t('ai.quick')}>
         <Field label={t('ai.entry')} value={text} onChangeText={setText} multiline />
         {status?.transcription ? (
@@ -94,6 +113,8 @@ function Capture({ org, status }: { org: string | null; status?: Status }) {
           <ActionButton title={t('ai.scanPhoto')} run={() => scan('camera')} />
         </Row>
       </Card>
+      }
+      aside={
       <Load query={drafts}>
         {(rows) => (
           <>
@@ -119,7 +140,8 @@ function Capture({ org, status }: { org: string | null; status?: Status }) {
           </>
         )}
       </Load>
-    </>
+      }
+    />
   );
 }
 
@@ -276,19 +298,21 @@ function Settings({ org, status }: { org: string | null; status?: Status }) {
   return (
     <>
       {org ? <Chips items={options('ai.scope', ['me', 'org'])} value={scope} onChange={setScope} /> : null}
+      <Columns2
+        main={
       <Card title={t('ai.automations')}>
         <Load query={rules}>
           {(rows) => (
             <>
               {rows.map((r) => (
-                <Item key={r.kind} title={label('enum.automation', r.kind)} badge={r.enabled ? t('ai.on') : t('ai.off')}>
-                  <ActionButton title={r.enabled ? t('ai.disable') : t('ai.enable')} run={() => api('PUT', '/v1/ai/automations', { kind: r.kind, enabled: !r.enabled, organizationId: orgId })} />
-                </Item>
+                <Item key={r.kind} title={label('enum.automation', r.kind)} badge={r.enabled ? t('ai.on') : t('ai.off')} tone={r.enabled ? 'success' : 'neutral'} right={<ActionButton compact title={r.enabled ? t('ai.disable') : t('ai.enable')} run={() => api('PUT', '/v1/ai/automations', { kind: r.kind, enabled: !r.enabled, organizationId: orgId })} />} />
               ))}
             </>
           )}
         </Load>
       </Card>
+        }
+        aside={
       <Card title={t('ai.usage')}>
         {status ? <Info name={t('ai.myLimit')} value={`${status.usedUsd.toFixed(3)} / ${status.limitUsd} USD`} /> : null}
         <Field label={t('billing.period')} value={period} onChangeText={setPeriod} />
@@ -303,6 +327,8 @@ function Settings({ org, status }: { org: string | null; status?: Status }) {
           )}
         </Load>
       </Card>
+        }
+      />
     </>
   );
 }

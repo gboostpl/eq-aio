@@ -1,10 +1,11 @@
 import { confirmSessionSchema, goalKinds, goalSchema, pairSchema, sessionSchema, sessionTypes, type HorseSummary } from '@eq/contracts';
 import { t } from '@eq/i18n';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { Bars, Columns } from '../../components/charts';
 import { upload } from '../../components/horse-profile';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, type FieldSpec } from '../../components/kit';
-import { today } from '../../components/money';
+import { ActionButton, Avatar, Chips, Columns2, Detail, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Stats as Tiles, type FieldSpec } from '../../components/kit';
+import { plDate, today } from '../../components/money';
 import { Card, Field, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { openFile } from '../../lib/files';
@@ -25,13 +26,12 @@ export default function TrainingScreen() {
   const [horseId, setHorse] = useState<string | null>(null);
   const query = useApi<Training>(`/v1/training${horseId ? `?horseId=${horseId}` : ''}`);
   return (
-    <Page title={t('nav.training')}>
+    <Page title={t('nav.training')} width="wide" actions={query.data ? <Add d={query.data} /> : null}>
       <Chips tabs items={options('training.tab', ['today', 'journal', 'goals', 'pairs', 'stats'])} value={tab} onChange={setTab} />
       <Load query={query}>
         {(d) => (
           <>
-            {d.horses.length > 1 ? <Chips items={pick(d.horses)} value={horseId} onChange={(v) => setHorse(v === horseId ? null : v)} /> : null}
-            {tab === 'today' || tab === 'journal' ? <Add d={d} /> : null}
+            {d.horses.length > 1 ? <Chips scroll items={pick(d.horses)} value={horseId} onChange={(v) => setHorse(v === horseId ? null : v)} /> : null}
             {tab === 'today' ? <Today d={d} /> : null}
             {tab === 'journal' ? <Sessions list={d.sessions.filter((s) => s.date <= today())} /> : null}
             {tab === 'goals' ? <Goals d={d} /> : null}
@@ -48,9 +48,8 @@ export default function TrainingScreen() {
 function Add({ d }: { d: Training }) {
   const pairs = d.pairs.filter((p) => p.status === 'ACTIVE');
   return (
-    <Expander title={t('training.add')}>
+    <Expander title={t('training.add')} icon="add" variant="primary">
       {(close) => (
-        <Card>
           <Form
             raw
             schema={sessionSchema}
@@ -76,7 +75,6 @@ function Add({ d }: { d: Training }) {
             submit={(v) => api('POST', '/v1/training', v)}
             onDone={close}
           />
-        </Card>
       )}
     </Expander>
   );
@@ -88,22 +86,29 @@ function Today({ d }: { d: Training }) {
   const overdue = d.sessions.filter((s) => s.status === 'PLANNED' && s.date < day);
   const upcoming = d.sessions.filter((s) => s.date > day).reverse();
   return (
-    <>
-      <Card title={t('training.today')}>
-        {todays.length === 0 ? <Empty text={t('training.empty')} /> : null}
-        {todays.map((s) => (
-          <SessionItem key={s.id} s={s} />
-        ))}
-      </Card>
-      {overdue.length ? <Sessions title={t('training.overdue')} list={overdue} /> : null}
-      {upcoming.length ? <Sessions title={t('training.upcoming')} list={upcoming} /> : null}
-    </>
+    <Columns2
+      main={
+        <>
+          <Sessions title={t('training.today')} list={todays} />
+          {overdue.length ? <Sessions title={t('training.overdue')} list={overdue} /> : null}
+          {upcoming.length ? <Sessions title={t('training.upcoming')} list={upcoming} /> : null}
+        </>
+      }
+      aside={
+        <Card title={t('training.since', { date: plDate(d.from) })}>
+          <Info name={t('training.sessions')} value={d.stats.sessions} />
+          <Info name={t('training.hours')} value={Math.round(d.stats.minutes / 6) / 10} />
+          <Info name={t('training.planVsDone')} value={`${d.stats.plannedDone} / ${d.stats.planned}`} />
+          <Info name={t('training.goalsDone')} value={`${d.stats.goalsDone} / ${d.stats.goals}`} />
+        </Card>
+      }
+    />
   );
 }
 
 function Sessions({ list, title }: { list: Session[]; title?: string }) {
   return (
-    <Card title={title}>
+    <Card title={title} list>
       {list.length === 0 ? <Empty text={t('training.empty')} /> : null}
       {list.map((s) => (
         <SessionItem key={s.id} s={s} />
@@ -114,8 +119,15 @@ function Sessions({ list, title }: { list: Session[]; title?: string }) {
 
 function SessionItem({ s }: { s: Session }) {
   return (
-    <Item
-      title={`${s.date}${s.time ? ` ${s.time}` : ''} · ${label('enum.session', s.type)}`}
+    <Detail
+      heading={label('enum.session', s.type)}
+      quick={s.canConfirm && s.status === 'PLANNED' && s.date <= today() ? (
+        <Row>
+          <ActionButton compact title={t('training.confirm')} variant="primary" run={() => api('POST', `/v1/training/${s.id}/confirm`, { status: 'DONE' })} />
+          <ActionButton compact title={t('training.skip')} run={() => api('POST', `/v1/training/${s.id}/confirm`, { status: 'SKIPPED' })} />
+        </Row>
+      ) : null}
+      title={`${plDate(s.date)}${s.time ? ` ${s.time}` : ''} · ${label('enum.session', s.type)}`}
       subtitle={[s.horse, s.rider, s.trainer ? `${t('school.instructor')}: ${s.trainer}` : null, `${s.minutes} min`].filter(Boolean).join(' · ')}
       badge={label('enum.sessionStatus', s.status)}
     >
@@ -157,24 +169,16 @@ function SessionItem({ s }: { s: Session }) {
         <ActionButton title={t('training.media')} run={() => upload(`/v1/training/${s.id}/media`, 'media')} />
         {s.canEdit ? <ActionButton title={t('common.remove')} confirm run={() => api('DELETE', `/v1/training/${s.id}`)} /> : null}
       </Row>
-    </Item>
+    </Detail>
   );
 }
 
 function Goals({ d }: { d: Training }) {
   return (
     <>
-      <Card>
-        {d.goals.length === 0 ? <Empty text={t('training.noGoals')} /> : null}
-        {d.goals.map((g) => (
-          <Item key={g.id} title={g.title} subtitle={[label('enum.goal', g.kind), g.rider, g.horse, g.targetDate].filter(Boolean).join(' · ')} badge={g.status === 'DONE' ? t('training.achieved') : null}>
-            {g.status === 'OPEN' ? <ActionButton title={t('training.markDone')} run={() => api('POST', `/v1/goals/${g.id}/done`)} /> : null}
-          </Item>
-        ))}
-      </Card>
-      <Expander title={t('training.addGoal')}>
-        {(close) => (
-          <Card>
+      <Row>
+        <Expander title={t('training.addGoal')} icon="add">
+          {(close) => (
             <Form
               raw
               schema={goalSchema}
@@ -190,9 +194,15 @@ function Goals({ d }: { d: Training }) {
               submit={(v) => api('POST', '/v1/goals', v)}
               onDone={close}
             />
-          </Card>
-        )}
-      </Expander>
+          )}
+        </Expander>
+      </Row>
+      <Card list>
+        {d.goals.length === 0 ? <Empty text={t('training.noGoals')} /> : null}
+        {d.goals.map((g) => (
+          <Item key={g.id} icon={g.status === 'DONE' ? 'checkmark-circle' : 'flag-outline'} title={g.title} subtitle={[label('enum.goal', g.kind), g.rider, g.horse, g.targetDate ? plDate(g.targetDate) : null].filter(Boolean).join(' · ')} badge={g.status === 'DONE' ? t('training.achieved') : null} tone="success" right={g.status === 'OPEN' ? <ActionButton compact title={t('training.markDone')} run={() => api('POST', `/v1/goals/${g.id}/done`)} /> : <View />} />
+        ))}
+      </Card>
     </>
   );
 }
@@ -212,26 +222,26 @@ function Pairs({ d }: { d: Training }) {
   const horses = rider ? (clientHorses.data ?? []) : (own.data ?? []);
   return (
     <>
-      <Card>
+      <Card list>
         {d.pairs.length === 0 ? <Empty text={t('training.noPairs')} /> : null}
         {d.pairs.map((p) => (
-          <Item key={p.id} title={`${p.horse} · ${p.rider}`} subtitle={[p.discipline, p.level, p.trainer].filter(Boolean).join(' · ')} badge={p.status === 'PENDING' ? t('training.pending') : null}>
+          <Detail key={p.id} left={<Avatar name={p.horse ?? '—'} size={32} />} quick={p.canConfirm ? <Row><ActionButton compact title={t('training.confirmPair')} variant="primary" run={() => api('POST', `/v1/pairs/${p.id}/confirm`)} /></Row> : null} title={`${p.horse} · ${p.rider}`} subtitle={[p.discipline, p.level, p.trainer].filter(Boolean).join(' · ')} badge={p.status === 'PENDING' ? t('training.pending') : null}>
             <Info name={t('school.goals')} value={p.goals} />
             <Info name={t('training.program')} value={p.plan} />
             <Info name={t('school.remarks')} value={p.notes} />
-            {p.canConfirm ? <ActionButton title={t('training.confirmPair')} variant="primary" run={() => api('POST', `/v1/pairs/${p.id}/confirm`)} /> : null}
             {p.canEdit ? (
               <Expander title={t('common.edit')}>
                 {(close) => <Form raw schema={pairSchema} initial={p} fields={fields} submitLabel={t('profile.save')} submit={(v) => api('PUT', `/v1/pairs/${p.id}`, { ...(v as object), horseId: p.horseId })} onDone={close} />}
               </Expander>
             ) : null}
             <ActionButton title={t('training.endPair')} confirm run={() => api('POST', `/v1/pairs/${p.id}/end`)} />
-          </Item>
+          </Detail>
         ))}
       </Card>
-      <Expander title={t('training.addPair')}>
+      <Row>
+      <Expander title={t('training.addPair')} icon="add">
         {(close) => (
-          <Card>
+          <>
             {d.clients.length ? (
               <>
                 <Text muted>{t('training.forClient')}</Text>
@@ -248,9 +258,10 @@ function Pairs({ d }: { d: Training }) {
               submit={(v) => api('POST', '/v1/pairs', { ...(v as object), riderId: rider })}
               onDone={close}
             />
-          </Card>
+          </>
         )}
       </Expander>
+      </Row>
     </>
   );
 }
@@ -261,26 +272,35 @@ function Stats({ d }: { d: Training }) {
   const day = d.sessions.filter((x) => x.date === date && x.status === 'DONE');
   return (
     <>
-      <Card title={t('training.since', { date: d.from })}>
-        <Info name={t('training.sessions')} value={s.sessions} />
-        <Info name={t('training.hours')} value={Math.round(s.minutes / 6) / 10} />
-        <Info name={t('training.restDays')} value={s.restDays} />
-        <Info name={t('training.planVsDone')} value={`${s.plannedDone} / ${s.planned}`} />
-        <Info name={t('training.goalsDone')} value={`${s.goalsDone} / ${s.goals}`} />
-      </Card>
-      {s.byType.length ? (
-        <Card title={t('training.byType')}>
-          <Bars data={s.byType.map((x) => ({ name: label('enum.session', x.name), value: x.value }))} format={(v) => `${v} min`} />
-        </Card>
-      ) : null}
-      {s.weeks.length ? <Columns title={t('training.weeks')} data={s.weeks.map((w) => ({ name: w.name.slice(5), value: w.value }))} format={String} /> : null}
-      <Card title={t('training.dayCheck')}>
-        <Field label={t('training.date')} value={date} onChangeText={setDate} />
-        {day.length === 0 ? <Empty text={t('training.notTrained')} /> : null}
-        {day.map((x) => (
-          <Info key={x.id} name={`${x.horse ?? '—'} · ${label('enum.session', x.type)}`} value={`${x.rider} · ${x.minutes} min`} />
-        ))}
-      </Card>
+      <Text variant="caption" muted>{t('training.since', { date: plDate(d.from) })}</Text>
+      <Tiles
+        items={[
+          { label: t('training.sessions'), value: s.sessions },
+          { label: t('training.hours'), value: Math.round(s.minutes / 6) / 10 },
+          { label: t('training.restDays'), value: s.restDays },
+          { label: t('training.planVsDone'), value: `${s.plannedDone} / ${s.planned}`, progress: s.planned ? [s.plannedDone, s.planned] : undefined },
+          { label: t('training.goalsDone'), value: `${s.goalsDone} / ${s.goals}`, progress: s.goals ? [s.goalsDone, s.goals] : undefined },
+        ]}
+      />
+      <Columns2
+        main={s.weeks.length ? <Columns title={t('training.weeks')} data={s.weeks.map((w) => ({ name: w.name.slice(5), value: w.value }))} format={String} /> : null}
+        aside={
+          <>
+            {s.byType.length ? (
+              <Card title={t('training.byType')}>
+                <Bars data={s.byType.map((x) => ({ name: label('enum.session', x.name), value: x.value }))} format={(v) => `${v} min`} />
+              </Card>
+            ) : null}
+            <Card title={t('training.dayCheck')}>
+              <Field label={t('training.date')} value={date} onChangeText={setDate} />
+              {day.length === 0 ? <Empty text={t('training.notTrained')} /> : null}
+              {day.map((x) => (
+                <Info key={x.id} name={`${x.horse ?? '—'} · ${label('enum.session', x.type)}`} value={`${x.rider} · ${x.minutes} min`} />
+              ))}
+            </Card>
+          </>
+        }
+      />
     </>
   );
 }

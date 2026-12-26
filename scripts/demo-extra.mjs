@@ -94,5 +94,42 @@ export async function extra({ demo, anna, julia, marek, marekId, org, base, join
 
   // Wizyta specjalisty i wiadomości
   await add(anna, 'POST', '/v1/threads', { organizationId: org, kind: 'ANNOUNCEMENT', title: 'Kowal w czwartek', body: 'Proszę zgłaszać konie do kucia do jutra do 18:00.' });
+  // Sport, własność, jazdy i wizyty – żeby te ekrany dało się obejrzeć z treścią.
+  const paddocks = await add(anna, 'GET', `${base}/pastures`);
+  if (paddocks?.paddocks?.[0]) await add(anna, 'POST', `${base}/turnout`, { paddockId: paddocks.paddocks[0].id, horseIds: [horses[0].id, horses[1].id] });
+
+  await add(julia, 'POST', '/v1/training', { horseId: horses[0].id, date: day(0), time: '17:00', minutes: '45', type: 'DRESSAGE', plan: 'Przejścia kłus–galop, koła 15 m.', status: 'PLANNED' });
+  await add(julia, 'POST', '/v1/training', { horseId: horses[1].id, date: day(2), time: '09:00', minutes: '40', type: 'JUMPING', plan: 'Drągi i niski szereg.', status: 'PLANNED' });
+
+  const competition = await add(julia, 'POST', '/v1/competitions', { name: 'Zimowe Zawody Ujeżdżeniowe (demo)', discipline: 'DRESSAGE', startDate: day(4), entryDeadline: day(2), place: 'Ośrodek Dębina' });
+  if (competition?.id) {
+    await add(julia, 'POST', `/v1/competitions/${competition.id}/entries`, { horseId: horses[0].id, riderId: juliaId, className: 'L-1' });
+    for (const title of ['Paszport konia', 'Ogłowie i siodło', 'Derka transportowa']) await add(julia, 'POST', '/v1/checklist', { refKey: `competition:${competition.id}`, title });
+  }
+  await add(julia, 'POST', '/v1/trips', { purpose: 'COMPETITION', competitionId: competition?.id, origin: 'Stajnia Pod Lipami', destination: 'Ośrodek Dębina', departAt: `${day(4)} 06:00`, returnAt: `${day(4)} 19:00`, horseIds: [horses[0].id] });
+  await add(julia, 'POST', '/v1/checklist-templates', { name: 'Wyjazd na zawody', items: 'Paszport konia\nSiano na drogę\nWiadra i woda' });
+
+  await add(julia, 'POST', '/v1/sales', { horseId: horses[2].id, price: '18000', description: 'Spokojny koń do rekreacji (ogłoszenie demonstracyjne).' });
+  const sale = (await add(julia, 'GET', '/v1/ownership'))?.sales?.[0];
+  if (sale?.id) await add(julia, 'POST', `/v1/sales/${sale.id}/leads`, { name: 'Marta K. (demo)', contact: '000 000 003', stage: 'INTERESTED' });
+  await add(julia, 'POST', '/v1/leases', { horseId: horses[1].id, lesseeEmail: kuba.email, kind: 'SHARED', startsOn: day(0), days: [2, 4], fee: '300', duties: 'Czyszczenie po jeździe.' });
+
+  const contact = await add(julia, 'POST', '/v1/contacts', { name: 'Piotr (demo)', phone: '000 000 002' });
+  await add(julia, 'POST', '/v1/ride-plans', { horseId: horses[1].id, startPlace: 'Brama główna', route: 'Pętla przez las, ok. 8 km', departAt: `${day(1)} 10:00`, returnAt: `${day(1)} 12:00`, contactId: contact?.id });
+
+  await add(ewa, 'PUT', '/v1/pro/profile', { kinds: ['VET'], headline: 'Opieka weterynaryjna w stajniach (demo)', areas: 'Kraków i okolice' });
+  const practice = await add(ewa, 'POST', '/v1/orgs', { name: 'Gabinet Ewy Maj (demo)', type: 'PRACTICE' });
+  if (practice?.id) {
+    await add(ewa, 'POST', `/v1/orgs/${practice.id}/services`, { name: 'Wizyta kontrolna', price: '220', minutes: 60 });
+    const visits = await add(ewa, 'GET', '/v1/visits');
+    const mine = visits?.providing?.find((p) => p.id === practice.id);
+    if (mine?.joinCode) await add(julia, 'POST', '/v1/pro/connect', { joinCode: mine.joinCode });
+    const offer = (await add(julia, 'GET', '/v1/visits'))?.practices?.find((p) => p.id === practice.id);
+    const service = offer?.services?.[0];
+    if (service) {
+      await add(julia, 'POST', '/v1/visits', { organizationId: practice.id, horseId: horses[0].id, serviceTypeId: service.id, start: `${day(5)} 10:00`, note: 'Kontrola przed sezonem.', share: ['BASIC', 'HEALTH'] });
+    }
+  }
+
   if (problems.length) console.log(`Uwaga – części danych demonstracyjnych nie udało się dodać:\n  ${problems.join('\n  ')}`);
 }

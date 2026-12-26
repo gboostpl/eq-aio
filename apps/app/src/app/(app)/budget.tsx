@@ -1,14 +1,13 @@
 import { budgetSchema, ownerCategories, personalExpenseSchema, settlementSchema, shareRuleSchema, type HorseSummary } from '@eq/contracts';
 import { t } from '@eq/i18n';
-import { router } from 'expo-router';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { AiLinks } from '../../components/ai-links';
 import { Bars, Columns } from '../../components/charts';
 import { upload } from '../../components/horse-profile';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row } from '../../components/kit';
-import { money, today } from '../../components/money';
-import { Card } from '../../components/ui';
+import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Columns2, Detail, Stats } from '../../components/kit';
+import { money, plDate, today } from '../../components/money';
+import { Card, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { openFile } from '../../lib/files';
 
@@ -35,13 +34,12 @@ export default function BudgetScreen() {
   const horses = useApi<HorseSummary[]>('/v1/horses');
   const options_ = horses.data?.map((h) => ({ value: h.id, label: h.name })) ?? [];
   return (
-    <Page title={t('nav.budget')}>
-      <AiLinks show={['scan', 'analyze']} />
-      <Chips tabs items={options('budget.tab', ['overview', 'entries', 'shared', 'limits'])} value={tab} onChange={setTab} />
-      <Chips items={[-1, 0].map((d) => ({ value: String(Number(today().slice(0, 4)) + d), label: String(Number(today().slice(0, 4)) + d) }))} value={year} onChange={setYear} />
-      <Expander title={t('budget.add')} icon="add" variant="primary" initiallyOpen={create === '1'}>
-        {(close) => (
-          <Card>
+    <Page
+      title={t('nav.budget')}
+      width="wide"
+      actions={
+        <Expander title={t('budget.add')} icon="add" variant="primary" initiallyOpen={create === '1'}>
+          {(close) => (
             <Form
               raw
               schema={personalExpenseSchema}
@@ -60,53 +58,83 @@ export default function BudgetScreen() {
               submit={(v) => api('POST', '/v1/budget/expenses', v)}
               onDone={close}
             />
-          </Card>
-        )}
-      </Expander>
+          )}
+        </Expander>
+      }
+    >
+      <Chips tabs items={options('budget.tab', ['overview', 'entries', 'shared', 'limits'])} value={tab} onChange={setTab} />
+      <Row>
+        <Chips items={[-1, 0].map((d) => ({ value: String(Number(today().slice(0, 4)) + d), label: String(Number(today().slice(0, 4)) + d) }))} value={year} onChange={setYear} />
+        <AiLinks show={['scan', 'analyze']} />
+      </Row>
       <Load query={query}>
         {(d) =>
           tab === 'overview' ? (
             <>
-              <Card>
-                <Columns title={t('budget.spending')} data={d.months.map((m) => ({ name: m.period, value: m.value }))} />
-                <Info name={t('billing.toPay')} value={zl(Math.max(0, d.stableBalance))} />
-                <ActionButton title={t('nav.billing')} run={async () => router.push('/billing')} />
-              </Card>
-              {d.categories.length ? (
-                <Card title={t('report.byCategory')}>
-                  <Bars data={d.categories.map((c) => ({ name: categoryName(c.name), value: c.value }))} />
-                </Card>
-              ) : null}
-              {d.horses.length ? (
-                <Card title={t('budget.horses')}>
-                  <Bars data={d.horses.map((h) => ({ name: h.name, value: h.total }))} />
-                </Card>
-              ) : null}
-              <Card title={t('budget.upcoming')}>
-                {d.upcoming.length === 0 ? <Empty text={t('budget.none')} /> : null}
-                {d.upcoming.map((u, i) => (
-                  <Info key={i} name={`${u.date} · ${u.description}`} value={zl(u.amountGrosze)} />
+              <Stats
+                items={[
+                  { label: t('budget.yearTotal', { year }), value: zl(d.months.reduce((n, m) => n + m.value, 0)) },
+                  { label: t('billing.toPay'), value: zl(Math.max(0, d.stableBalance)), href: '/billing', detail: t('nav.billing') },
+                  { label: t('budget.upcoming'), value: zl(d.upcoming.reduce((n, u) => n + u.amountGrosze, 0)) },
+                ]}
+              />
+              <Columns2
+                main={
+                  <>
+                    <Columns title={t('budget.spending')} data={d.months.map((m) => ({ name: m.period, value: m.value }))} />
+                    <Card title={t('budget.upcoming')}>
+                      {d.upcoming.length === 0 ? <Empty text={t('budget.none')} /> : null}
+                      {d.upcoming.map((u, i) => (
+                        <Info key={i} name={`${plDate(u.date)} · ${u.description}`} value={zl(u.amountGrosze)} />
+                      ))}
+                    </Card>
+                  </>
+                }
+                aside={
+                  <>
+                    {d.categories.length ? (
+                      <Card title={t('report.byCategory')}>
+                        <Bars data={d.categories.map((c) => ({ name: categoryName(c.name), value: c.value }))} />
+                      </Card>
+                    ) : null}
+                    {d.horses.length ? (
+                      <Card title={t('budget.horses')}>
+                        <Bars data={d.horses.map((h) => ({ name: h.name, value: h.total }))} />
+                      </Card>
+                    ) : null}
+                  </>
+                }
+              />
+            </>
+          ) : tab === 'entries' ? (
+            <>
+              <Row>
+                <ActionButton title={t('budget.export')} icon="download-outline" run={() => exportCsv(year)} />
+              </Row>
+              <Card list>
+                {d.entries.length === 0 ? <Empty text={t('budget.none')} /> : null}
+                {d.entries.map((e, i) => (
+                  <Detail
+                    key={`${e.id}${i}`}
+                    title={e.description}
+                    badge={e.planned ? t('budget.planned') : e.fromStable ? t('budget.stable') : null}
+                    subtitle={[plDate(e.date), categoryName(e.category), e.share < 100 ? `${e.share}% z ${zl(e.totalGrosze)}, ${e.paidByName}` : null].filter(Boolean).join(' · ')}
+                    right={<Text variant="strong">{zl(e.amountGrosze)}</Text>}
+                  >
+                    <Info name={t('billing.amount')} value={zl(e.amountGrosze)} />
+                    {e.documents.map((doc) => (
+                      <ActionButton key={doc.id} title={doc.title} run={() => openFile(() => api('GET', `/v1/documents/${doc.id}/url`))} />
+                    ))}
+                    {e.editable ? (
+                      <Row>
+                        <ActionButton title={t('budget.receipt')} run={() => upload(`/v1/budget/expenses/${e.id}/documents`, 'file')} />
+                        <ActionButton title={t('common.remove')} confirm run={() => api('DELETE', `/v1/budget/expenses/${e.id}`)} />
+                      </Row>
+                    ) : null}
+                  </Detail>
                 ))}
               </Card>
             </>
-          ) : tab === 'entries' ? (
-            <Card>
-              <ActionButton title={t('budget.export')} run={() => exportCsv(year)} />
-              {d.entries.length === 0 ? <Empty text={t('budget.none')} /> : null}
-              {d.entries.map((e, i) => (
-                <Item key={`${e.id}${i}`} title={`${zl(e.amountGrosze)} · ${e.description}`} badge={e.planned ? t('budget.planned') : e.fromStable ? t('budget.stable') : null} subtitle={[e.date, categoryName(e.category), e.share < 100 ? `${e.share}% z ${zl(e.totalGrosze)}, ${e.paidByName}` : null].filter(Boolean).join(' · ')}>
-                  {e.documents.map((doc) => (
-                    <ActionButton key={doc.id} title={doc.title} run={() => openFile(() => api('GET', `/v1/documents/${doc.id}/url`))} />
-                  ))}
-                  {e.editable ? (
-                    <Row>
-                      <ActionButton title={t('budget.receipt')} run={() => upload(`/v1/budget/expenses/${e.id}/documents`, 'file')} />
-                      <ActionButton title={t('common.remove')} confirm run={() => api('DELETE', `/v1/budget/expenses/${e.id}`)} />
-                    </Row>
-                  ) : null}
-                </Item>
-              ))}
-            </Card>
           ) : tab === 'shared' ? (
             <>
               <Card title={t('budget.balances')}>

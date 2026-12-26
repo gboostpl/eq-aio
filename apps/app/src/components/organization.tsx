@@ -143,7 +143,25 @@ function Details({ org }: { org: OrgDetail }) {
           </Expander>
         ) : null}
       </Card>
-      <Card title={t('org.locations')}>
+      <Card
+        title={t('org.locations')}
+        list
+        action={
+          manage ? (
+          <Expander title={t('org.addLocation')}>
+            {(close) => (
+              <Form
+                schema={locationSchema}
+                fields={locationFields}
+                submitLabel={t('org.addLocation')}
+                submit={(v) => api('POST', `/v1/orgs/${org.id}/locations`, v)}
+                onDone={close}
+              />
+            )}
+          </Expander>
+          ) : null
+        }
+      >
         {org.locations.map((l) => (
           <Item key={l.id} title={l.name} subtitle={l.address}>
             {manage ? (
@@ -162,19 +180,6 @@ function Details({ org }: { org: OrgDetail }) {
             ) : null}
           </Item>
         ))}
-        {manage ? (
-          <Expander title={t('org.addLocation')}>
-            {(close) => (
-              <Form
-                schema={locationSchema}
-                fields={locationFields}
-                submitLabel={t('org.addLocation')}
-                submit={(v) => api('POST', `/v1/orgs/${org.id}/locations`, v)}
-                onDone={close}
-              />
-            )}
-          </Expander>
-        ) : null}
       </Card>
       <ActionButton
         title={t('org.leave')}

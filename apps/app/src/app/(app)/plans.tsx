@@ -3,7 +3,7 @@ import { t } from '@eq/i18n';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Platform } from 'react-native';
-import { ActionButton, Chips, Empty, Info, Item, label, Load, options, Page } from '../../components/kit';
+import { ActionButton, Chips, Empty, Info, Item, label, Load, options, Page, Columns2 } from '../../components/kit';
 import { dateTime, money } from '../../components/money';
 import { Button, Card, Field, Notice, Text } from '../../components/ui';
 import { api, useAction, useApi } from '../../lib/api';
@@ -38,7 +38,7 @@ export default function PlansScreen() {
   const status = useApi<Status>(`/v1/billing/status${organizationId ? `?organizationId=${organizationId}` : ''}`);
   const catalog = useApi<Catalog>('/v1/billing/catalog');
   return (
-    <Page title={t('nav.plans')}>
+    <Page title={t('nav.plans')} width="wide">
       {params.paid ? <Notice tone="success">{t('saas.thanks')}</Notice> : null}
       {org ? <Chips items={[{ value: 'me', label: t('saas.mine') }, { value: 'org', label: org.organizationName }]} value={scope} onChange={setScope} /> : null}
       <Load query={status}>
@@ -68,7 +68,9 @@ function Content({ s, c, organizationId }: { s: Status; c: Catalog; organization
   return (
     <>
       {!s.enforced ? <Notice>{t('saas.pilot')}</Notice> : null}
-
+      <Columns2
+        main={
+          <>
       <Card title={t('saas.current')}>
         {s.subscriptions.filter((x) => x.live).length === 0 ? <Text muted>{t('saas.free')}</Text> : null}
         {s.subscriptions
@@ -97,15 +99,6 @@ function Content({ s, c, organizationId }: { s: Status; c: Catalog; organization
             </Item>
           ))}
         <Text variant="caption" muted>{t('saas.keepData')}</Text>
-      </Card>
-
-      <Card title={t('saas.limits')}>
-        {s.limits
-          .filter((l) => l.limit !== 0 || l.used > 0)
-          .map((l) => (
-            <Info key={l.key} name={label('enum.limit', l.key)} value={`${l.used} / ${l.limit ?? t('saas.unlimited')}`} />
-          ))}
-        {organizationId ? <Text variant="caption" muted>{t('saas.freeAccounts')}</Text> : null}
       </Card>
 
       {s.canManage && !web ? <Notice>{t('saas.noStore')}</Notice> : null}
@@ -145,23 +138,40 @@ function Content({ s, c, organizationId }: { s: Status; c: Catalog; organization
             </>
           ) : null}
 
+        </>
+      ) : (
+        <Notice>{t('saas.managedByOrg')}</Notice>
+      )}
+          </>
+        }
+        aside={
+          <>
+      <Card title={t('saas.limits')}>
+        {s.limits
+          .filter((l) => l.limit !== 0 || l.used > 0)
+          .map((l) => (
+            <Info key={l.key} name={label('enum.limit', l.key)} value={`${l.used} / ${l.limit ?? t('saas.unlimited')}`} />
+          ))}
+        {organizationId ? <Text variant="caption" muted>{t('saas.freeAccounts')}</Text> : null}
+      </Card>
+
+      {s.canManage ? (
           <Card title={t('saas.history')}>
             {s.history.length === 0 ? <Empty text={t('saas.noHistory')} /> : null}
             {s.history.map((h) => (
               <Info key={h.id} name={`${dateTime(h.createdAt)} · ${h.name}`} value={`${label('enum.subEvent', h.type)}${h.amountGrosze ? ` · ${money(h.amountGrosze)}` : ''}`} />
             ))}
           </Card>
-        </>
-      ) : (
-        <Notice>{t('saas.managedByOrg')}</Notice>
-      )}
-
+      ) : null}
       <Support />
       {s.isPlatformAdmin ? (
         <Link href="/platform">
           <Text>{t('saas.openPlatform')}</Text>
         </Link>
       ) : null}
+          </>
+        }
+      />
     </>
   );
 }

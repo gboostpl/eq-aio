@@ -2,9 +2,9 @@ import { checklistSchema, competitionSchema, costKinds, costSchema, disciplines,
 import { t } from '@eq/i18n';
 import { useState } from 'react';
 import { upload } from '../../components/horse-profile';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row } from '../../components/kit';
-import { dateTime, money, today } from '../../components/money';
-import { Card, Field, Text } from '../../components/ui';
+import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Detail, Stats, Table } from '../../components/kit';
+import { dateTime, money, plDate, today } from '../../components/money';
+import { Card, IconButton, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { openFile } from '../../lib/files';
 
@@ -24,9 +24,14 @@ export default function SportScreen() {
   const [season, setSeason] = useState(() => today().slice(0, 4));
   const query = useApi<Sport>(`/v1/sport?season=${/^\d{4}$/.test(season) ? season : today().slice(0, 4)}`);
   return (
-    <Page title={t('nav.sport')}>
+    <Page title={t('nav.sport')} width="wide">
       <Chips tabs items={options('sport.tab', ['competitions', 'trips', 'results', 'templates'])} value={tab} onChange={setTab} />
-      <Field label={t('sport.season')} value={season} onChangeText={setSeason} />
+      <Row>
+        <Text variant="label">{t('sport.season')}</Text>
+        <IconButton icon="chevron-back" label={t('common.previous')} onPress={() => setSeason(String(Number(season) - 1))} />
+        <Text variant="strong">{season}</Text>
+        <IconButton icon="chevron-forward" label={t('common.next')} onPress={() => setSeason(String(Number(season) + 1))} />
+      </Row>
       <Load query={query}>
         {(d) => (
           <>
@@ -114,9 +119,9 @@ function Logistics({ refKey, d, manage, checklist, costs, documents }: { refKey:
 function Competitions({ d }: { d: Sport }) {
   return (
     <>
-      <Expander title={t('sport.addCompetition')}>
+      <Row>
+      <Expander title={t('sport.addCompetition')} icon="add" variant="primary">
         {(close) => (
-          <Card>
             <Form
               raw
               schema={competitionSchema}
@@ -135,13 +140,19 @@ function Competitions({ d }: { d: Sport }) {
               submit={(v) => api('POST', '/v1/competitions', v)}
               onDone={close}
             />
-          </Card>
         )}
       </Expander>
+      </Row>
+      <Card list>
       {d.competitions.length === 0 ? <Empty text={t('sport.noCompetitions')} /> : null}
       {d.competitions.map((c) => (
-        <Card key={c.id} title={`${c.startDate} · ${c.name}`}>
-          <Text muted>{[label('enum.discipline', c.discipline), c.place, c.entryDeadline ? `${t('sport.deadline')}: ${c.entryDeadline}` : null].filter(Boolean).join(' · ')}</Text>
+        <Detail
+          key={c.id}
+          icon="trophy-outline"
+          title={c.name}
+          subtitle={[plDate(c.startDate), label('enum.discipline', c.discipline), c.place, c.entryDeadline ? `${t('sport.deadline')}: ${plDate(c.entryDeadline)}` : null].filter(Boolean).join(' · ')}
+          badge={t('sport.entries', { count: c.entries.length })}
+        >
           <Info name={t('sport.notesGoals')} value={c.notes} />
           <Text variant="caption" muted>{t('sport.internal')}</Text>
           {c.entries.map((e) => (
@@ -194,8 +205,9 @@ function Competitions({ d }: { d: Sport }) {
             )}
           </Expander>
           <Logistics refKey={`competition:${c.id}`} d={d} manage={c.manage} checklist={c.checklist} costs={c.costs} documents={c.documents} />
-        </Card>
+        </Detail>
       ))}
+      </Card>
     </>
   );
 }
@@ -203,9 +215,9 @@ function Competitions({ d }: { d: Sport }) {
 function Trips({ d }: { d: Sport }) {
   return (
     <>
-      <Expander title={t('sport.addTrip')}>
+      <Row>
+      <Expander title={t('sport.addTrip')} icon="add" variant="primary">
         {(close) => (
-          <Card>
             <Form
               raw
               schema={tripSchema}
@@ -230,13 +242,20 @@ function Trips({ d }: { d: Sport }) {
               submit={(v) => api('POST', '/v1/trips', v)}
               onDone={close}
             />
-          </Card>
         )}
       </Expander>
+      </Row>
+      <Card list>
       {d.trips.length === 0 ? <Empty text={t('sport.noTrips')} /> : null}
       {d.trips.map((trip) => (
-        <Card key={trip.id} title={`${dateTime(trip.departAt)} · ${trip.destination}`}>
-          <Text muted>{[label('enum.trip', trip.purpose), trip.horses.join(', '), `${t('ride.returnAt')} ${dateTime(trip.returnAt)}`].join(' · ')}</Text>
+        <Detail
+          key={trip.id}
+          icon="car-outline"
+          title={trip.destination}
+          subtitle={[dateTime(trip.departAt), label('enum.trip', trip.purpose), trip.horses.join(', '), `${t('ride.returnAt')} ${dateTime(trip.returnAt)}`].join(' · ')}
+          badge={trip.clashes.length ? t('sport.clashes') : null}
+          alert={trip.clashes.length > 0}
+        >
           <Info name={t('sport.origin')} value={trip.origin} />
           <Info name={t('sport.stops')} value={trip.stops} />
           <Info name={t('sport.vehicle')} value={trip.vehicle} />
@@ -246,8 +265,9 @@ function Trips({ d }: { d: Sport }) {
           <Info name={t('sport.clashes')} value={trip.clashes.join(', ')} />
           <Logistics refKey={`trip:${trip.id}`} d={d} manage={trip.manage} checklist={trip.checklist} costs={trip.costs} documents={trip.documents} />
           {trip.manage ? <ActionButton title={t('common.cancel')} confirm run={() => api('POST', `/v1/trips/${trip.id}/cancel`)} /> : null}
-        </Card>
+        </Detail>
       ))}
+      </Card>
     </>
   );
 }
@@ -265,31 +285,45 @@ function Results({ d }: { d: Sport }) {
       <Chips items={unique((e) => [e.riderId, e.rider])} value={filter.rider ?? null} onChange={toggle('rider')} />
       <Chips items={unique((e) => [e.trainerId, e.trainer])} value={filter.trainer ?? null} onChange={toggle('trainer')} />
       <Chips items={unique((e) => [e.discipline, label('enum.discipline', e.discipline)])} value={filter.discipline ?? null} onChange={toggle('discipline')} />
-      <Card>
-        <Info name={t('sport.starts')} value={rows.length} />
-        <Info name={t('sport.best')} value={placed.length ? Math.min(...placed.map((r) => r.place!)) : null} />
-        <Info name={t('sport.podiums')} value={placed.filter((r) => r.place! <= 3).length} />
-        <Info name={t('sport.seasonCost')} value={money(d.seasonCost)} />
-      </Card>
-      <Card title={t('sport.tab.results')}>
-        {rows.length === 0 ? <Empty text={t('sport.noResults')} /> : null}
-        {[...rows].sort((a, b) => a.date.localeCompare(b.date)).map((r) => (
-          <Info key={r.id} name={`${r.date} · ${r.competition} · ${r.className} · ${r.horse} / ${r.rider}`} value={[r.place ? `${r.place}.` : null, r.score, r.result].filter((x) => x !== null && x !== '').join(' · ')} />
-        ))}
-      </Card>
+      <Stats
+        items={[
+          { label: t('sport.starts'), value: rows.length },
+          { label: t('sport.best'), value: placed.length ? Math.min(...placed.map((r) => r.place!)) : '—' },
+          { label: t('sport.podiums'), value: placed.filter((r) => r.place! <= 3).length },
+          { label: t('sport.seasonCost'), value: money(d.seasonCost) ?? '—' },
+        ]}
+      />
+      <Table
+        empty={t('sport.noResults')}
+        rows={[...rows].sort((a, b) => b.date.localeCompare(a.date))}
+        columns={[
+          { key: 'date', title: t('tasks.date'), width: 120, render: (r) => plDate(r.date) },
+          { key: 'event', title: t('sport.competition'), flex: 2, render: (r) => `${r.competition} · ${r.className}` },
+          { key: 'pair', title: t('training.pair'), flex: 2, render: (r) => `${r.horse} / ${r.rider}` },
+          { key: 'result', title: t('sport.result'), align: 'right', render: (r) => [r.place ? `${r.place}.` : null, r.score, r.result].filter((x) => x !== null && x !== '').join(' · ') || '—' },
+        ]}
+        mobile={(r) => <Item key={r.id} title={`${r.horse} / ${r.rider}`} subtitle={`${plDate(r.date)} · ${r.competition} · ${r.className}`} badge={r.place ? `${r.place}.` : null} />}
+      />
     </>
   );
 }
 
 function Templates({ d }: { d: Sport }) {
   return (
-    <Card>
-      {d.templates.map((x) => (
-        <Item key={x.id} title={x.name} subtitle={x.items.join(', ')}>
-          <ActionButton title={t('common.remove')} confirm run={() => api('DELETE', `/v1/checklist-templates/${x.id}`)} />
-        </Item>
-      ))}
-      <Form raw schema={templateSchema} fields={[{ name: 'name', label: t('stock.name') }, { name: 'items', label: t('sport.items'), type: 'multiline' }]} submitLabel={t('sport.addTemplate')} submit={(v) => api('POST', '/v1/checklist-templates', v)} />
-    </Card>
+    <>
+      <Row>
+        <Expander title={t('sport.addTemplate')} icon="add">
+          {(close) => <Form raw schema={templateSchema} fields={[{ name: 'name', label: t('stock.name') }, { name: 'items', label: t('sport.items'), type: 'multiline' }]} submitLabel={t('sport.addTemplate')} submit={(v) => api('POST', '/v1/checklist-templates', v)} onDone={close} />}
+        </Expander>
+      </Row>
+      <Card list>
+        {d.templates.length === 0 ? <Empty text={t('sport.noTemplates')} /> : null}
+        {d.templates.map((x) => (
+          <Detail key={x.id} icon="list-outline" title={x.name} subtitle={x.items.join(', ')}>
+            <ActionButton title={t('common.remove')} confirm run={() => api('DELETE', `/v1/checklist-templates/${x.id}`)} />
+          </Detail>
+        ))}
+      </Card>
+    </>
   );
 }

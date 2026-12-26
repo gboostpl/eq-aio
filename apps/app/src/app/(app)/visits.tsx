@@ -3,7 +3,7 @@ import { t } from '@eq/i18n';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { upload } from '../../components/horse-profile';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row } from '../../components/kit';
+import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Columns2, Detail } from '../../components/kit';
 import { dateTime, money, today } from '../../components/money';
 import { Register } from '../../components/register';
 import { Card, Field, Notice, Text } from '../../components/ui';
@@ -30,7 +30,7 @@ export default function VisitsScreen() {
   const [tab, setTab] = useState('visits');
   const query = useApi<Data>('/v1/visits');
   return (
-    <Page title={t('nav.visits')}>
+    <Page title={t('nav.visits')} width="wide">
       <Load query={query}>
         {(d) => (
           <>
@@ -51,14 +51,14 @@ function Visits({ d }: { d: Data }) {
   const rest = d.appointments.filter((a) => !open.includes(a));
   return (
     <>
-      <Card title={t('visits.open')}>
+      <Card title={t('visits.open')} list>
         {open.length === 0 ? <Empty text={t('visits.none')} /> : null}
         {open.map((a) => (
           <VisitItem key={a.id} a={a} />
         ))}
       </Card>
       {rest.length ? (
-        <Card title={t('visits.history')}>
+        <Card title={t('visits.history')} list>
           {rest.map((a) => (
             <VisitItem key={a.id} a={a} />
           ))}
@@ -71,7 +71,9 @@ function Visits({ d }: { d: Data }) {
 function VisitItem({ a }: { a: Visit }) {
   const [share, setShare] = useState<string[]>(['BASIC', 'HEALTH']);
   return (
-    <Item
+    <Detail
+      icon="medkit-outline"
+      quick={a.canAccept && !a.horseId ? <Row><ActionButton compact title={t('visits.accept')} variant="primary" run={() => api('POST', `/v1/visits/${a.id}/accept`, { share: [] })} /></Row> : null}
       title={`${a.title}${a.horse ? ` · ${a.horse}` : ''}`}
       subtitle={[a.startsAt ? dateTime(a.startsAt) : t('visits.noDate'), a.asProvider ? a.client : a.provider, a.place, money(a.priceGrosze)].filter(Boolean).join(' · ')}
       badge={label('enum.visit', a.status)}
@@ -134,7 +136,7 @@ function VisitItem({ a }: { a: Visit }) {
         {a.horseId ? <ActionButton title={t('visits.horse')} run={async () => router.push(`/horses/${a.horseId}`)} /> : null}
         {a.canCancel ? <ActionButton title={t('common.cancel')} confirm run={() => api('POST', `/v1/visits/${a.id}/cancel`)} /> : null}
       </Row>
-    </Item>
+    </Detail>
   );
 }
 
@@ -207,7 +209,7 @@ function Clients({ d }: { d: Data }) {
           />
         ) : null}
       </Card>
-      <Card title={t('visits.sharedHorses')}>
+      <Card title={t('visits.sharedHorses')} list>
         {d.horses.length === 0 ? <Empty text={t('visits.noShared')} /> : null}
         {d.horses.map((h) => (
           <Item key={h.id} title={h.name} href={`/horses/${h.id}`} />
@@ -219,30 +221,45 @@ function Clients({ d }: { d: Data }) {
 
 function Offer({ d }: { d: Data }) {
   return (
-    <>
-      <Card title={t('visits.profile')}>
-        <Form
-          raw
-          schema={proProfileSchema}
-          initial={d.profile ?? {}}
-          fields={[
-            { name: 'kinds', label: t('school.kind'), type: 'multi', options: options('enum.pro', proKinds) },
-            { name: 'headline', label: t('visits.headline') },
-            { name: 'bio', label: t('visits.bio'), type: 'multiline' },
-            { name: 'disciplines', label: t('training.discipline') },
-            { name: 'areas', label: t('visits.areas') },
-          ]}
-          submitLabel={t('profile.save')}
-          success={t('visits.saved')}
-          submit={(v) => api('PUT', '/v1/pro/profile', v)}
-        />
-      </Card>
-      {d.providing.length === 0 ? <NewPractice trainer={d.profile?.kinds.includes('TRAINER') ?? false} /> : null}
-      {d.providing.map((p) => (
-        <Practice key={p.id} practice={p} services={d.practices.find((x) => x.id === p.id)?.services ?? []} />
-      ))}
-      <VisitDay />
-    </>
+    <Columns2
+      main={
+        <>
+          {d.providing.length === 0 ? <NewPractice trainer={d.profile?.kinds.includes('TRAINER') ?? false} /> : null}
+          {d.providing.map((p) => (
+            <Practice key={p.id} practice={p} services={d.practices.find((x) => x.id === p.id)?.services ?? []} />
+          ))}
+          <VisitDay />
+        </>
+      }
+      aside={
+        <Card title={t('visits.profile')}>
+          <Info name={t('school.kind')} value={d.profile?.kinds.map((k) => label('enum.pro', k)).join(', ')} />
+          <Info name={t('visits.headline')} value={d.profile?.headline} />
+          <Info name={t('training.discipline')} value={d.profile?.disciplines} />
+          <Info name={t('visits.areas')} value={d.profile?.areas} />
+          <Expander title={t('common.edit')} icon="create-outline">
+            {(close) => (
+              <Form
+                raw
+                schema={proProfileSchema}
+                initial={d.profile ?? {}}
+                fields={[
+                  { name: 'kinds', label: t('school.kind'), type: 'multi', options: options('enum.pro', proKinds) },
+                  { name: 'headline', label: t('visits.headline') },
+                  { name: 'bio', label: t('visits.bio'), type: 'multiline' },
+                  { name: 'disciplines', label: t('training.discipline') },
+                  { name: 'areas', label: t('visits.areas') },
+                ]}
+                submitLabel={t('profile.save')}
+                success={t('visits.saved')}
+                submit={(v) => api('PUT', '/v1/pro/profile', v)}
+                onDone={close}
+              />
+            )}
+          </Expander>
+        </Card>
+      }
+    />
   );
 }
 

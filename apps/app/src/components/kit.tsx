@@ -208,10 +208,31 @@ export function Item({
 }
 
 export function Empty({ text }: { text: string }) {
+  const { colors } = useTheme();
   return (
-    <View style={{ paddingVertical: spacing.lg }}>
-      <Text muted>{text}</Text>
+    <View style={{ paddingVertical: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+      <Icon name="file-tray-outline" size={16} color={colors.faint} />
+      <Text muted style={{ flexShrink: 1 }}>{text}</Text>
     </View>
+  );
+}
+
+/**
+ * Wiersz, którego szczegóły i działania otwierają się w panelu.
+ * `quick` zostaje pod wierszem – dla czynności, które mają być o jedno kliknięcie.
+ */
+export function Detail({ children, quick, heading, ...item }: Omit<Parameters<typeof Item>[0], 'onPress' | 'href' | 'children'> & { quick?: ReactNode; heading?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Item {...item} selected={open} onPress={() => setOpen(true)}>
+        {quick}
+      </Item>
+      <Sheet open={open} title={heading ?? item.title} onClose={() => setOpen(false)}>
+        {item.subtitle ? <Text muted>{item.subtitle}</Text> : null}
+        {children}
+      </Sheet>
+    </>
   );
 }
 

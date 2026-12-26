@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, Switch, View } from 'react-native';
 import { Bars } from '../../components/charts';
 import { upload } from '../../components/horse-profile';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row } from '../../components/kit';
+import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Columns2, Detail, Stats } from '../../components/kit';
 import { dateTime, today } from '../../components/money';
 import { RouteMap } from '../../components/route-map';
 import type { LatLng } from '../../components/route-style';
@@ -53,7 +53,7 @@ export default function RidesScreen() {
 
   if (draft && draft.userId === userId) return <Active contacts={query.data?.contacts ?? []} shares={query.data?.shares ?? []} />;
   return (
-    <Page title={t('nav.rides')}>
+    <Page title={t('nav.rides')} width="wide">
       <Chips tabs items={options('ride.tab', ['ride', 'history', 'plans', 'safety'])} value={tab} onChange={setTab} />
       <Load query={query}>
         {(d) => (
@@ -64,7 +64,19 @@ export default function RidesScreen() {
                 <ActionButton title={t('ride.safe')} variant="primary" run={() => api('POST', `/v1/ride-plans/${p.id}/safe`)} />
               </Card>
             ))}
-            {tab === 'ride' ? <Start d={d} userId={userId!} /> : null}
+            {tab === 'ride' ? (
+              <Columns2
+                main={<Start d={d} userId={userId!} />}
+                aside={
+                  <Card title={t('ride.recent')} list>
+                    {d.rides.length === 0 ? <Empty text={t('ride.none')} /> : null}
+                    {d.rides.slice(0, 5).map((r) => (
+                      <Item key={r.id} title={`${dateTime(r.startedAt)} · ${label('enum.session', r.type)}`} subtitle={[r.horse, km(r.distanceM), clock(r.totalSeconds)].filter(Boolean).join(' · ')} onPress={() => setTab('history')} />
+                    ))}
+                  </Card>
+                }
+              />
+            ) : null}
             {tab === 'history' ? <History d={d} /> : null}
             {tab === 'plans' ? <Plans d={d} userId={userId!} /> : null}
             {tab === 'safety' ? <Safety d={d} /> : null}
@@ -201,10 +213,12 @@ function History({ d }: { d: Data }) {
   const shared = useApi<{ id: string; rider: string; startedAt: string; distanceM: number }[]>('/v1/shared-rides');
   return (
     <>
-      <Card>
-        <Info name={t('ride.week')} value={sum(finished.filter((r) => r.startedAt >= weekStart))} />
-        <Info name={t('ride.month')} value={sum(finished.filter((r) => r.startedAt.startsWith(month)))} />
-      </Card>
+      <Stats
+        items={[
+          { label: t('ride.week'), value: km(finished.filter((r) => r.startedAt >= weekStart).reduce((n, r) => n + r.distanceM, 0)), detail: sum(finished.filter((r) => r.startedAt >= weekStart)) },
+          { label: t('ride.month'), value: km(finished.filter((r) => r.startedAt.startsWith(month)).reduce((n, r) => n + r.distanceM, 0)), detail: sum(finished.filter((r) => r.startedAt.startsWith(month))) },
+        ]}
+      />
       {horses.length ? (
         <Card title={t('ride.byHorse')}>
           <Bars data={horses.map(([name, value]) => ({ name, value }))} format={km} />
@@ -223,12 +237,12 @@ function History({ d }: { d: Data }) {
         </Card>
       ) : null}
       <Chips items={options('ride.filter', ['all', 'TRAIL'])} value={type} onChange={setType} />
-      <Card>
+      <Card list>
         {d.rides.length === 0 ? <Empty text={t('ride.none')} /> : null}
         {d.rides.filter((r) => type === 'all' || r.type === type).map((r) => (
-          <Item key={r.id} title={`${dateTime(r.startedAt)} · ${label('enum.session', r.type)}`} subtitle={[r.horse, km(r.distanceM), clock(r.totalSeconds), `${r.avgSpeedKmh} km/h`].filter(Boolean).join(' · ')} badge={r.sessionId ? null : t('ride.unsaved')}>
-            <Expander title={t('ride.details')}>{() => <Detail ride={r} d={d} />}</Expander>
-          </Item>
+          <Detail key={r.id} icon="trail-sign-outline" title={`${dateTime(r.startedAt)} · ${label('enum.session', r.type)}`} subtitle={[r.horse, km(r.distanceM), clock(r.totalSeconds), `${r.avgSpeedKmh} km/h`].filter(Boolean).join(' · ')} badge={r.sessionId ? null : t('ride.unsaved')}>
+            <RideDetail ride={r} d={d} />
+          </Detail>
         ))}
       </Card>
       {shared.data?.length ? (
@@ -249,7 +263,7 @@ function Track({ id }: { id: string }) {
   return <Load query={query}>{(r) => <RouteMap segments={segmentsOf(r.points)} />}</Load>;
 }
 
-function Detail({ ride, d }: { ride: Ride; d: Data }) {
+function RideDetail({ ride, d }: { ride: Ride; d: Data }) {
   const query = useApi<{ points: GpsPoint[] }>(`/v1/rides/${ride.id}`);
   const [name, setName] = useState('');
   const [share, setShare] = useState(false);
@@ -307,10 +321,10 @@ function Plans({ d, userId }: { d: Data; userId: string }) {
   return (
     <>
       <Notice>{t('ride.routeWarning')}</Notice>
-      <Card>
+      <Card list>
         {d.plans.length === 0 ? <Empty text={t('ride.noPlans')} /> : null}
         {d.plans.map((p) => (
-          <Item key={p.id} title={`${dateTime(p.departAt)} · ${p.startPlace}`} badge={label('enum.ridePlan', p.status)} subtitle={[p.horse, p.participants, `${t('ride.returnAt')} ${dateTime(p.returnAt)}`].filter(Boolean).join(' · ')}>
+          <Detail key={p.id} icon="map-outline" alert={Boolean(p.alertStatus)} title={`${dateTime(p.departAt)} · ${p.startPlace}`} badge={label('enum.ridePlan', p.status)} subtitle={[p.horse, p.participants, `${t('ride.returnAt')} ${dateTime(p.returnAt)}`].filter(Boolean).join(' · ')}>
             <Info name={t('ride.route')} value={p.route} />
             <Info name={t('ride.contact')} value={p.contact} />
             <Info name={t('ride.sharedTo')} value={p.sharedNames.join(', ')} />
@@ -326,12 +340,12 @@ function Plans({ d, userId }: { d: Data; userId: string }) {
                 <Expander title={t('ride.recordPlan')}>{() => <Start d={d} userId={userId} planId={p.id} />}</Expander>
               </>
             ) : null}
-          </Item>
+          </Detail>
         ))}
       </Card>
-      <Expander title={t('ride.addPlan')}>
+      <Row>
+      <Expander title={t('ride.addPlan')} icon="add">
         {(close) => (
-          <Card>
             <Form
               raw
               schema={ridePlanSchema}
@@ -351,9 +365,9 @@ function Plans({ d, userId }: { d: Data; userId: string }) {
               submit={(v) => api('POST', '/v1/ride-plans', v)}
               onDone={close}
             />
-          </Card>
         )}
       </Expander>
+      </Row>
       {d.shared.length ? (
         <Card title={t('ride.sharedWithMe')}>
           {d.shared.map((p) => (
@@ -371,6 +385,9 @@ function Safety({ d }: { d: Data }) {
   return (
     <>
       <Notice>{t('ride.limits')}</Notice>
+      <Columns2
+        main={
+          <>
       <Card title={t('ride.contacts')}>
         {d.contacts.map((c) => (
           <Item key={c.id} title={c.name} subtitle={[c.phone, c.email].filter(Boolean).join(' · ')}>
@@ -379,6 +396,10 @@ function Safety({ d }: { d: Data }) {
         ))}
         <Form raw schema={emergencyContactSchema} fields={[{ name: 'name', label: t('field.name') }, { name: 'phone', label: t('ride.phone') }, { name: 'email', label: t('field.email'), type: 'email' }]} submitLabel={t('ride.addContact')} submit={(v) => api('POST', '/v1/contacts', v)} />
       </Card>
+          </>
+        }
+        aside={
+          <>
       <Alarm contacts={d.contacts} position={null} />
       <Card title={t('ride.routes')}>
         {d.routes.length === 0 ? <Empty text={t('ride.noRoutes')} /> : null}
@@ -391,6 +412,9 @@ function Safety({ d }: { d: Data }) {
       <Card title={t('ride.retention')}>
         <Form raw schema={rideSettingsSchema} initial={{ retentionDays: d.retentionDays ?? '' }} fields={[{ name: 'retentionDays', label: t('ride.retentionDays'), type: 'number', hint: t('ride.retentionHint') }]} submitLabel={t('profile.save')} submit={(v) => api('PUT', '/v1/ride-settings', v)} />
       </Card>
+          </>
+        }
+      />
     </>
   );
 }

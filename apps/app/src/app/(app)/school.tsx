@@ -16,8 +16,8 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
 import { Bars } from '../../components/charts';
-import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, type FieldSpec } from '../../components/kit';
-import { dateTime, money, today } from '../../components/money';
+import { ActionButton, Avatar, Chips, Detail, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, Stats, type FieldSpec } from '../../components/kit';
+import { dateTime, dayLabel, localDay, money, plDate, time, today } from '../../components/money';
 import { Register } from '../../components/register';
 import { Card, Field, Notice, Text } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
@@ -89,9 +89,9 @@ function Lessons({ id, d, history }: { id: string; d: School; history: boolean }
   return (
     <>
       {canPlan && !history ? (
-        <Expander title={t('school.addLesson')}>
+        <Expander title={t('school.addLesson')} icon="add" variant="primary">
           {(close) => (
-            <Card>
+            <>
               <Form
                 raw
                 schema={lessonSchema}
@@ -108,7 +108,7 @@ function Lessons({ id, d, history }: { id: string; d: School; history: boolean }
                 submit={(v) => api('POST', `/v1/orgs/${id}/lessons`, v)}
                 onDone={close}
               />
-            </Card>
+            </>
           )}
         </Expander>
       ) : null}
@@ -122,14 +122,27 @@ function Lessons({ id, d, history }: { id: string; d: School; history: boolean }
         </Card>
       ) : null}
       {lessons.length === 0 ? <Empty text={t('school.noLessons')} /> : null}
-      {/* Zajęcia obok siebie, gdy jest na to miejsce. */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-        {lessons.map((l) => (
-          <View key={l.id} style={{ flexBasis: 360, flexGrow: 1, gap: 8 }}>
-            <LessonCard l={l} d={d} />
-          </View>
-        ))}
-      </View>
+      {/* Grafik: jeden wiersz na zajęcia, szczegóły i obecność w panelu. */}
+      {[...new Set(lessons.map((l) => localDay(l.startsAt)))].map((day) => (
+        <Card key={day} title={day === today() ? `${t('common.today')}, ${dayLabel(day)}` : dayLabel(day)} list>
+          {lessons.filter((l) => localDay(l.startsAt) === day).map((l) => {
+            const mine = l.enrollments.filter((e) => d.riders.some((r) => r.own && r.id === e.riderId));
+            const who = (d.staff ? l.enrollments : mine).map((e) => [e.rider, e.horse].filter(Boolean).join(' – '));
+            return (
+              <Detail
+                key={l.id}
+                heading={`${dateTime(l.startsAt)} · ${l.title}`}
+                left={<Text variant="strong" style={{ width: 48 }}>{time(l.startsAt)}</Text>}
+                title={l.title}
+                subtitle={[l.instructor, t('school.places', { taken: l.taken, capacity: l.capacity }), who.join(', ')].filter(Boolean).join(' · ')}
+                badge={mine.length ? label('enum.enrollment', mine[0]!.status) : l.taken >= l.capacity ? t('school.full') : null}
+              >
+                <LessonCard l={l} d={d} />
+              </Detail>
+            );
+          })}
+        </Card>
+      ))}
     </>
   );
 }
@@ -140,8 +153,7 @@ function LessonCard({ l, d }: { l: Lesson; d: School }) {
   const own = d.riders.filter((r) => r.own && !l.enrollments.some((e) => e.riderId === r.id));
   const others = l.teach ? d.riders.filter((r) => !r.own && !l.enrollments.some((e) => e.riderId === r.id)) : [];
   return (
-    <Card title={`${dateTime(l.startsAt)} · ${l.title}`}>
-      <Text muted>{`${l.instructor} · ${t('school.places', { taken: l.taken, capacity: l.capacity })}`}</Text>
+    <>
       {l.enrollments.map((e) => (
         <Item key={e.id} title={e.rider} badge={label('enum.enrollment', e.status)} subtitle={e.horse ? `${e.horse}${e.horseConfirmed ? '' : ` · ${t('school.proposed')}`}` : null}>
           {e.topic || e.exercises || e.skills || e.remarks || e.nextGoal ? (
@@ -219,7 +231,7 @@ function LessonCard({ l, d }: { l: Lesson; d: School }) {
           )}
         </Expander>
       ) : null}
-    </Card>
+    </>
   );
 }
 
@@ -275,28 +287,25 @@ function Riders({ id, d }: { id: string; d: School }) {
   const editable = d.riders.filter((r) => d.manage || r.own);
   return (
     <>
-      <Card>
+      <Card list>
         {editable.length === 0 ? <Empty text={t('school.noRiders')} /> : null}
         {editable.map((r) => (
-          <Item
+          <Detail
             key={r.id}
+            left={<Avatar name={r.name} size={32} />}
             title={r.name}
             subtitle={[`${t('school.levelShort')} ${r.level}`, r.goals].filter(Boolean).join(' · ')}
             badge={d.passes.filter((p) => p.riderId === r.id && p.left > 0 && p.validTo >= today()).map((p) => t('school.left', { count: p.left }))[0]}
           >
-            <Expander title={t('common.edit')}>
-              {(close) => <Form raw schema={riderSchema} initial={r} fields={fields.filter((f) => f.name !== 'guardianId')} submitLabel={t('profile.save')} submit={(v) => api('PUT', `/v1/riders/${r.id}`, v)} onDone={close} />}
-            </Expander>
-          </Item>
+            <Form raw schema={riderSchema} initial={r} fields={fields.filter((f) => f.name !== 'guardianId')} submitLabel={t('profile.save')} submit={(v) => api('PUT', `/v1/riders/${r.id}`, v)} />
+          </Detail>
         ))}
       </Card>
-      <Expander title={t('school.addRider')}>
-        {(close) => (
-          <Card>
-            <Form raw schema={riderSchema} initial={{ level: 1 }} fields={fields} submitLabel={t('school.addRider')} submit={(v) => api('POST', `/v1/orgs/${id}/riders`, v)} onDone={close} />
-          </Card>
-        )}
-      </Expander>
+      <Row>
+        <Expander title={t('school.addRider')} icon="add">
+          {(close) => <Form raw schema={riderSchema} initial={{ level: 1 }} fields={fields} submitLabel={t('school.addRider')} submit={(v) => api('POST', `/v1/orgs/${id}/riders`, v)} onDone={close} />}
+        </Expander>
+      </Row>
       {d.manage ? (
         <Register
           path={`/v1/orgs/${id}/rider-groups`}
@@ -345,13 +354,11 @@ function Passes({ id, d }: { id: string; d: School }) {
           )}
         </Expander>
       ) : null}
-      <Card>
+      <Card list>
         {passes.length === 0 ? <Empty text={t('school.noPasses')} /> : null}
         {passes.map((p) => (
-          <Item key={p.id} title={`${p.rider} · ${p.name}`} badge={p.validTo < today() ? t('school.expired') : t('school.left', { count: p.left })} subtitle={`${t('school.usage', { reserved: p.reserved, used: p.used })} · ${t('school.validTo')} ${p.validTo}`}>
-            <Expander title={t('school.history')}>
-              {() => (
-                <>
+          <Detail key={p.id} title={`${p.rider} · ${p.name}`} badge={p.validTo < today() ? t('school.expired') : t('school.left', { count: p.left })} subtitle={`${t('school.usage', { reserved: p.reserved, used: p.used })} · ${t('school.validTo')} ${plDate(p.validTo)}`}>
+            <Text variant="heading">{t('school.history')}</Text>
                   {p.history.map((h) => (
                     <Info key={h.id} name={[dateTime(h.at), label('enum.passOp', h.type), h.note].filter(Boolean).join(' · ')} value={h.entries > 0 ? `+${h.entries}` : h.entries} />
                   ))}
@@ -365,10 +372,7 @@ function Passes({ id, d }: { id: string; d: School }) {
                   {d.manage && p.transferable ? (
                     <Chips items={pick(d.riders.filter((r) => r.id !== p.riderId))} value={null} onChange={(riderId) => void api('POST', `/v1/passes/${p.id}`, { action: 'TRANSFER', riderId })} />
                   ) : null}
-                </>
-              )}
-            </Expander>
-          </Item>
+          </Detail>
         ))}
       </Card>
     </>
@@ -483,16 +487,18 @@ function Report({ id }: { id: string }) {
       <Load query={query}>
         {(r) => (
           <>
-            <Card>
-              <Info name={t('school.activeRiders')} value={r.activeRiders} />
-              <Info name={t('school.absences')} value={r.absences} />
-              <Info name={t('school.cancellations')} value={r.cancellations} />
-              <Info name={t('school.passSales')} value={zl(r.passSales)} />
-              <Info name={t('school.entriesUsage')} value={`${r.entriesUsed} / ${r.entriesSold}`} />
-            </Card>
-            <Card title={t('school.lessonTypes')}>
+            <Stats
+              items={[
+                { label: t('school.activeRiders'), value: r.activeRiders },
+                { label: t('school.passSales'), value: zl(r.passSales) },
+                { label: t('school.entriesUsage'), value: `${r.entriesUsed} / ${r.entriesSold}` },
+                { label: t('school.absences'), value: r.absences },
+                { label: t('school.cancellations'), value: r.cancellations },
+              ]}
+            />
+            <Card title={t('school.lessonTypes')} list>
               {r.types.map((x) => (
-                <Item key={x.name} title={`${x.name}: ${zl(x.revenue - x.labour)}`} subtitle={`${t('report.revenue')} ${zl(x.revenue)} · ${t('school.labour')} ${zl(x.labour)} · ${t('school.occupancy')} ${x.occupancy}%`} />
+                <Item key={x.name} title={x.name} subtitle={`${t('report.revenue')} ${zl(x.revenue)} · ${t('school.labour')} ${zl(x.labour)} · ${t('school.occupancy')} ${x.occupancy}%`} right={<Text variant="strong">{zl(x.revenue - x.labour)}</Text>} />
               ))}
             </Card>
             {(['instructors', 'horses', 'weekdays'] as const).map((key) =>
