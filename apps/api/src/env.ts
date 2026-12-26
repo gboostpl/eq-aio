@@ -31,6 +31,15 @@ const schema = z
     MAIL_FROM: z.string().default('EQ-AIO <no-reply@eqaio.local>'),
     MAIL_DEV_INBOX_URL: optional,
     FILES_DIR: z.string().default('.data/files'),
+    // AI (opcjonalne). Bez klucza aplikacja działa, a funkcje AI zgłaszają niedostępność.
+    ANTHROPIC_API_KEY: optional,
+    AI_MODEL_FAST: z.string().default('claude-haiku-5-5'),
+    AI_MODEL_STANDARD: z.string().default('claude-opus-5-6'),
+    AI_USER_MONTHLY_USD: z.coerce.number().default(3),
+    AI_ORG_MONTHLY_USD: z.coerce.number().default(30),
+    AI_TRANSCRIBE_URL: optional,
+    AI_TRANSCRIBE_KEY: optional,
+    AI_TRANSCRIBE_MODEL: z.string().default('whisper-1'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

@@ -2,6 +2,7 @@ import { budgetSchema, ownerCategories, personalExpenseSchema, settlementSchema,
 import { t } from '@eq/i18n';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { AiLinks } from '../../components/ai-links';
 import { Bars, Columns } from '../../components/charts';
 import { upload } from '../../components/horse-profile';
 import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row } from '../../components/kit';
@@ -33,6 +34,7 @@ export default function BudgetScreen() {
   const options_ = horses.data?.map((h) => ({ value: h.id, label: h.name })) ?? [];
   return (
     <Page title={t('nav.budget')}>
+      <AiLinks show={['scan', 'analyze']} />
       <Chips items={options('budget.tab', ['overview', 'entries', 'shared', 'limits'])} value={tab} onChange={setTab} />
       <Chips items={[-1, 0].map((d) => ({ value: String(Number(today().slice(0, 4)) + d), label: String(Number(today().slice(0, 4)) + d) }))} value={year} onChange={setYear} />
       <Expander title={t('budget.add')}>

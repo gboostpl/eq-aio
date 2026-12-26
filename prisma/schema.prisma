@@ -1770,3 +1770,72 @@ model Lease {
   @@index([horseId])
   @@index([lesseeId])
 }
+
+// ---- AI i automatyzacje (E11).
+
+// Szkic z głosu, tekstu lub skanu. Zarazem kolejka dłuższych operacji.
+model AiDraft {
+  id             String       @id @default(cuid())
+  userId         String
+  organizationId String?
+  source         String // TEXT | VOICE | SCAN | INSIGHT
+  input          String?
+  documentId     String?
+  fileHash       String?
+  status         String       @default("PENDING") // PENDING | RUNNING | DONE | FAILED
+  attempts       Int          @default(0)
+  error          String?
+  summary        String?
+  duplicateOf    String?
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  startedAt      DateTime?    @db.Timestamptz(3)
+  proposals      AiProposal[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+// Propozycja zmiany danych – wykonywana dopiero po zatwierdzeniu przez użytkownika.
+model AiProposal {
+  id      String  @id @default(cuid())
+  draftId String
+  draft   AiDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  type    String
+  values  Json
+  read    Json // to, co odczytał model (dla porównania z poprawkami)
+  warning String?
+  status  String  @default("PENDING") // PENDING | APPLYING | APPLIED | DISCARDED
+
+  @@index([draftId])
+}
+
+model AiUsage {
+  id              String   @id @default(cuid())
+  userId          String
+  organizationId  String?
+  feature         String
+  model           String
+  inputTokens     Int
+  outputTokens    Int
+  cacheReadTokens Int      @default(0)
+  costMicroUsd    Int
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+model AiCache {
+  key       String   @id
+  text      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+// Reguła automatyzacji użytkownika lub ośrodka; brak wiersza = domyślnie włączona.
+model AutomationRule {
+  scopeKey String // "user:<id>" lub "org:<id>"
+  kind     String
+  enabled  Boolean
+
+  @@id([scopeKey, kind])
+}

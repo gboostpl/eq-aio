@@ -2,6 +2,7 @@ import type { ExpoConfig } from 'expo/config';
 
 // Roboczy identyfikator – potwierdź przed rejestracją w sklepach (po publikacji nie można go zmienić).
 const APP_ID = 'com.gboost.eqaio';
+const MICROPHONE = 'EQ-AIO nagrywa głos tylko po naciśnięciu „Nagraj”, aby przygotować szybki wpis.';
 
 const config: ExpoConfig = {
   name: 'EQ-AIO',
@@ -22,6 +23,10 @@ const config: ExpoConfig = {
     'expo-secure-store',
     '@maplibre/maplibre-react-native',
     [
+      'expo-audio',
+      { microphonePermission: MICROPHONE, enableBackgroundRecording: false, enableBackgroundPlayback: false },
+    ],
+    [
       'expo-location',
       {
         // Tylko pozycja przy otwartej aplikacji: bez uprawnienia „zawsze” i bez pracy w tle.
@@ -37,7 +42,7 @@ const config: ExpoConfig = {
       {
         cameraPermission: 'EQ-AIO używa aparatu do zdjęć koni i dokumentów.',
         photosPermission: 'EQ-AIO potrzebuje dostępu do wybranych zdjęć, aby je załączyć.',
-        microphonePermission: false,
+        microphonePermission: MICROPHONE,
       },
     ],
   ],

@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@better-auth/expo": "1.7.32",
     "@eq/contracts": "workspace:*",
     "@fastify/cors": "^11.4.3",

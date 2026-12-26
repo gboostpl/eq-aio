@@ -1,3 +1,5 @@
+import { automations, enabled } from './lib/ai/automations';
+import { processQueue } from './lib/ai/extract';
 import { db } from './db';
 import { emailEnabled, env } from './env';
 import { horsePeople, membersWith, notify } from './lib/notify';
@@ -51,6 +53,7 @@ async function tasks() {
   for (const task of overdue) {
     const grace = task.priority === 'CRITICAL' ? 15 : 60;
     if (Date.now() - task.dueAt.getTime() < grace * 60_000) continue;
+    if (!(await enabled(`org:${task.organizationId}`, 'TASK_ESCALATION'))) continue;
     await notify(await membersWith(task.organizationId, 'tasks.manage'), {
       title: 'Zaległe zadanie',
       body: `${task.title} (${task.date} ${task.time})`,
@@ -97,13 +100,15 @@ while (running) {
   try {
     await expireHolds();
     await rideWatch();
+    await processQueue();
     await sendEmails();
     if (Date.now() - last > 5 * 60_000) {
       await tasks();
       await healthReminders();
       await breedingReminders();
+      await automations();
       await expirePasses();
-      for (const { id } of await db.organization.findMany({ select: { id: true } })) await stockAlerts(id);
+      for (const { id } of await db.organization.findMany({ select: { id: true } })) if (await enabled(`org:${id}`, 'LOW_STOCK')) await stockAlerts(id);
       last = Date.now();
     }
   } catch (error) {

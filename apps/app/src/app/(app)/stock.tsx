@@ -15,6 +15,7 @@ import {
 import { t } from '@eq/i18n';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
+import { AiLinks } from '../../components/ai-links';
 import { ActionButton, Chips, Empty, Expander, Form, Info, Item, label, Load, options, Page, Row, type FieldSpec } from '../../components/kit';
 import { dateTime, money, today } from '../../components/money';
 import { Register } from '../../components/register';
@@ -47,6 +48,7 @@ export default function Stock() {
   const tabs = manage ? ['overview', 'moves', 'purchases', 'counts', 'suppliers', 'warehouses'] : ['overview'];
   return (
     <Page title={t('nav.stock')}>
+      <AiLinks show={['scan', 'analyze']} />
       <Chips items={options('stock', tabs)} value={tab} onChange={setTab} />
       <Content key={id} id={id} tab={tab} manage={manage} />
     </Page>

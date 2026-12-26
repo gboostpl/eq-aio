@@ -2,6 +2,7 @@ import { careTypes, priorities, taskSchema, weekdays, type HorseSummary, type Me
 import { t } from '@eq/i18n';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
+import { AiLinks } from '../../components/ai-links';
 import { ActionButton, Chips, Empty, Expander, Form, Item, label, Load, options, Page, Row } from '../../components/kit';
 import { shiftDate, today } from '../../components/money';
 import { TaskCard } from '../../components/task-card';
@@ -29,6 +30,7 @@ function OrgTasks({ id, manage }: { id: string; manage: boolean }) {
 
   return (
     <Page title={t('nav.tasks')}>
+      <AiLinks show={['voice', 'analyze']} />
       <Row>
         <Button title="‹" variant="secondary" onPress={() => setDate(shiftDate(date, -1))} />
         <Button title={date === today() ? t('common.today') : date} variant="secondary" onPress={() => setDate(today())} />

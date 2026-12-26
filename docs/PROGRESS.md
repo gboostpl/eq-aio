@@ -1,8 +1,27 @@
 # EQ-AIO — postęp implementacji
 
-- Etapy ukończone: **10/15** (E01–E10)
-- Ostatni etap: **E09 / P09 — zawody, transport, hodowla, sprzedaż i dzierżawa**
-- Etapy do końca: **5** (E11–E15)
+- Etapy ukończone: **11/15** (E01–E11)
+- Ostatni etap: **E11 / P11 — AI i automatyzacje**
+- Etapy do końca: **4** (E12–E15)
+
+## E11 — co działa
+
+- Warstwa AI w API (`apps/api/src/lib/ai`): modele wg zadania (`AI_MODEL_FAST`, `AI_MODEL_STANDARD`), ponowienia, kolejka skanów (API i worker), zapis tokenów i kosztu, limity na użytkownika i ośrodek, cache powtarzalnych tekstów. Klucze tylko na serwerze.
+- Asystent: pytania o dane przez narzędzia korzystające z tras API z sesją użytkownika (te same uprawnienia), z listą źródeł.
+- Szybki wpis (tekst/głos) i skan zdjęć/PDF → propozycje z polami do poprawienia; zapis dopiero po zatwierdzeniu, przez zwykłe trasy modułów; oryginał dokumentu zostaje; ostrzeżenia o duplikatach.
+- Analizy stajni, zapasów, finansów i treningu liczone bez modelu (szacunki oznaczone); rozwiązanie → szkic zadania; opcjonalne streszczenie AI.
+- Szkice ogłoszeń, odpowiedzi, streszczeń, tłumaczeń i raportów – nic nie jest wysyłane automatycznie.
+- Automatyzacje z włącznikami: niski zapas, jutrzejsza wizyta, eskalacja zadań, nieobsadzona zmiana, podsumowanie treningu, koniec miesiąca.
+
+### Czego brakuje do działania z prawdziwym modelem
+
+- `ANTHROPIC_API_KEY` w środowisku API i workera. **Nie wykonano ani jednego wywołania prawdziwego modelu** – jakość odpowiedzi i zgodność formatu z API do sprawdzenia po dodaniu klucza. Domyślny model standardowy wymaga w organizacji 30-dniowej retencji danych.
+- Transkrypcja głosu: `AI_TRANSCRIBE_URL` i `AI_TRANSCRIBE_KEY` (zewnętrzna usługa mowy na tekst; do wyboru przez właściciela).
+- Przed produkcją: umowa powierzenia i zgoda na wysyłanie danych do dostawców AI (dokumenty mogą zawierać dane osobowe).
+
+Kontrole (26.12.2026): migracje na pustej bazie OK i zgodne ze schematem, `typecheck`, `build` OK, `pnpm smoke` (E01–E11) 75 kroków OK (E11 z lokalnym serwerem udającym model i transkrypcję), `expo export` Android/iOS OK, przeklikane w przeglądarce: analiza zapasów → szkic → zatwierdzenie, brak klucza.
+
+Ograniczenia: nagrywanie głosu i aparat niesprawdzone na telefonie; asystent bez strumieniowania; cennik modeli zapisany w kodzie; przyjęcie z dokumentu trafia do pierwszego magazynu; limity to bramka przed wywołaniem (równoległe żądania mogą ją nieznacznie przekroczyć); pakiety płatne AI w E12.
 
 ## E09 — co działa
 

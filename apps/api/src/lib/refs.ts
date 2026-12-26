@@ -39,6 +39,7 @@ export async function canManageRef(userId: string, refKey: string): Promise<bool
   if (kind === 'breeding') return Boolean((await horseAccess(userId, id))?.isOwner);
   if (kind === 'sale') return (await db.saleListing.count({ where: { id, sellerId: userId } })) > 0;
   if (kind === 'lease') return (await db.lease.count({ where: { id, OR: [{ ownerId: userId }, { lesseeId: userId }] } })) > 0;
+  if (kind === 'ai') return (await db.aiDraft.count({ where: { id, userId } })) > 0;
   return false;
 }
 

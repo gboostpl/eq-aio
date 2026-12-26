@@ -9,3 +9,4 @@ export * from './school';
 export * from './pro';
 export * from './gps';
 export * from './sport';
+export * from './ai';
